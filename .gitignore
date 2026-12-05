@@ -1,4 +1,19 @@
+# ── build_static.py の生成物 ───────────────────────────────────
+# Cloudflare Pages のビルドコマンド（python build_static.py）で毎回作り直すため
+# リポジトリには入れない。入れると 19,416 ファイル / 174MB が毎ビルド積まれる。
+# ローカルで確認したいときも同じコマンドで生成できる。
 products/
+category/
+brand/
+luxury/
+popular/
+sitemap.xml
+data/cat/
+data/cats_meta.json
+product-lookup.json
+data/popular-lookup.json
+# robots.txt と _headers は内容が固定なので、ビルド未設定でも配信されるよう追跡を続ける
+
 images/
 __pycache__/
 kakobuy_auth.json
@@ -33,3 +48,8 @@ data/SUPREME.json
 data/Sp5der.json
 data/Stussy.json
 data/Syna_World.json
+
+
+# uufinds の生ハーベスト（9MB、merge_uufinds.py の入力）
+# 必要ならコメントアウトしてコミットする
+uufinds/uufinds_popular.json

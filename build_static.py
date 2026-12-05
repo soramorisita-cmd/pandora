@@ -18,7 +18,7 @@ build_static.py — PR1 SSG ビルドスクリプト
   python build_static.py --domain https://example.com  # 独自ドメイン指定
 """
 
-import json, re, sys, io, argparse, time
+import json, re, sys, io, os, argparse, time
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, quote
 
@@ -69,6 +69,7 @@ NAV_HTML = """\
 FOOTER_HTML = '<footer>PANDORA &nbsp;·&nbsp; <a href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy で購入</a></footer>\n<script src="/click-tracker.js" defer></script>'
 
 CAT_JA = {
+    "Other": "その他",
     "SNEAKERS": "スニーカー", "HOODIES": "パーカー", "T-SHIRTS": "Tシャツ",
     "JACKETS": "ジャケット", "JEANS": "ジーンズ", "PANTS": "パンツ",
     "SHORTS": "ショーツ", "SWEATERS": "スウェット", "TOPS": "トップス",
@@ -114,7 +115,9 @@ def clean_title(raw):
     s = re.sub(r"^(ON SALE\s*)?[¥￥][\d,.\s]+(cny|CNY|usd|USD)?\s*", "", s, flags=re.IGNORECASE)
     # ブラケット類（【】[]（））をすべて除去
     stripped = re.sub(r"[（【\[][^）\]】]*[）\]】]", "", s)
-    stripped = re.sub(r"[一-鿿㐀-䶿]{2,}[^\x00-\x7f]*", "", stripped)
+    # 日本語（かな混在）のタイトルには中国語除去をかけない（uufinds 由来）
+    if not re.search(r"[ぁ-んァ-ヶー]", stripped):
+        stripped = re.sub(r"[一-鿿㐀-䶿]{2,}[^\x00-\x7f]*", "", stripped)
     # 残った単独の価格記号・縦棒を整理
     stripped = re.sub(r"[¥￥][\d,]+|[\d,]+[¥￥]", "", stripped)
     stripped = re.sub(r"\s*[｜|]\s*", " ", stripped)
@@ -131,7 +134,11 @@ def clean_title(raw):
         if len(t) > 2:
             return t
     # 最終フォールバック: 中国語だけ除去
-    fb = re.sub(r"[一-鿿㐀-䶿]{2,}[^\x00-\x7f]*", "", raw)
+    # 同じ理由で、最終フォールバックでもかな混在なら原文を保つ
+    if re.search(r"[ぁ-んァ-ヶー]", str(raw)):
+        fb = str(raw)
+    else:
+        fb = re.sub(r"[一-鿿㐀-䶿]{2,}[^\x00-\x7f]*", "", raw)
     fb = re.sub(r"\s{2,}", " ", fb).strip()
     return fb or raw[:50]
 
@@ -243,7 +250,7 @@ def make_card_html(p, link_to_product=True):
     prod_url = f"/products/{aid}.html" if aid and link_to_product else None
 
     if img and len(img) > 4:
-        img_html = f'<img class="card-img" src="{esc(img)}" alt="{esc(title)}" loading="lazy">'
+        img_html = f'<img class="card-img" src="{esc(img)}" alt="{esc(title)}" loading="lazy" referrerpolicy="no-referrer">'
     else:
         img_html = '<div class="card-noimag">NO IMAGE</div>'
 
@@ -304,9 +311,38 @@ LUXURY_BRANDS = {
 }
 
 # ── 1. 商品個別ページ ────────────────────────────────────────────────
+def select_product_pages(products, limit):
+    """商品ページを作る対象を選ぶ。
+
+    Cloudflare Pages は 1 サイトのファイル数に上限がある（無料 20,000 / 有料 100,000）。
+    全商品分を作ると上限を超えるので、Yupoo 商品（batch/SKU/色まで揃った中核）を優先し、
+    残り枠を uufinds 商品の QC 写真が多い順（＝実際に売れている順）で埋める。
+    limit を 0 以下にすると無制限。
+    """
+    yupoo, other = [], []
+    for p in products:
+        if not product_uid(p):
+            continue
+        if album_id_from_yupoo(p.get("yupoo", "")):
+            yupoo.append(p)
+        else:
+            other.append(p)
+    # ブランドが分かっている商品を先に。ブランドページと検索が流入口なので、
+    # brand=Other の商品にページを作っても SEO 上の価値がほとんど無い。
+    other.sort(key=lambda p: (0 if (p.get("brand") and p["brand"] != "Other") else 1,
+                              -(p.get("qc_photos") or 0)))
+    if not limit or limit <= 0:
+        return yupoo + other
+    sel  = yupoo[:limit]
+    room = limit - len(sel)
+    if room > 0:
+        sel += other[:room]
+    return sel
+
+
 def build_product_pages(products, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
-    count = 0
+    made = set()
     for p in products:
         aid = product_uid(p)
         if not aid:
@@ -383,7 +419,7 @@ def build_product_pages(products, out_dir):
 {NAV_HTML}
 <div class="product-wrap">
   <div class="product-img">
-    {f'<img src="{esc(img)}" alt="{esc(title)}" loading="eager">' if img else '<div class="noimag">NO IMAGE</div>'}
+    {f'<img src="{esc(img)}" alt="{esc(title)}" loading="eager" referrerpolicy="no-referrer">' if img else '<div class="noimag">NO IMAGE</div>'}
   </div>
   <div class="product-info">
     <div class="product-tags">
@@ -401,9 +437,19 @@ def build_product_pages(products, out_dir):
 </body>
 </html>"""
         (out_dir / f"{aid}.html").write_text(html, encoding="utf-8")
-        count += 1
-    print(f"  [products] {count} ページ生成")
-    return count
+        made.add(aid)
+
+    # 前回のビルドで作られ、今回は対象外になったページを消す。
+    # 残すと sitemap に載らない孤立ページになり、ファイル数上限も無駄に圧迫する。
+    # out_dir は build_static.py 専用の出力先で、中身は全て生成物。
+    stale = [f for f in out_dir.glob("*.html") if f.stem not in made]
+    for f in stale:
+        f.unlink()
+    if stale:
+        print(f"  [products] 対象外になった古いページ {len(stale):,} 件を削除")
+
+    print(f"  [products] {len(made)} ページ生成")
+    return made
 
 # ── 2. カテゴリページ ────────────────────────────────────────────────
 def build_category_pages(products, out_dir):
@@ -592,7 +638,7 @@ async function renderPopular(period){{
       html += '<div class="card" data-yupoo="' + id + '">'
         + '<span class="rank ' + rankClass + '">' + rank + '</span>'
         + '<span class="click-badge">' + total + ' pt</span>'
-        + (img ? '<img class="card-img" src="' + img_abs + '" alt="" loading="lazy">' : '<div class="card-noimag">NO IMAGE</div>')
+        + (img ? '<img class="card-img" src="' + img_abs + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="card-noimag">NO IMAGE</div>')
         + '<div class="card-body">'
         +   '<div class="card-tags">'
         +     (brand ? '<span class="tag tag-brand">' + brand + '</span>' : '')
@@ -704,7 +750,7 @@ def build_luxury_page(products, out_dir):
     for brand, items in sorted(by_brand.items(), key=lambda x: -len(x[1])):
         slug = slugify(brand)
         thumb = next((abs_img(p["image"]) for p in items if p.get("image") and p["image"] != "null"), "")
-        thumb_html = (f'<img src="{esc(thumb)}" alt="{esc(brand)}" loading="lazy">'
+        thumb_html = (f'<img src="{esc(thumb)}" alt="{esc(brand)}" loading="lazy" referrerpolicy="no-referrer">'
                       if thumb else f'<div class="brand-noimag">{esc(brand)}</div>')
         brand_cards_html += f"""<a class="brand-card" href="/brand/{slug}/">
   <div class="brand-thumb">{thumb_html}</div>
@@ -789,7 +835,7 @@ def build_luxury_page(products, out_dir):
     print(f"  [luxury] {len(by_brand)} ブランド / {len(luxury_products)} 件")
 
 # ── 5. sitemap.xml ───────────────────────────────────────────────────
-def build_sitemap(products, out_path: Path):
+def build_sitemap(products, out_path: Path, uids=None):
     today = time.strftime("%Y-%m-%d")
     urls = [
         f"  <url><loc>{DOMAIN}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
@@ -805,9 +851,13 @@ def build_sitemap(products, out_path: Path):
     for brand in sorted(brands):
         urls.append(f'  <url><loc>{DOMAIN}/brand/{slugify(brand)}/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>')
     # 商品
+    seen_aid = set()
     for p in products:
-        aid = album_id_from_yupoo(p.get("yupoo",""))
-        if aid:
+        # 実際に生成したページだけを載せる（存在しないURLを申告しないため）。
+        # 1つの Yupoo アルバムに複数商品が入ることがあるので重複も排除する。
+        aid = product_uid(p)
+        if aid and (uids is None or aid in uids) and aid not in seen_aid:
+            seen_aid.add(aid)
             urls.append(f'  <url><loc>{DOMAIN}/products/{aid}.html</loc><lastmod>{today}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>')
 
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
@@ -1074,17 +1124,52 @@ def patch_counts(products):
             if pool:
                 thumbs.append(esc(pool[0]["image"]))
         if thumbs:
-            imgs = "".join(f'<img src="{u}" alt="" loading="lazy">' for u in thumbs)
+            imgs = "".join(f'<img src="{u}" alt="" loading="lazy" referrerpolicy="no-referrer">' for u in thumbs)
             c = re.sub(r"<!--THUMBS-->.*?<!--/THUMBS-->", f"<!--THUMBS-->{imgs}<!--/THUMBS-->", c, flags=re.DOTALL)
         tp.write_text(c, encoding="utf-8")
     print(f"  [counts] 商品数 {cstr} を index.html / tools.html に注入")
 
 
 # ── メイン ──────────────────────────────────────────────────────────
+# Cloudflare Pages が実際に配信するファイル数。
+# 生成物は .gitignore してあり、Pages 側のビルドコマンドで作り直される。
+GEN_PATHS = ("products", "category", "brand", "luxury", "popular", "data/cat",
+             "sitemap.xml", "robots.txt", "_headers", "product-lookup.json",
+             "data/cats_meta.json", "data/popular-lookup.json")
+
+
+def count_deploy_files():
+    """(合計, 追跡ファイル数, 生成ファイル数) を返す。gitが使えなければ (None, None, None)。"""
+    import subprocess
+    try:
+        # --others --exclude-standard も含める:
+        # まだ git add していない新規ファイルも、コミットすれば配信対象になる
+        r = subprocess.run(["git", "-c", "safe.directory=*", "ls-files",
+                            "--cached", "--others", "--exclude-standard"],
+                           cwd=str(ROOT), capture_output=True, text=True,
+                           timeout=120, check=True)
+    except Exception:
+        return None, None, None
+    tracked = {l.strip() for l in r.stdout.splitlines() if l.strip()}
+    n_gen = 0
+    for g in GEN_PATHS:
+        path = ROOT / g
+        if path.is_file():
+            n_gen += 1
+        elif path.is_dir():
+            n_gen += sum(len(f) for _, _, f in os.walk(path))
+    # robots.txt と _headers は追跡もされ生成もされるので二重に数えない
+    dup = sum(1 for g in GEN_PATHS if g in tracked and (ROOT / g).is_file())
+    return len(tracked) + n_gen - dup, len(tracked), n_gen
+
+
 def main():
     global DOMAIN
     parser = argparse.ArgumentParser()
     parser.add_argument("--domain", default=DOMAIN, help="サイトのドメイン（例: https://example.com）")
+    parser.add_argument("--product-page-limit", type=int, default=19800,
+                        help="商品ページの生成上限。Cloudflare Pages 無料プランは1サイト20,000ファイルまで。"
+                             "有料プラン(100,000)なら 0 を渡して無制限にできる")
     args = parser.parse_args()
     DOMAIN = args.domain.rstrip("/")
 
@@ -1102,12 +1187,17 @@ def main():
     print(f"[build] {len(products)} 件の商品を処理中... (domain: {DOMAIN})")
     print(f"  (Taobao削除済み除外: {before - len(products)} 件)")
 
-    build_product_pages(products, ROOT / "products")
+    targets  = select_product_pages(products, args.product_page_limit)
+    skipped  = sum(1 for p in products if product_uid(p)) - len(targets)
+    if skipped > 0:
+        print(f"  (商品ページ上限 {args.product_page_limit} のため {skipped} 件はページ化せず"
+              f"、カタログ側のみで表示)")
+    made = build_product_pages(targets, ROOT / "products")
     build_category_pages(products, ROOT / "category")
     build_brand_pages(products, ROOT / "brand")
     build_luxury_page(products, ROOT / "luxury")
     build_popular_page(products, ROOT / "popular")
-    build_sitemap(products, ROOT / "sitemap.xml")
+    build_sitemap(products, ROOT / "sitemap.xml", uids=made)
     build_robots(ROOT / "robots.txt")
     split_products_json(products, data.get("updated", ""))
     build_headers()
@@ -1123,6 +1213,27 @@ def main():
     )
     size_mb = pjson_path.stat().st_size / 1024 / 1024
     print(f"  [minify] products.json: {size_mb:.1f} MB")
+
+    # Cloudflare Pages のファイル数上限（無料 20,000 / 有料 100,000）を確認する。
+    # Pages はリポジトリをチェックアウトしてからビルドするので、配信されるのは
+    #   「Gitが追跡しているファイル」＋「このスクリプトが生成したファイル」
+    # だけ。ローカルには .gitignore 済みのファイル（images/ の24,000件など）が
+    # 残っているため、単純に os.walk で数えると実際のデプロイ数と合わない。
+    nfiles, n_tracked, n_gen = count_deploy_files()
+    if nfiles is None:
+        print("  [files] ファイル数を確認できませんでした（gitが使えない）")
+        nfiles = 0
+    else:
+        print(f"  [files] デプロイ対象ファイル数: {nfiles:,} "
+              f"（追跡 {n_tracked:,} + 生成 {n_gen:,}）")
+    if nfiles >= 20000:
+        print("  ★無料プランの上限 20,000 を超えています。"
+              "--product-page-limit を下げるか、有料プラン（100,000）が必要です")
+    elif nfiles >= 19000:
+        print(f"  ▲無料プラン上限 20,000 まで残り {20000 - nfiles:,} 件。"
+              f"商品を増やす前に --product-page-limit の調整か有料プランの検討が必要")
+    else:
+        print(f"  無料プラン上限 20,000 まで残り {20000 - nfiles:,}")
 
     print(f"\n[build] 完了！")
 

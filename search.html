@@ -160,7 +160,7 @@ footer{text-align:center;padding:24px;font-size:11px;color:var(--muted);letter-s
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuyで購入</a></footer>
 
 <script>
-const CAT_JA = {
+const CAT_JA = {"Other":"その他",
   SNEAKERS:"スニーカー", CLOTHING:"ウェア", BAGS:"バッグ", BELTS:"ベルト",
   ACCESSORIES:"アクセサリー", CAPS:"キャップ", SHOES:"シューズ",
   WATCHES:"ウォッチ", JEWELRY:"ジュエリー", OTHER:"その他"
@@ -248,7 +248,7 @@ async function copyText(text, btn){
 function renderProductCard(row){
   const catJa = CAT_JA[row[C]] || row[C] || '';
   const imgHtml = row[IMG]
-    ? `<img class="product-img" src="${esc(row[IMG])}" alt="${esc(row[T])}" loading="lazy">`
+    ? `<img class="product-img" src="${esc(row[IMG])}" alt="${esc(row[T])}" loading="lazy" referrerpolicy="no-referrer">`
     : `<div class="product-noimag">NO IMAGE</div>`;
 
   let priceHtml = '';
