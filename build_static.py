@@ -4,6 +4,7 @@ build_static.py — PR1 SSG ビルドスクリプト
 
 生成物:
   products/{album_id}.html     個別商品ページ（全件）
+                               ※URLは /products/{album_id}（Pagesが拡張子を除く）
   category/{type}/index.html   カテゴリ別ランディングページ
   brand/{slug}/index.html      ブランド別ランディングページ
   data/cat/{type_slug}.json    カテゴリ別分割JSON（PR10 lazy load用）
@@ -247,7 +248,7 @@ def make_card_html(p, link_to_product=True):
     weight_g  = p.get("weight_g")
     volume_cm = p.get("volume_cm","")
     aid    = product_uid(p)
-    prod_url = f"/products/{aid}.html" if aid and link_to_product else None
+    prod_url = f"/products/{aid}" if aid and link_to_product else None
 
     if img and len(img) > 4:
         img_html = f'<img class="card-img" src="{esc(img)}" alt="{esc(title)}" loading="lazy" referrerpolicy="no-referrer">'
@@ -375,7 +376,7 @@ def build_product_pages(products, out_dir):
                 "priceCurrency": "JPY",
                 "price": price_val or "0",
                 "availability": "https://schema.org/InStock",
-                "url": f"{DOMAIN}/products/{aid}.html"
+                "url": f"{DOMAIN}/products/{aid}"
             }
         }, ensure_ascii=False)
 
@@ -389,10 +390,10 @@ def build_product_pages(products, out_dir):
 <meta property="og:title" content="{esc(title)} | PANDORA">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="product">
-<meta property="og:url" content="{DOMAIN}/products/{aid}.html">
+<meta property="og:url" content="{DOMAIN}/products/{aid}">
 {f'<meta property="og:image" content="{esc(og_img)}">' if og_img else ''}
 <meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="{DOMAIN}/products/{aid}.html">
+<link rel="canonical" href="{DOMAIN}/products/{aid}">
 {FONTS}
 <style>{SHARED_CSS}
 .product-wrap{{max-width:800px;margin:40px auto;padding:0 24px 60px;display:flex;gap:32px;align-items:flex-start}}
@@ -873,7 +874,7 @@ def build_sitemap(products, out_path: Path, uids=None):
         aid = product_uid(p)
         if aid and (uids is None or aid in uids) and aid not in seen_aid:
             seen_aid.add(aid)
-            urls.append(f'  <url><loc>{DOMAIN}/products/{aid}.html</loc><lastmod>{today}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>')
+            urls.append(f'  <url><loc>{DOMAIN}/products/{aid}</loc><lastmod>{today}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>')
 
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     xml += "\n".join(urls) + "\n</urlset>"
@@ -1023,7 +1024,7 @@ def build_headers():
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /data/cat/*.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-/products/*.html
+/products/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /images/*
   Cache-Control: public, max-age=2592000

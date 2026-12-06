@@ -66,6 +66,15 @@ python build_static.py --product-page-limit 200   # 商品ページを200件だ�
 python -m http.server 8000                  # http://localhost:8000
 ```
 
+**商品ページのURLは拡張子なし**（`/products/199754476`）。Cloudflare Pages が
+`products/199754476.html` から拡張子を除いて配信し、`.html` 付きのURLは 308 で
+拡張子なしにリダイレクトする。canonical と sitemap もこれに合わせている。
+
+`python -m http.server` は拡張子を除いてくれないので、ローカルでは
+カード経由の商品リンクが404になる。商品ページを見るときは
+`http://localhost:8000/products/199754476.html` と直接開く。
+カテゴリ・ブランド・トップの表示確認には影響しない。
+
 生成物は .gitignore 済みなので、ローカルでいくら作っても `git status` は汚れない。
 
 ## 商品データの更新
