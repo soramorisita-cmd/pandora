@@ -115,9 +115,8 @@ def clean_title(raw):
     s = re.sub(r"^(ON SALE\s*)?[¥￥][\d,.\s]+(cny|CNY|usd|USD)?\s*", "", s, flags=re.IGNORECASE)
     # ブラケット類（【】[]（））をすべて除去
     stripped = re.sub(r"[（【\[][^）\]】]*[）\]】]", "", s)
-    # 日本語（かな混在）のタイトルには中国語除去をかけない（uufinds 由来）
-    if not re.search(r"[ぁ-んァ-ヶー]", stripped):
-        stripped = re.sub(r"[一-鿿㐀-䶿]{2,}[^\x00-\x7f]*", "", stripped)
+    # 中国語除去はここでは行わない。題名は clean_titles.py で日本語化済みで、
+    # 漢字の並びを消すと「財布」「刺繍」「腕時計」まで一緒に落ちる
     # 残った単独の価格記号・縦棒を整理
     stripped = re.sub(r"[¥￥][\d,]+|[\d,]+[¥￥]", "", stripped)
     stripped = re.sub(r"\s*[｜|]\s*", " ", stripped)
@@ -133,13 +132,8 @@ def clean_title(raw):
         t = re.sub(r"\s{2,}", " ", t).strip()
         if len(t) > 2:
             return t
-    # 最終フォールバック: 中国語だけ除去
-    # 同じ理由で、最終フォールバックでもかな混在なら原文を保つ
-    if re.search(r"[ぁ-んァ-ヶー]", str(raw)):
-        fb = str(raw)
-    else:
-        fb = re.sub(r"[一-鿿㐀-䶿]{2,}[^\x00-\x7f]*", "", raw)
-    fb = re.sub(r"\s{2,}", " ", fb).strip()
+    # 最終フォールバック: 原文を返す（上と同じ理由で漢字は消さない）
+    fb = re.sub(r"\s{2,}", " ", str(raw)).strip()
     return fb or raw[:50]
 
 def fmt_price(p):

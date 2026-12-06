@@ -245,6 +245,37 @@ footer a{color:var(--accent-dark);text-decoration:none}
 .hero-search-hint.is-link{color:var(--accent);font-weight:700}
 /* LOADING: reduce height since hero is now always visible */
 #loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:32vh;gap:16px;position:relative;z-index:1}
+
+/* ── 絞り込み（uufinds と同じ chips + 1行バー） ── */
+.browse{position:sticky;top:58px;z-index:150;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04);margin-bottom:4px}
+.browse .wrap{max-width:1500px;margin:0 auto;padding:11px 14px 0}
+.chips{display:flex;gap:7px;overflow-x:auto;padding:0 0 11px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);font-size:13px;color:var(--muted2);cursor:pointer;white-space:nowrap;user-select:none;transition:border-color .12s,color .12s}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:0 0 12px;font-size:13px}
+.bar label{display:flex;align-items:center;gap:5px;color:var(--muted2)}
+.bar select,.num{border:1px solid var(--border);background:var(--s1);color:var(--text);border-radius:8px;padding:6px 9px;font-size:13px;font-family:inherit}
+.bar select{max-width:190px}
+.num{width:84px}
+.cnt{font-size:13px;color:var(--muted2);white-space:nowrap}
+.cnt strong{color:var(--text);font-weight:800}
+.rst{margin-left:auto;background:none;border:0;color:var(--accent);cursor:pointer;font-size:13px;font-family:inherit;padding:6px}
+.rst:hover{text-decoration:underline}
+.grid{max-width:1500px;margin:0 auto;padding:16px 14px 0}
+.none{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--muted)}
+.none .big{font-size:22px;margin-bottom:8px}
+.none .ttl{font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px}
+.none .sub{font-size:12px;margin-bottom:18px}
+.none button{background:var(--accent);border:none;border-radius:8px;color:#fff;font-family:inherit;font-size:13px;font-weight:700;padding:10px 24px;cursor:pointer}
+.model-band-body .grid{max-width:none;margin:0;padding:0}
+@media(max-width:680px){
+  .browse{top:54px}
+  .bar{font-size:12px;gap:7px}
+  .bar select{max-width:46vw}
+  .num{width:66px}
+}
 </style>
 </head>
 <body>
@@ -321,98 +352,36 @@ footer a{color:var(--accent-dark);text-decoration:none}
     <div class="grid" id="new-arrivals-grid"></div>
   </section>
   <!-- カテゴリタブバー (uufinds style) -->
-  <div class="cat-bar">
-    <div class="cat-bar-inner" id="cat-pills"></div>
-  </div>
-  <!-- ブランドクイックチップ -->
-  <div class="brand-bar">
-    <div class="brand-bar-inner" id="brand-pills"></div>
-  </div>
-  <div style="max-width:1400px;margin:0 auto;padding:0 14px">
-    <button class="mobile-filter-btn" onclick="openDrawer()">
-      <span>🏷 ブランドで絞り込む</span>
-      <span style="color:var(--accent);font-size:11px" id="filter-badge"></span>
-    </button>
-  </div>
-  <div class="drawer-overlay" id="overlay" onclick="closeDrawer()"></div>
-  <div class="drawer" id="drawer">
-    <div class="drawer-header">
-      <span class="drawer-title">絞り込み</span>
-      <button class="drawer-close" onclick="closeDrawer()">✕</button>
-    </div>
-    <div class="sidebar-block" style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:6px">
-      <div class="sb-title">性別</div>
-      <div class="view-toggle gender-toggle" style="width:100%">
-        <button class="view-toggle-btn gender-btn active" data-g="all" onclick="setGender('all')" style="flex:1">ALL</button>
-        <button class="view-toggle-btn gender-btn" data-g="WOMEN" onclick="setGender('WOMEN')" style="flex:1">♀</button>
-        <button class="view-toggle-btn gender-btn" data-g="MEN" onclick="setGender('MEN')" style="flex:1">♂</button>
-        <button class="view-toggle-btn gender-btn" data-g="UNISEX" onclick="setGender('UNISEX')" style="flex:1">U</button>
+  <!-- 絞り込み（uufinds と同じ chips + 1行バー） -->
+  <div class="browse">
+    <div class="wrap">
+      <div class="chips" id="chips"></div>
+      <div class="bar">
+        <label>価格 <input class="num" id="p1" type="number" placeholder="0" min="0"> 〜 <input class="num" id="p2" type="number" placeholder="上限" min="0"> 円</label>
+        <label>QC写真 <select id="qc">
+          <option value="0">すべて</option><option value="1">1枚以上</option>
+          <option value="10">10枚以上</option><option value="50">50枚以上</option>
+          <option value="100">100枚以上</option><option value="1000">1,000枚以上</option></select></label>
+        <label>ブランド <select id="br"><option value="">すべて</option></select></label>
+        <label>仕入先 <select id="ch">
+          <option value="">すべて</option><option value="w">Weidian</option>
+          <option value="t">Taobao</option><option value="m">Tmall</option>
+          <option value="a">1688</option></select></label>
+        <label>セラー <select id="se"><option value="">すべて</option></select></label>
+        <label>並び <select id="so">
+          <option value="default">標準</option>
+          <option value="qc">QC写真が多い順</option>
+          <option value="pa">価格が安い順</option>
+          <option value="pd">価格が高い順</option>
+          <option value="nw">新着順</option>
+          <option value="rd">ランダム</option></select></label>
+        <span class="cnt"><strong id="count">0</strong> 件</span>
+        <button class="rst" id="rst" onclick="resetFilters()">条件をリセット</button>
       </div>
     </div>
-    <div class="sidebar-block" style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:6px">
-      <div class="sb-title">カテゴリ</div>
-      <div class="filter-list" id="cat-list-mobile"></div>
-    </div>
-    <div class="sidebar-block" style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:6px">
-      <div class="sb-title">セラー</div>
-      <input type="text" id="seller-search-mobile" class="sb-search" placeholder="🔍 セラーを検索..." oninput="filterSellerList(this.value)" style="margin-bottom:4px">
-      <div class="filter-list" id="seller-list-mobile" style="max-height:240px;overflow-y:auto"></div>
-    </div>
-    <div class="sidebar-block" style="background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:14px">
-      <div class="sb-title">ブランド</div>
-      <input type="text" id="brand-search-mobile" class="sb-search" placeholder="🔍 ブランドを検索..." oninput="filterBrandList(this.value)" style="margin-bottom:4px">
-      <div class="brand-az" id="brand-az-mobile"></div>
-      <div class="filter-list" id="brand-list-mobile"></div>
-    </div>
-    <button class="btn-reset" onclick="resetFilters()">リセット</button>
-    <button style="width:100%;background:var(--accent);border:none;border-radius:8px;color:#fff;font-family:inherit;font-size:13px;font-weight:800;padding:11px;cursor:pointer;margin-top:6px" onclick="closeDrawer()">結果を見る（<span id="drawer-count">0</span>件）</button>
   </div>
-  <div class="page">
-    <input type="hidden" id="search">
-    <aside class="sidebar">
-      <div class="sidebar-block">
-        <div class="sb-title">カテゴリ</div>
-        <div class="filter-list" id="cat-list"></div>
-      </div>
-      <div class="sidebar-block">
-        <div class="sb-title">セラー</div>
-        <input type="text" id="seller-search-input" class="sb-search" placeholder="🔍 セラーを検索..." oninput="filterSellerList(this.value)" style="margin-bottom:4px">
-        <div class="filter-list" id="seller-list" style="max-height:240px;overflow-y:auto"></div>
-      </div>
-      <div class="sidebar-block">
-        <div class="sb-title">ブランド</div>
-        <input type="text" id="brand-search-input" class="sb-search" placeholder="🔍 ブランドを検索..." oninput="filterBrandList(this.value)" style="margin-bottom:4px">
-        <div class="brand-az" id="brand-az-desktop"></div>
-        <div class="filter-list" id="brand-list"></div>
-        <button class="btn-reset" onclick="resetFilters()">リセット</button>
-      </div>
-    </aside>
-    <div class="main">
-      <div class="result-bar">
-        <div class="result-count"><span id="count">0</span> 件の商品</div>
-        <div class="result-bar-actions">
-          <div class="view-toggle">
-            <button class="view-toggle-btn" data-mode="flat" onclick="setViewMode('flat')">一覧</button>
-            <button class="view-toggle-btn" data-mode="groups" onclick="setViewMode('groups')">モデル別</button>
-          </div>
-          <div class="view-toggle gender-toggle">
-            <button class="view-toggle-btn gender-btn active" data-g="all" onclick="setGender('all')">ALL</button>
-            <button class="view-toggle-btn gender-btn" data-g="WOMEN" onclick="setGender('WOMEN')">♀</button>
-            <button class="view-toggle-btn gender-btn" data-g="MEN" onclick="setGender('MEN')">♂</button>
-            <button class="view-toggle-btn gender-btn" data-g="UNISEX" onclick="setGender('UNISEX')">U</button>
-          </div>
-          <select id="sort-select" onchange="applyFilters()" style="background:var(--s2);border:1px solid var(--border);border-radius:7px;color:var(--muted2);font-size:12px;font-weight:700;padding:6px 10px;outline:none;cursor:pointer">
-          <option value="default">並び順: 標準</option>
-          <option value="price-asc">価格: 安い順</option>
-          <option value="price-desc">価格: 高い順</option>
-          <option value="has-price">価格あり優先</option>
-        </select>
-        </div>
-      </div>
-      <div id="active-filters" class="filter-chips"></div>
-      <div class="grid" id="grid"></div>
-    </div>
-  </div>
+  <input type="hidden" id="search" value="">
+  <div class="grid" id="grid"></div>
 </div>
 
 <!-- SSG: 静的埋め込みコンテンツ（SEO用 / JSオフ対応） -->
@@ -589,9 +558,9 @@ a{color:inherit;text-decoration:none}
   </div>
 </div>
 <div class="card" data-gender="WOMEN">
-  <a class="card-ph" href="/products/240118113"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ae77f41def.jpg" alt="Louis Vuitton M13901-1" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">財布</div></a>
+  <a class="card-ph" href="/products/240118113"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ae77f41def.jpg" alt="Louis Vuitton 財布 M13901-1" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">財布</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/240118113">Louis Vuitton M13901-1</a></div>
+    <div class="card-title"><a href="/products/240118113">Louis Vuitton 財布 M13901-1</a></div>
     <div class="card-price">¥16,014<span class="card-price-cny">/ 680元</span></div>
     <div class="card-weight">♀ レディース</div>
     <div class="card-actions">
@@ -623,117 +592,49 @@ a{color:inherit;text-decoration:none}
 <script>
 const CAT_ORDER=["HOODIES","T-SHIRTS","SHORTS","PANTS","JACKETS","SWEATERS","TOPS","SHIRTS","SNEAKERS","BAGS","ACCESSORIES"];
 const CAT_JA={"Other":"その他","SNEAKERS":"スニーカー","HOODIES":"パーカー","T-SHIRTS":"Tシャツ","JACKETS":"ジャケット","JEANS":"ジーンズ","PANTS":"パンツ","SHORTS":"ショーツ","SWEATERS":"スウェット","TOPS":"トップス","SHIRTS":"シャツ","BAGS":"バッグ","ACCESSORIES":"アクセサリー","HATS":"ハット","SOCKS":"ソックス","OTHER":"その他","WALLETS":"財布","CARDHOLDERS":"カードホルダー","BELTS":"ベルト","JEWELRY":"ジュエリー","SCARVES":"スカーフ","SUNGLASSES":"サングラス"};
-let ALL=[],ALL_PRODUCTS=[],selCats=new Set(),selBrands=new Set(),selSellers=new Set(),allCats=[],_rebuilding=false;
-const PAGE_SIZE=48;let pageItems=[];let pageGroups=[];let renderedCount=0;
-let viewMode=localStorage.getItem('pdra_view')||'flat';
-let selGender=localStorage.getItem('pdra_gender')||'all';
-function setGender(g){
-  selGender=g;localStorage.setItem('pdra_gender',g);
-  document.querySelectorAll('.gender-btn').forEach(b=>b.classList.toggle('active',b.dataset.g===g));
-  // 商品データロード未完了なら、ロード後 init() で反映される
-  if(!ALL_PRODUCTS||ALL_PRODUCTS.length===0){
-    const grid=document.getElementById('grid');
-    if(grid)grid.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--muted)"><div class="spinner"></div><p style="margin-top:10px;font-size:13px">商品データを読み込み中...</p></div>';
-    return;
-  }
-  applyFilters();
-}
-function buildPageGroups(items){
-  const modelMap=new Map();
-  items.forEach(p=>{if(p.model){if(!modelMap.has(p.model))modelMap.set(p.model,[]);modelMap.get(p.model).push(p);}});
-  const seenModels=new Set();const groups=[];
-  items.forEach(p=>{
-    if(p.model){if(!seenModels.has(p.model)){seenModels.add(p.model);groups.push({type:'group',name:p.model,items:modelMap.get(p.model)});}}
-    else{groups.push({type:'item',product:p});}
-  });
-  return groups;
-}
-function setViewMode(mode){
-  viewMode=mode;localStorage.setItem('pdra_view',mode);
-  document.querySelectorAll('.view-toggle-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
-  applyFilters();
-}
-const BOOST_BRANDS=new Set(['Denim Tears','NIKE','Sp5der','ESSENTIALS']);
+const CHN={w:'Weidian',t:'Taobao',m:'Tmall',a:'1688'};
+const PAGE_SIZE=48;
+let ALL=[],ALL_PRODUCTS=[],allCats=[],pageItems=[],pageGroups=[],renderedCount=0;
+let selCats=new Set(),selBrands=new Set(),selSellers=new Set();
+let viewMode='groups';
+let NEW_MODE=false,scrollObs=null;
+
 function cleanTitle(r){
   let s=String(r).trim();
   s=s.replace(/^[+\s]*[¥￥]?\s*\d[\d,.]*\s*[¥￥]?\s*(?:cny|rmb|usd|yuan|元)?\s*/i,'');
   s=s.replace(/^(?:ON SALE\s*)?[¥￥][\d,.\s]+(?:cny|usd)?\s*/i,'');
   const stripped=s
     .replace(/[（【\[][^）\]】]*[）\]】]/g,'')
-    .replace(/[一-鿿㐀-䶿]{2,}[-￿]*/g,'')
     .replace(/[¥￥][\d,]+|[\d,]+[¥￥]/g,'')
     .replace(/\s*[｜|]\s*/g,' ')
     .replace(/\s{2,}/g,' ').replace(/^[-\s+]+|[-\s+]+$/g,'').trim();
   if(stripped.length>2)return stripped;
-  const fallback=s.replace(/[一-鿿㐀-䶿]{2,}[-￿]*/g,'').replace(/\s{2,}/g,' ').trim();
+  const fallback=s.replace(/\s{2,}/g,' ').trim();
   return fallback||r.slice(0,50);
 }
 function extractJPY(p){const j=p.price_jpy;if(j&&!['undefined','null',''].includes(String(j).trim())){const n=parseInt(String(j).replace(/[^0-9]/g,''));if(!isNaN(n))return'¥'+n.toLocaleString()}const m=String(p.title||'').match(/[¥￥]([\d,]+)\s*cny/i);if(m)return'¥'+Math.round(parseInt(m[1].replace(',',''))*21).toLocaleString();return''}
 function extractCNY(p){const c=p.price_cny;if(c&&!['undefined','null',''].includes(String(c).trim())){const n=parseFloat(String(c));if(!isNaN(n)&&n>0)return Math.round(n)+'元'}return''}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function brandInterleave(items){const byBrand={};items.forEach(p=>{const b=p.brand||'__';if(!byBrand[b])byBrand[b]=[];byBrand[b].push(p);});const brands=shuffle(Object.keys(byBrand));const result=[];let more=true;while(more){more=false;for(const b of brands){if(byBrand[b].length){result.push(byBrand[b].shift());more=true;}}}return result;}
-/* ── HERO SEARCH ── */
 function isShopLink(s){return/(weidian\.com|taobao\.com|1688\.com|jd\.com|shop\d+\.v\.weidian)/i.test(s)||/^https?:\/\/(weidian|item\.taobao|detail\.1688|shop\d+\.v\.weidian)/i.test(s)}
 function toKakobuyLink(raw){let u=raw.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;return'https://www.kakobuy.com/item/details?url='+encodeURIComponent(u)+'&affcode=a235412'}
-function onHeroInput(val){
-  const hint=document.getElementById('hero-hint');
-  if(!hint)return;
-  if(val.trim().length===0){hint.className='hero-search-hint';hint.textContent='商品名で絞り込み、またはリンクをKakobuyリンクに変換してジャンプ';return}
-  if(isShopLink(val)){hint.className='hero-search-hint is-link';hint.textContent='↵ Enterでリンクを変換してKakobuyで開く';return}
-  hint.className='hero-search-hint';hint.textContent='↵ Enterで商品を絞り込み';
-  const s=document.getElementById('search');if(s){s.value=val;applyFilters()}
-}
-function doHeroSearch(){
-  const val=(document.getElementById('hero-search')?.value||'').trim();
-  if(!val)return;
-  if(isShopLink(val)){window.open(toKakobuyLink(val),'_blank','noopener');return}
-  const s=document.getElementById('search');if(s){s.value=val;applyFilters()}
-  document.getElementById('app')?.scrollIntoView({behavior:'smooth'})
-}
-function isFiltering(){return selCats.size>0||selBrands.size>0||selSellers.size>0||(document.getElementById('search')?.value||'').length>0}
-function getFiltered(){
-  const q=(document.getElementById('search')?.value||'').toLowerCase();
-  const base=(selCats.size||selBrands.size||selSellers.size||q)?ALL_PRODUCTS:ALL;
-  let items=base.filter(p=>{
-    if(selCats.size&&!selCats.has(p.type))return false;
-    if(selBrands.size&&!selBrands.has(p.brand||''))return false;
-    if(selSellers.size&&!selSellers.has(p.seller||''))return false;
-    if(selGender!=='all'){
-      const pg=p.gender||'';
-      if(selGender==='UNISEX'){if(pg!==''&&pg!=='UNISEX')return false;}
-      else if(pg!==selGender)return false;
-    }
-    if(q&&!(p.title+' '+p.type+' '+(p.brand||'')).toLowerCase().includes(q))return false;
-    return true;
-  });
-  const sort=(document.getElementById('sort-select')||{value:'default'}).value;
-  if(sort==='price-asc')items=[...items].sort((a,b)=>(Number(a.price_jpy)||999999)-(Number(b.price_jpy)||999999));
-  else if(sort==='price-desc')items=[...items].sort((a,b)=>(Number(b.price_jpy)||0)-(Number(a.price_jpy)||0));
-  else if(sort==='has-price')items=[...items].sort((a,b)=>(b.price_jpy?1:0)-(a.price_jpy?1:0));
-  else items=[...items].sort((a,b)=>(b.price_jpy?1:0)-(a.price_jpy?1:0));
-  return items;
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function brandInterleave(items){const byBrand={};items.forEach(p=>{const b=p.brand||'__';if(!byBrand[b])byBrand[b]=[];byBrand[b].push(p);});const brands=shuffle(Object.keys(byBrand));const result=[];let more=true;while(more){more=false;for(const b of brands){if(byBrand[b].length){result.push(byBrand[b].shift());more=true;}}}return result;}
+function buildPageOrder(all){
+  const restPriced=brandInterleave(all.filter(p=>p.price_jpy));
+  const restNone=brandInterleave(all.filter(p=>!p.price_jpy));
+  return[...restPriced,...restNone];
 }
 function makeCard(p,i){
   const title=cleanTitle(p.title),price=extractJPY(p),cny=extractCNY(p);
   const buyLink=p.kakobuy||p.purchase||'#',qcLink=p.yupoo||p.qc||'#';
-  const brand=p.brand||'',type=p.type||'';
+  const brand=p.brand||'',type=p.type||'',qcn=Number(p.qc_photos)||0;
   const card=document.createElement('div');card.className='card';card.style.animationDelay=Math.min(i,24)*.018+'s';
   const imgHtml=p.image&&p.image!=='null'&&p.image.length>4?`<img class="card-img" src="${esc(p.image)}" alt="${esc(title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=card-noimag><span>NO IMAGE</span></div>'">`:`<div class="card-noimag"><span>NO IMAGE</span></div>`;
-  card.innerHTML=`${imgHtml}<div class="card-body"><div class="card-tags">${brand?`<span class="tag tag-brand" style="cursor:pointer" title="${esc(brand)}で絞り込む">${esc(brand)}</span>`:''} ${type?`<span class="tag tag-type" style="cursor:pointer" title="${esc(CAT_JA[type]||type)}で絞り込む">${esc(CAT_JA[type]||type)}</span>`:''}</div><div class="card-title">${esc(title)}</div>${price?`<div class="card-price">${price}${cny?`<span class="card-price-cny">/ ${cny}</span>`:''}</div>`:''}<div class="card-actions"><a class="btn-buy" href="${esc(buyLink)}" target="_blank" rel="noopener">Kakobuyで見る →</a><a class="btn-qc" href="${esc(qcLink)}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a></div></div>`;
-  if(brand){const bt=card.querySelector('.tag-brand');if(bt){bt.addEventListener('click',e=>{e.stopPropagation();selBrands.clear();selBrands.add(brand);buildBrandList();applyFilters();});}}
-  if(type){const tt=card.querySelector('.tag-type');if(tt){tt.addEventListener('click',e=>{e.stopPropagation();selCats.clear();selCats.add(type);buildCatList();buildBrandList();buildCatBar();applyFilters();});}}
+  card.innerHTML=`<div class="card-ph">${imgHtml}${brand?`<div class="brb" style="cursor:pointer" title="${esc(brand)}で絞り込む">${esc(brand)}</div>`:''}${type?`<div class="chb" style="cursor:pointer" title="${esc(CAT_JA[type]||type)}で絞り込む">${esc(CAT_JA[type]||type)}</div>`:''}${qcn?`<div class="qcb">QC ${qcn.toLocaleString()}枚</div>`:''}</div><div class="card-body"><div class="card-title">${esc(title)}</div>${price?`<div class="card-price">${price}${cny?`<span class="card-price-cny">/ ${cny}</span>`:''}</div>`:''}<div class="card-actions"><a class="btn-buy" href="${esc(buyLink)}" target="_blank" rel="noopener">購入</a><a class="btn-qc" href="${esc(qcLink)}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC写真</a></div></div>`;
+  if(brand){const bt=card.querySelector('.brb');if(bt){bt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pickBrand(brand);});}}
+  if(type){const tt=card.querySelector('.chb');if(tt){tt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pickCat(type);});}}
   if(p.yupoo){const bb=card.querySelector('.btn-buy');if(bb){bb.addEventListener('click',()=>{const v=JSON.parse(localStorage.getItem('pdra_views')||'{}');v[p.yupoo]=(v[p.yupoo]||0)+1;localStorage.setItem('pdra_views',JSON.stringify(v));});}}
   return card;
-}
-function renderNewArrivals(all){
-  const grid=document.getElementById('new-arrivals-grid');const sec=document.getElementById('new-arrivals');
-  if(!grid)return;
-  // products.json 末尾＝最新追加。画像ありのものを新しい順に最大12件
-  const newest=all.slice().reverse().filter(p=>p.image&&p.image!=='null'&&p.image.length>4).slice(0,12);
-  if(!newest.length){if(sec)sec.style.display='none';return;}
-  grid.innerHTML='';
-  newest.forEach((p,i)=>grid.appendChild(makeCard(p,i)));
 }
 function makeModelGroupCard(modelName,items){
   const rep=items[0],brand=rep.brand||'';
@@ -748,7 +649,7 @@ function makeModelGroupCard(modelName,items){
     header.appendChild(img);
   }
   header.insertAdjacentHTML('beforeend',`${brand?`<span class="tag tag-brand" style="cursor:pointer">${esc(brand)}</span>`:''}<span class="model-band-name">${esc(modelName)}</span><div class="model-band-meta">${hasBatches?`<span class="model-band-badge" style="background:rgba(79,57,217,.08);color:var(--accent-dark);border:1px solid rgba(79,57,217,.2)">${batches.size} バッチ</span>`:''}<span class="model-band-badge" style="background:var(--s2);color:var(--muted2);border:1px solid var(--border)">${items.length}件</span><span class="model-band-arrow">▾</span></div>`);
-  if(brand){const bt=header.querySelector('.tag-brand');if(bt){bt.addEventListener('click',e=>{e.stopPropagation();selBrands.clear();selBrands.add(brand);buildBrandList();applyFilters();});}}
+  if(brand){const bt=header.querySelector('.tag-brand');if(bt){bt.addEventListener('click',e=>{e.stopPropagation();selBrands.clear();selBrands.add(brand);pickBrand(brand);});}}
   const body=document.createElement('div');body.className='model-band-body';
   const batchBar=document.createElement('div');batchBar.className='model-batch-bar';
   const gridWrap=document.createElement('div');gridWrap.className='grid';
@@ -770,194 +671,15 @@ function makeModelGroupCard(modelName,items){
   header.addEventListener('click',()=>wrap.classList.toggle('open'));
   wrap.appendChild(header);wrap.appendChild(body);return wrap;
 }
-function renderToGrid(items,grid){
-  const modelGroups=new Map(),noModel=[];
-  items.forEach(p=>{if(p.model){if(!modelGroups.has(p.model))modelGroups.set(p.model,[]);modelGroups.get(p.model).push(p);}else{noModel.push(p);}});
-  modelGroups.forEach((gItems,name)=>grid.appendChild(makeModelGroupCard(name,gItems)));
-  noModel.forEach((p,i)=>grid.appendChild(makeCard(p,i)));
-}
-function buildCatList(){
-  const allTypes=new Set(ALL_PRODUCTS.map(p=>p.type).filter(Boolean));
-  allCats=[...CAT_ORDER.filter(c=>allTypes.has(c)),...[...allTypes].filter(c=>!CAT_ORDER.includes(c)).sort()];
-  buildCatBar();
-  const el=document.getElementById('cat-list');if(el){el.innerHTML='';allCats.forEach(cat=>{const cnt=ALL_PRODUCTS.filter(p=>p.type===cat).length;const lbl=document.createElement('label');lbl.className='f-item'+(selCats.has(cat)?' active':'');lbl.innerHTML=`<input type="checkbox" class="f-cb" ${selCats.has(cat)?'checked':''} onchange="toggleCat('${cat}',this)"><span class="f-label">${esc(CAT_JA[cat]||cat)}</span><span class="f-count">${cnt}</span>`;el.appendChild(lbl);});}
-}
-function syncCatBarActive(){
-  const el=document.getElementById('cat-pills');if(!el)return;
-  el.querySelectorAll('button').forEach(b=>{
-    const c=b.dataset.cat;
-    b.classList.toggle('active',c?selCats.has(c):selCats.size===0);
+function buildPageGroups(items){
+  const modelMap=new Map();
+  items.forEach(p=>{if(p.model){if(!modelMap.has(p.model))modelMap.set(p.model,[]);modelMap.get(p.model).push(p);}});
+  const seenModels=new Set();const groups=[];
+  items.forEach(p=>{
+    if(p.model){if(!seenModels.has(p.model)){seenModels.add(p.model);groups.push({type:'group',name:p.model,items:modelMap.get(p.model)});}}
+    else{groups.push({type:'item',product:p});}
   });
-}
-function buildCatBar(){
-  const el=document.getElementById('cat-pills');if(!el)return;
-  el.innerHTML='';
-  const all=document.createElement('button');all.className='cat-pill'+(selCats.size===0?' active':'');
-  all.textContent='ALL';
-  all.addEventListener('click',()=>{selCats.clear();selBrands.clear();syncCatBarActive();buildBrandList();applyFilters();});
-  el.appendChild(all);
-  allCats.forEach(cat=>{
-    const pill=document.createElement('button');
-    pill.className='cat-pill'+(selCats.has(cat)?' active':'');
-    pill.dataset.cat=cat;
-    pill.textContent=CAT_JA[cat]||cat;
-    pill.addEventListener('click',()=>{
-      if(selCats.has(cat)){selCats.delete(cat);}else{selCats.clear();selCats.add(cat);}
-      syncCatBarActive();
-      applyFilters();
-    });
-    el.appendChild(pill);
-  });
-}
-function buildBrandList(){
-  _rebuilding=true;
-  const src=selCats.size?ALL_PRODUCTS.filter(p=>selCats.has(p.type)):ALL_PRODUCTS;
-  const brands=[...new Set(src.map(p=>p.brand).filter(Boolean))].sort();
-  const el=document.getElementById('brand-list');el.innerHTML='';
-  brands.forEach(brand=>{
-    const cnt=src.filter(p=>p.brand===brand).length;
-    const lbl=document.createElement('label');
-    lbl.className='f-item'+(selBrands.has(brand)?' active':'');
-    lbl.innerHTML=`<input type="checkbox" class="f-cb" ${selBrands.has(brand)?'checked':''} onchange="toggleBrand(this.parentElement.dataset.brand,this)"><span class="f-label">${esc(brand)}</span><span class="f-count">${cnt}</span>`;
-    lbl.dataset.brand=brand;
-    el.appendChild(lbl);
-  });
-  buildAZBar('brand-az-desktop',brands);
-  // 検索ボックスの値が残っていたら再フィルタ
-  const si=document.getElementById('brand-search-input');
-  if(si&&si.value)filterBrandList(si.value);
-  buildSellerList();
-  _rebuilding=false;
-}
-function buildSellerList(){
-  // 現在のカテゴリ・ブランド選択に含まれるセラーを件数の多い順に表示
-  const src=ALL_PRODUCTS.filter(p=>(!selCats.size||selCats.has(p.type))&&(!selBrands.size||selBrands.has(p.brand||'')));
-  const counts={};src.forEach(p=>{const s=p.seller||'';if(s)counts[s]=(counts[s]||0)+1;});
-  const sellers=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b));
-  ['seller-list','seller-list-mobile'].forEach(id=>{
-    const el=document.getElementById(id);if(!el)return;
-    el.innerHTML='';
-    sellers.forEach(s=>{
-      const lbl=document.createElement('label');
-      lbl.className='f-item'+(selSellers.has(s)?' active':'');
-      lbl.innerHTML=`<input type="checkbox" class="f-cb" ${selSellers.has(s)?'checked':''} onchange="toggleSeller(this.parentElement.dataset.seller,this)"><span class="f-label">${esc(s)}</span><span class="f-count">${counts[s]}</span>`;
-      lbl.dataset.seller=s;
-      el.appendChild(lbl);
-    });
-  });
-}
-function toggleSeller(seller,cb){if(_rebuilding)return;cb.checked?selSellers.add(seller):selSellers.delete(seller);applyFilters();}
-function filterSellerList(q){
-  const query=q.toLowerCase().trim();
-  ['seller-list','seller-list-mobile'].forEach(id=>{
-    const el=document.getElementById(id);if(!el)return;
-    el.querySelectorAll('.f-item').forEach(item=>{
-      const s=(item.dataset.seller||'').toLowerCase();
-      item.style.display=(!query||s.includes(query))?'':'none';
-    });
-  });
-}
-function buildAZBar(containerId,brands){
-  const el=document.getElementById(containerId);if(!el)return;
-  const letters=new Set(brands.map(b=>(b[0]||'').toUpperCase()).filter(c=>c&&/[A-Z]/.test(c)));
-  let html='';
-  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(c=>{
-    const on=letters.has(c);
-    html+=`<button class="brand-az-btn${on?' on':''}"${on?` onclick="jumpToBrand('${c}')"`:' disabled'}>${c}</button>`;
-  });
-  el.innerHTML=html;
-}
-window.jumpToBrand = function(letter){
-  const findTarget = (list) => {
-    if(!list) return null;
-    return [...list.querySelectorAll('.f-item')].find(i => {
-      if(i.style.display === 'none') return false;
-      const brand = i.dataset.brand || '';
-      return (brand[0] || '').toUpperCase() === letter;
-    });
-  };
-  const highlight = (el) => {
-    if(!el) return;
-    el.style.transition = 'background .35s ease';
-    el.style.background = 'rgba(79,57,217,.55)';
-    setTimeout(() => { el.style.background = ''; }, 1400);
-  };
-  // PC: ブランドリストが画面内に表示されているか確認、scrollIntoView
-  const pcList = document.getElementById('brand-list');
-  if(pcList && pcList.offsetParent !== null){
-    const target = findTarget(pcList);
-    if(target){
-      target.scrollIntoView({behavior:'smooth', block:'center'});
-      highlight(target);
-      return;
-    }
-  }
-  // モバイル
-  const mobileList = document.getElementById('brand-list-mobile');
-  if(mobileList){
-    const target = findTarget(mobileList);
-    if(target){
-      mobileList.scrollTop = target.offsetTop - mobileList.offsetTop;
-      highlight(target);
-    }
-  }
-}
-function filterBrandList(q){
-  const query=(q||'').toLowerCase().trim();
-  ['brand-list','brand-list-mobile'].forEach(id=>{
-    const container=document.getElementById(id);if(!container)return;
-    container.querySelectorAll('.f-item').forEach(item=>{
-      const brand=(item.dataset.brand||'').toLowerCase();
-      item.style.display=(!query||brand.includes(query))?'':'none';
-    });
-  });
-}
-function toggleCat(cat,cb){cb.checked?selCats.add(cat):selCats.delete(cat);const _snap=[...selBrands];buildCatList();syncCatBarActive();buildBrandList();buildBrandBar();_snap.forEach(b=>selBrands.add(b));applyFilters()}
-function buildBrandBar(){
-  const el=document.getElementById('brand-pills');if(!el)return;
-  const counts={};ALL.forEach(p=>{if(p.brand)counts[p.brand]=(counts[p.brand]||0)+1;});
-  const topBrands=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,15).map(e=>e[0]);
-  el.innerHTML='';
-  topBrands.forEach(brand=>{
-    const pill=document.createElement('button');
-    pill.className='brand-pill'+(selBrands.size===1&&selBrands.has(brand)?' active':'');
-    pill.textContent=brand;
-    pill.addEventListener('click',()=>{
-      if(selBrands.size===1&&selBrands.has(brand)){selBrands.clear();}
-      else{selBrands.clear();selBrands.add(brand);}
-      buildBrandBar();buildBrandList();applyFilters();
-    });
-    el.appendChild(pill);
-  });
-}
-function toggleBrand(brand,cb){if(_rebuilding)return;cb.checked?selBrands.add(brand):selBrands.delete(brand);buildBrandBar();buildSellerList();applyFilters()}
-function renderChips(){
-  const el=document.getElementById('active-filters');
-  if(!el)return;
-  el.innerHTML='';
-  selCats.forEach(c=>{
-    const chip=document.createElement('span');chip.className='filter-chip';
-    chip.innerHTML=`<span>${esc(c)}</span><span class="filter-chip-x">×</span>`;
-    chip.addEventListener('click',()=>{selCats.delete(c);buildCatList();buildBrandList();applyFilters();});
-    el.appendChild(chip);
-  });
-  selBrands.forEach(b=>{
-    const chip=document.createElement('span');chip.className='filter-chip';
-    chip.innerHTML=`<span>${esc(b)}</span><span class="filter-chip-x">×</span>`;
-    chip.addEventListener('click',()=>{selBrands.delete(b);buildBrandList();applyFilters();});
-    el.appendChild(chip);
-  });
-}
-function applyFilters(){
-  renderChips();
-  pageItems=getFiltered();
-  pageGroups=viewMode==='groups'?buildPageGroups(pageItems):pageItems.map(p=>({type:'item',product:p}));
-  renderedCount=0;
-  const old=document.getElementById('load-more-wrap');if(old)old.remove();
-  document.getElementById('count').textContent=pageItems.length;
-  const grid=document.getElementById('grid');grid.innerHTML='';
-  if(!pageItems.length){grid.innerHTML='<div class="empty"><p style="font-size:22px;margin-bottom:8px">🔍</p><p style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px">条件に一致する商品が見つかりませんでした</p><p style="font-size:12px;color:var(--muted);margin-bottom:18px">キーワードを変えるか、フィルターをリセットしてみてください</p><button onclick="resetFilters()" style="background:var(--accent);border:none;border-radius:8px;color:#fff;font-family:\'DM Sans\',sans-serif;font-size:13px;font-weight:800;padding:10px 24px;cursor:pointer">フィルターをリセット</button></div>';return}
-  appendPage(grid);
+  return groups;
 }
 function appendPage(grid){
   const batch=pageGroups.slice(renderedCount,renderedCount+PAGE_SIZE);
@@ -969,8 +691,6 @@ function appendPage(grid){
   renderedCount+=batch.length;
   syncLoadMoreBtn();
 }
-let scrollObs=null;
-function loadMoreItems(){appendPage(document.getElementById('grid'));}
 function syncLoadMoreBtn(){
   if(scrollObs){scrollObs.disconnect();scrollObs=null;}
   const w=document.getElementById('load-more-wrap');if(w)w.remove();
@@ -982,146 +702,192 @@ function syncLoadMoreBtn(){
   scrollObs=new IntersectionObserver(entries=>{if(entries[0].isIntersecting)loadMoreItems();},{rootMargin:'300px'});
   scrollObs.observe(sentinel);
 }
+function loadMoreItems(){appendPage(document.getElementById('grid'));}
+function renderNewArrivals(all){
+  const grid=document.getElementById('new-arrivals-grid');const sec=document.getElementById('new-arrivals');
+  if(!grid)return;
+  // products.json 末尾＝最新追加。画像ありのものを新しい順に最大12件
+  const newest=all.slice().reverse().filter(p=>p.image&&p.image!=='null'&&p.image.length>4).slice(0,12);
+  if(!newest.length){if(sec)sec.style.display='none';return;}
+  grid.innerHTML='';
+  newest.forEach((p,i)=>grid.appendChild(makeCard(p,i)));
+}
+function onHeroInput(val){
+  const hint=document.getElementById('hero-hint');
+  if(!hint)return;
+  if(val.trim().length===0){hint.className='hero-search-hint';hint.textContent='商品名で絞り込み、またはリンクをKakobuyリンクに変換してジャンプ';return}
+  if(isShopLink(val)){hint.className='hero-search-hint is-link';hint.textContent='↵ Enterでリンクを変換してKakobuyで開く';return}
+  hint.className='hero-search-hint';hint.textContent='↵ Enterで商品を絞り込み';
+  const s=document.getElementById('search');if(s){s.value=val;applyFilters()}
+}
+function doHeroSearch(){
+  const val=(document.getElementById('hero-search')?.value||'').trim();
+  if(!val)return;
+  if(isShopLink(val)){window.open(toKakobuyLink(val),'_blank','noopener');return}
+  const s=document.getElementById('search');if(s){s.value=val;applyFilters()}
+  document.getElementById('app')?.scrollIntoView({behavior:'smooth'})
+}
+
+/* \u4ed5\u5165\u5148\u306f purchase \u306e URL \u304b\u3089\u5f15\u304f\uff08\u30c7\u30fc\u30bf\u306b channel \u9805\u76ee\u306f\u7121\u3044\uff09 */
+const _chCache=new WeakMap();
+function channelOf(p){
+  if(_chCache.has(p))return _chCache.get(p);
+  let u=String(p.purchase||'');
+  if(!/^https?:/i.test(u)){
+    const m=String(p.kakobuy||'').match(/[?&]url=([^&]+)/);
+    if(m){try{u=decodeURIComponent(m[1]);}catch(e){}}
+  }
+  let c='';
+  if(/weidian\.com|youshop\d*\.com/i.test(u))c='w';
+  else if(/tmall\.com/i.test(u))c='m';
+  else if(/taobao\.com/i.test(u))c='t';
+  else if(/1688\.com/i.test(u))c='a';
+  _chCache.set(p,c);
+  return c;
+}
+function numVal(id){const v=document.getElementById(id).value;return v===''?null:Number(v);}
+
+function buildChips(){
+  const el=document.getElementById('chips');
+  const cur=selCats.size?[...selCats][0]:'';
+  const counts={};
+  (ALL_PRODUCTS.length?ALL_PRODUCTS:ALL).forEach(p=>{if(p.type)counts[p.type]=(counts[p.type]||0)+1;});
+  el.innerHTML='<div class="chip'+(cur?'':' on')+'" data-c="">\u3059\u3079\u3066</div>'
+    +allCats.map(c=>'<div class="chip'+(c===cur?' on':'')+'" data-c="'+esc(c)+'">'
+      +esc(CAT_JA[c]||c)+(counts[c]?' '+counts[c]:'')+'</div>').join('');
+}
+function buildBrandSel(){
+  const pool=ALL_PRODUCTS.length?ALL_PRODUCTS:ALL;
+  const src=selCats.size?pool.filter(p=>selCats.has(p.type)):pool;
+  const n={};src.forEach(p=>{const b=p.brand||'';if(b)n[b]=(n[b]||0)+1;});
+  const cur=selBrands.size?[...selBrands][0]:'';
+  document.getElementById('br').innerHTML='<option value="">\u3059\u3079\u3066</option>'
+    +Object.keys(n).sort().map(b=>'<option value="'+esc(b)+'"'+(b===cur?' selected':'')
+      +'>'+esc(b)+'\uff08'+n[b]+'\uff09</option>').join('');
+}
+function buildSellerSel(){
+  const pool=ALL_PRODUCTS.length?ALL_PRODUCTS:ALL;
+  let src=selCats.size?pool.filter(p=>selCats.has(p.type)):pool;
+  if(selBrands.size)src=src.filter(p=>selBrands.has(p.brand||''));
+  const n={};src.forEach(p=>{const s=p.seller||'';if(s)n[s]=(n[s]||0)+1;});
+  const cur=selSellers.size?[...selSellers][0]:'';
+  document.getElementById('se').innerHTML='<option value="">\u3059\u3079\u3066</option>'
+    +Object.keys(n).sort((a,b)=>n[b]-n[a]).map(s=>'<option value="'+esc(s)+'"'+(s===cur?' selected':'')
+      +'>'+esc(s)+'\uff08'+n[s]+'\uff09</option>').join('');
+}
+
+function getFiltered(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const p1=numVal('p1'),p2=numVal('p2');
+  const qcMin=Number(document.getElementById('qc').value)||0;
+  const ch=document.getElementById('ch').value;
+  const narrowed=selCats.size||selBrands.size||selSellers.size||q||p1!==null||p2!==null||qcMin||ch;
+  const base=(narrowed&&ALL_PRODUCTS.length)?ALL_PRODUCTS:ALL;
+  let items=base.filter(p=>{
+    if(selCats.size&&!selCats.has(p.type))return false;
+    if(selBrands.size&&!selBrands.has(p.brand||''))return false;
+    if(selSellers.size&&!selSellers.has(p.seller||''))return false;
+    if(qcMin&&!((Number(p.qc_photos)||0)>=qcMin))return false;
+    if(ch&&channelOf(p)!==ch)return false;
+    const jpy=Number(p.price_jpy)||0;
+    if(p1!==null&&!(jpy>=p1))return false;
+    if(p2!==null&&!(jpy&&jpy<=p2))return false;
+    if(q&&!(cleanTitle(p.title)+' '+p.type+' '+(p.brand||'')+' '+(p.seller||'')).toLowerCase().includes(q))return false;
+    return true;
+  });
+  const so=document.getElementById('so').value;
+  if(so==='qc')items=[...items].sort((a,b)=>(Number(b.qc_photos)||0)-(Number(a.qc_photos)||0));
+  else if(so==='pa')items=[...items].sort((a,b)=>(Number(a.price_jpy)||1e12)-(Number(b.price_jpy)||1e12));
+  else if(so==='pd')items=[...items].sort((a,b)=>(Number(b.price_jpy)||0)-(Number(a.price_jpy)||0));
+  else if(so==='nw')items=[...items].sort((a,b)=>(b._i||0)-(a._i||0));
+  else if(so==='rd')items=shuffle(items);
+  return items;
+}
+
+function applyFilters(){
+  pageItems=getFiltered();
+  pageGroups=viewMode==='groups'?buildPageGroups(pageItems):pageItems.map(p=>({type:'item',product:p}));
+  renderedCount=0;
+  const old=document.getElementById('load-more-wrap');if(old)old.remove();
+  document.getElementById('count').textContent=pageItems.length.toLocaleString();
+  const grid=document.getElementById('grid');grid.innerHTML='';
+  if(!pageItems.length){
+    grid.innerHTML='<div class="none"><p class="big">\ud83d\udd0d</p>'
+      +'<p class="ttl">\u6761\u4ef6\u306b\u4e00\u81f4\u3059\u308b\u5546\u54c1\u304c\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f</p>'
+      +'<p class="sub">\u691c\u7d22\u8a9e\u3092\u77ed\u304f\u3059\u308b\u304b\u3001\u6761\u4ef6\u3092\u7de9\u3081\u3066\u307f\u3066\u304f\u3060\u3055\u3044</p>'
+      +'<button onclick="resetFilters()">\u6761\u4ef6\u3092\u30ea\u30bb\u30c3\u30c8</button></div>';
+    return;
+  }
+  appendPage(grid);
+}
+
 function resetFilters(){
   selCats.clear();selBrands.clear();selSellers.clear();
-  const s=document.getElementById('search');if(s)s.value='';
+  document.getElementById('search').value='';
   const hs=document.getElementById('hero-search');if(hs)hs.value='';
-  const hint=document.getElementById('hero-hint');if(hint){hint.className='hero-search-hint';hint.textContent='商品名で絞り込み、またはリンクをKakobuyリンクに変換してジャンプ';}
-  buildCatList();buildBrandList();buildBrandBar();applyFilters();
-  document.getElementById('filter-badge').textContent='';
+  ['p1','p2'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('qc').value='0';
+  document.getElementById('ch').value='';
+  document.getElementById('so').value='default';
+  buildChips();buildBrandSel();buildSellerSel();applyFilters();
 }
-function openDrawer(){document.getElementById('drawer').classList.add('open');document.getElementById('overlay').classList.add('open');document.body.style.overflow='hidden';buildMobileLists()}
-function closeDrawer(){document.getElementById('drawer').classList.remove('open');document.getElementById('overlay').classList.remove('open');document.body.style.overflow=''}
-function syncSearch(el){document.getElementById('search').value=el.value;applyFilters()}
-function buildMobileLists(){
-  _rebuilding=true;
-  const allTypes=new Set(ALL_PRODUCTS.map(p=>p.type).filter(Boolean));
-  const cats=[...CAT_ORDER.filter(c=>allTypes.has(c)),...[...allTypes].filter(c=>!CAT_ORDER.includes(c)).sort()];
-  const cel=document.getElementById('cat-list-mobile');cel.innerHTML='';
-  cats.forEach(cat=>{
-    const cnt=ALL_PRODUCTS.filter(p=>p.type===cat).length;
-    const lbl=document.createElement('label');
-    lbl.className='f-item'+(selCats.has(cat)?' active':'');
-    lbl.innerHTML=`<input type="checkbox" class="f-cb" ${selCats.has(cat)?'checked':''} onchange="toggleCat('${cat}',this);buildMobileLists()"><span class="f-label">${esc(CAT_JA[cat]||cat)}</span><span class="f-count">${cnt}</span>`;
-    cel.appendChild(lbl);
+
+function wireUI(){
+  document.getElementById('chips').addEventListener('click',e=>{
+    const el=e.target.closest('.chip');if(!el)return;
+    const c=el.dataset.c;
+    selCats.clear();if(c)selCats.add(c);
+    selBrands.clear();selSellers.clear();
+    buildChips();buildBrandSel();buildSellerSel();applyFilters();
   });
-  const src=selCats.size?ALL_PRODUCTS.filter(p=>selCats.has(p.type)):ALL_PRODUCTS;
-  const brands=[...new Set(src.map(p=>p.brand).filter(Boolean))].sort();
-  const bel=document.getElementById('brand-list-mobile');bel.innerHTML='';
-  brands.forEach(brand=>{
-    const cnt=src.filter(p=>p.brand===brand).length;
-    const lbl=document.createElement('label');
-    lbl.className='f-item'+(selBrands.has(brand)?' active':'');
-    lbl.innerHTML=`<input type="checkbox" class="f-cb" ${selBrands.has(brand)?'checked':''} onchange="toggleBrand(this.parentElement.dataset.brand,this);buildMobileLists()"><span class="f-label">${esc(brand)}</span><span class="f-count">${cnt}</span>`;
-    lbl.dataset.brand=brand;
-    bel.appendChild(lbl);
+  document.getElementById('br').addEventListener('change',e=>{
+    selBrands.clear();if(e.target.value)selBrands.add(e.target.value);
+    selSellers.clear();buildSellerSel();applyFilters();
   });
-  buildAZBar('brand-az-mobile',brands);
-  const sm=document.getElementById('brand-search-mobile');
-  if(sm&&sm.value)filterBrandList(sm.value);
-  _rebuilding=false;
-  const total=selCats.size+selBrands.size;
-  document.getElementById('filter-badge').textContent=total?`${total}件選択中`:'';
-  document.getElementById('drawer-count').textContent=getFiltered().length;
+  document.getElementById('se').addEventListener('change',e=>{
+    selSellers.clear();if(e.target.value)selSellers.add(e.target.value);
+    applyFilters();
+  });
+  ['qc','ch','so','p1','p2'].forEach(id=>
+    document.getElementById(id).addEventListener('change',applyFilters));
 }
-function buildPageOrder(all){
-  const restPriced=brandInterleave(all.filter(p=>p.price_jpy));
-  const restNone=brandInterleave(all.filter(p=>!p.price_jpy));
-  return[...restPriced,...restNone];
+
+function pickBrand(brand){
+  selCats.clear();selSellers.clear();
+  selBrands.clear();selBrands.add(brand);
+  buildChips();buildBrandSel();buildSellerSel();applyFilters();
+  document.querySelector('.browse').scrollIntoView({behavior:'smooth'});
 }
+function pickCat(type){
+  selCats.clear();selCats.add(type);
+  selBrands.clear();selSellers.clear();
+  buildChips();buildBrandSel();buildSellerSel();applyFilters();
+  document.querySelector('.browse').scrollIntoView({behavior:'smooth'});
+}
+
 async function init(){
   try{
-    // cats_meta.json で件数を先取り（軽量、ナビ・統計用）
-    try{
-      const metaRes=await fetch('./data/cats_meta.json');
-      if(metaRes.ok){
-        const meta=await metaRes.json();
-        const sc=document.getElementById('stat-count');
-        if(sc)sc.textContent=(meta.total||0).toLocaleString();
-      }
-    }catch{}
-    const res=await fetch('./products.json');if(!res.ok)throw new Error();
-    const data=await res.json();ALL_PRODUCTS=data.products||[];ALL=buildPageOrder(ALL_PRODUCTS);
-    renderNewArrivals(ALL_PRODUCTS);
-    const sc=document.getElementById('stat-count');if(sc)sc.textContent=ALL_PRODUCTS.length.toLocaleString();
-    const allTypes=new Set(ALL.map(p=>p.type).filter(Boolean));
-    const cats=[...CAT_ORDER.filter(c=>allTypes.has(c)),...[...allTypes].filter(c=>!CAT_ORDER.includes(c)).sort()];
-    const nc=document.getElementById('nav-cats');
-    cats.forEach(cat=>{
-      const a=document.createElement('a');
-      a.className='nav-cat';
-      a.href=`/catalog.html?cat=${encodeURIComponent(cat)}`;
-      a.textContent=CAT_JA[cat]||cat;
-      a.addEventListener('click',e=>{
-        e.preventDefault();
-        if(selCats.has(cat)){selCats.delete(cat);}else{selCats.clear();selCats.add(cat);}
-        nc.querySelectorAll('.nav-cat').forEach(link=>{link.classList.toggle('active',selCats.has(link.dataset.cat));});
-        syncCatBarActive();
-        applyFilters();
-      });
-      a.dataset.cat=cat;
-      nc.appendChild(a);
-    });
-    buildCatList();buildBrandList();buildBrandBar();
-    document.querySelectorAll('.view-toggle-btn[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===viewMode));
-    document.querySelectorAll('.gender-btn').forEach(b=>b.classList.toggle('active',b.dataset.g===selGender));
-    applyFilters();
+    const res=await fetch('./products.json');
+    if(!res.ok)throw new Error();
+    const data=await res.json();
+    const prods=data.products||[];
+    prods.forEach((p,i)=>{p._i=i;});
+    ALL_PRODUCTS=buildPageOrder(prods);
+    ALL=ALL_PRODUCTS;
+    const types=new Set(ALL.map(p=>p.type).filter(Boolean));
+    allCats=[...CAT_ORDER.filter(c=>types.has(c)),
+             ...[...types].filter(c=>!CAT_ORDER.includes(c)).sort()];
+    renderNewArrivals(prods);
+    buildChips();buildBrandSel();buildSellerSel();wireUI();applyFilters();
     document.getElementById('loading').style.display='none';
     document.getElementById('app').style.display='block';
-    const sp=document.getElementById('static-products');if(sp)sp.style.display='none';
   }catch(e){
-    document.getElementById('loading').innerHTML=`<p style="color:#f87171;font-size:14px">products.json を読み込めませんでした</p>`;
+    document.getElementById('loading').innerHTML=
+      '<p style="color:#b91c1c;font-size:14px">\u30c7\u30fc\u30bf\u3092\u8aad\u307f\u8fbc\u3081\u307e\u305b\u3093\u3067\u3057\u305f</p>';
   }
 }
 init();
 
-// ── カテゴリブロックのミニプレイヤー化（YouTube風）──
-(function(){
-  const catBlock = document.querySelector('.sidebar > .sidebar-block:first-child');
-  if(!catBlock) return;
-  let triggerY = 0;
-  // しきい値: サイドバー（カテゴリブロック）の下端がビューポート上端より上に来た時
-  function computeTrigger(){
-    if(catBlock.classList.contains('miniplayer')) return;
-    const rect = catBlock.getBoundingClientRect();
-    triggerY = window.pageYOffset + rect.bottom - 60;  // 上端より60px上で発火
-  }
-  computeTrigger();
-  window.addEventListener('resize', computeTrigger);
-
-  let ticking = false;
-  function onScroll(){
-    if(ticking) return;
-    ticking = true;
-    requestAnimationFrame(() => {
-      if(triggerY === 0) computeTrigger();
-      const y = window.pageYOffset;
-      if(y > triggerY && window.innerWidth > 900){
-        catBlock.classList.add('miniplayer');
-      } else {
-        catBlock.classList.remove('miniplayer','collapsed');
-      }
-      ticking = false;
-    });
-  }
-  window.addEventListener('scroll', onScroll, {passive:true});
-
-  // ミニプレイヤー時のクリック動作: タイトル領域で展開/折り畳み、×ボタンで完全閉じる
-  catBlock.addEventListener('click', (e) => {
-    if(!catBlock.classList.contains('miniplayer')) return;
-    const title = e.target.closest('.sb-title');
-    const rect = catBlock.getBoundingClientRect();
-    // ×ボタン領域（タイトル右側）をクリックしたら閉じる（一時的に hide）
-    if(title && (e.clientX - rect.left) > rect.width - 40){
-      catBlock.style.display = 'none';
-      setTimeout(()=>{catBlock.style.display = '';}, 100);
-      catBlock.classList.remove('miniplayer','collapsed');
-      window.scrollTo({top:0, behavior:'smooth'});
-      return;
-    }
-    // 常時すべて展開（折り畳みは無効）
-  });
-})();
 </script>
 <script src="/click-tracker.js" defer></script>
 </body>
