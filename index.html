@@ -12,41 +12,35 @@
 <meta property="og:site_name" content="PANDORA">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://pandora-doj.pages.dev/">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
 <style>
-:root{
-  --bg:#f0f1f4;--s1:#ffffff;--s2:#f5f6f9;--s3:#e8eaed;
-  --border:rgba(0,0,0,.09);--border2:rgba(0,0,0,.18);
-  --text:#111111;--muted:#888;--muted2:#555;
-  --accent:#c8f03c;--accent2:#9fc02a;--accent-dark:#4a7a00;--qc:#0284c7;
-}
+:root{--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body{font:15px/1.5 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
 body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,0,0,.018) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.018) 1px,transparent 1px);background-size:64px 64px;pointer-events:none;z-index:0}
-nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-.nav-inner{max-width:1400px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:24px}
-.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;color:var(--accent-dark);text-decoration:none;flex-shrink:0}
+nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04)}
+.nav-inner{max-width:1500px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:24px}
+.nav-logo{font-weight:800;font-size:19px;letter-spacing:.06em;white-space:nowrap;color:var(--text);text-decoration:none;flex-shrink:0;margin-right:5px}
+.nav-logo span{color:var(--accent)}
 .nav-cats{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none}
 .nav-cats::-webkit-scrollbar{display:none}
 .nav-cat{font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);text-decoration:none;padding:6px 12px;border-radius:6px;transition:all .15s;white-space:nowrap;border:1px solid transparent}
 .nav-cat:hover{color:var(--text);background:var(--s2);border-color:var(--border)}
 .nav-right{flex-shrink:0}
-.nav-link{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);text-decoration:none;padding:6px 12px;border-radius:6px;border:1px solid var(--border);transition:all .15s}
-.nav-link:hover{color:var(--accent-dark);border-color:rgba(74,122,0,.25)}
-.hero{position:relative;z-index:1;padding:56px 24px 40px;text-align:center;max-width:1400px;margin:0 auto}
+.nav-link{flex:0 0 auto;font-size:13px;color:var(--muted2);text-decoration:none;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
+.nav-link:hover{color:var(--accent);border-color:var(--accent)}
+.hero{position:relative;z-index:1;padding:56px 14px 40px;text-align:center;max-width:1500px;margin:0 auto}
 .hero-eye{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
-.hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,10vw,108px);letter-spacing:3px;line-height:.88;color:var(--text);margin-bottom:12px}
+.hero-title{font-size:clamp(36px,6.5vw,64px);font-weight:800;letter-spacing:-.025em;line-height:1.05;color:var(--text);margin-bottom:12px}
 .hero-title span{color:var(--accent-dark)}
 .hero-sub{font-size:13px;color:var(--muted2);line-height:1.8}
 /* ── CATEGORY TAB BAR ── */
-.cat-bar{position:sticky;top:58px;z-index:150;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-.cat-bar-inner{display:flex;gap:6px;overflow-x:auto;padding:10px 24px;scrollbar-width:none;max-width:1400px;margin:0 auto}
+.cat-bar{position:sticky;top:58px;z-index:150;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04)}
+.cat-bar-inner{display:flex;gap:7px;overflow-x:auto;padding:10px 14px;scrollbar-width:none;max-width:1500px;margin:0 auto}
 .cat-bar-inner::-webkit-scrollbar{display:none}
-.cat-pill{font-family:'DM Sans','Noto Sans JP',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted2);padding:7px 16px;border-radius:999px;border:1px solid var(--border);white-space:nowrap;cursor:pointer;transition:all .12s;background:transparent;flex-shrink:0}
-.cat-pill:hover{border-color:var(--border2);color:var(--text);background:var(--s2)}
-.cat-pill.active{background:var(--accent);color:#111;border-color:var(--accent);font-weight:800}
+.cat-pill{font-family:inherit;font-size:13px;color:var(--muted2);padding:7px 14px;border-radius:999px;border:1px solid var(--border);white-space:nowrap;cursor:pointer;transition:border-color .12s,color .12s;background:var(--s1);flex:0 0 auto;user-select:none}
+.cat-pill:hover{border-color:var(--accent);color:var(--accent)}
+.cat-pill.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
 /* BRAND BAR */
 .brand-bar{background:var(--bg);border-bottom:1px solid var(--border)}
 .brand-bar-inner{display:flex;gap:6px;overflow-x:auto;padding:7px 24px;scrollbar-width:none;max-width:1400px;margin:0 auto}
@@ -77,32 +71,32 @@ nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-
 .sidebar > .sidebar-block:first-child.miniplayer.collapsed .sb-title{margin-bottom:0;padding-bottom:0;border-bottom:none}
 .sidebar > .sidebar-block:first-child.miniplayer.collapsed .sb-title::after{content:'＋';color:var(--accent-dark)}
 .sb-title{font-size:10px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;padding-bottom:9px;border-bottom:1px solid var(--border)}
-.sb-search{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;padding:8px 11px;outline:none;transition:border-color .2s}
+.sb-search{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;padding:8px 11px;outline:none;transition:border-color .2s}
 .sb-search:focus{border-color:var(--accent)}
 .sb-search::placeholder{color:var(--muted)}
 .filter-list{display:flex;flex-direction:column;gap:1px}
 .f-item{display:flex;align-items:center;gap:9px;padding:6px 8px;border-radius:7px;cursor:pointer;transition:background .12s}
 .f-item:hover{background:var(--s2)}
-.f-item.active{background:rgba(200,240,60,.07)}
+.f-item.active{background:rgba(79,57,217,.07)}
 .f-cb{appearance:none;width:15px;height:15px;border:2px solid var(--muted);border-radius:3px;flex-shrink:0;cursor:pointer;position:relative;transition:all .15s}
 .f-cb:checked{background:var(--accent);border-color:var(--accent)}
-.f-cb:checked::after{content:'✓';position:absolute;top:-3px;left:1px;font-size:11px;color:#111;font-weight:900}
+.f-cb:checked::after{content:'✓';position:absolute;top:-3px;left:1px;font-size:11px;color:#fff;font-weight:900}
 .f-label{font-size:13px;font-weight:600;color:var(--text);flex:1;line-height:1.2}
 .f-count{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
 .f-item.active .f-label{color:var(--accent-dark)}
 #brand-list{max-height:none;overflow:visible}
-.sb-search{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:'DM Sans','Noto Sans JP',sans-serif;font-size:13px;font-weight:600;padding:8px 11px;outline:none;transition:border-color .2s}
+.sb-search{width:100%;background:var(--s2);border:1px solid var(--border);border-radius:7px;color:var(--text);font-family:inherit;font-size:13px;font-weight:600;padding:8px 11px;outline:none;transition:border-color .2s}
 .sb-search:focus{border-color:var(--accent)}
 .sb-search::placeholder{color:var(--muted)}
 .brand-az{display:flex;flex-wrap:wrap;gap:2px;margin:6px 0 5px}
 .brand-az-btn{font-size:10px;font-weight:800;width:20px;height:20px;display:flex;align-items:center;justify-content:center;border-radius:4px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:default;transition:all .1s;padding:0;line-height:1}
 .brand-az-btn.on{color:var(--accent-dark);background:rgba(180,240,50,.13);border-color:rgba(150,220,30,.4);cursor:pointer}
-.brand-az-btn.on:hover{background:var(--accent);color:#111;border-color:var(--accent)}
+.brand-az-btn.on:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
 .filter-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.filter-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.3px;color:#111;background:var(--accent);padding:4px 8px 4px 11px;border-radius:999px;cursor:pointer;transition:background .12s;white-space:nowrap}
+.filter-chip{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.3px;color:#fff;background:var(--accent);padding:4px 8px 4px 11px;border-radius:999px;cursor:pointer;transition:background .12s;white-space:nowrap}
 .filter-chip:hover{background:var(--accent2)}
 .filter-chip-x{font-size:14px;font-weight:900;line-height:1;margin-left:1px}
-.btn-reset{width:100%;background:transparent;border:1px solid var(--border);border-radius:7px;color:var(--muted2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;padding:8px;cursor:pointer;transition:all .15s;margin-top:8px}
+.btn-reset{width:100%;background:transparent;border:1px solid var(--border);border-radius:7px;color:var(--muted2);font-family:inherit;font-size:12px;font-weight:700;padding:8px;cursor:pointer;transition:all .15s;margin-top:8px}
 .btn-reset:hover{border-color:var(--border2);color:var(--text)}
 /* LAYOUT */
 .page{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:0 24px 60px;display:flex;gap:20px;align-items:flex-start}
@@ -112,35 +106,41 @@ nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-
 .result-count{font-size:13px;font-weight:700;color:var(--muted2)}
 .result-count span{color:var(--accent-dark);font-size:16px}
 .view-toggle{display:flex;border:1px solid var(--border);border-radius:7px;overflow:hidden;flex-shrink:0}
-.view-toggle-btn{background:transparent;border:none;padding:6px 12px;font-size:12px;font-weight:700;color:var(--muted2);cursor:pointer;transition:all .12s;white-space:nowrap;font-family:'DM Sans',sans-serif}
+.view-toggle-btn{background:transparent;border:none;padding:6px 12px;font-size:12px;font-weight:700;color:var(--muted2);cursor:pointer;transition:all .12s;white-space:nowrap;font-family:inherit}
 .view-toggle-btn:hover{background:var(--s2);color:var(--text)}
-.view-toggle-btn.active{background:var(--accent);color:#111}
+.view-toggle-btn.active{background:var(--accent);color:#fff}
 .gender-toggle .gender-btn{padding:6px 9px;font-size:13px}
 .gender-toggle .gender-btn[data-g="WOMEN"].active{background:#fce7f3;color:#be185d}
 .gender-toggle .gender-btn[data-g="MEN"].active{background:#dbeafe;color:#1d4ed8}
 .gender-toggle .gender-btn[data-g="UNISEX"].active{background:var(--s3);color:var(--text)}
 /* CARDS */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
-.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .18s,transform .18s,box-shadow .18s;box-shadow:0 1px 4px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.04)}
-.card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06)}
-.card-img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--s2);display:block;flex-shrink:0}
-.card-noimag{width:100%;aspect-ratio:1/1;background:var(--s2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.09)}
+.card-ph{position:relative;display:block;aspect-ratio:1/1;background:var(--s2);overflow:hidden}
+.brb{position:absolute;left:7px;top:7px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brb:hover{filter:brightness(1.15)}
+.chb{position:absolute;right:7px;top:7px;background:rgba(255,255,255,.92);color:#333;font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chb:hover{background:#fff}
+.qcb{position:absolute;left:7px;bottom:7px;background:rgba(0,0,0,.76);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:999px;backdrop-filter:blur(3px)}
+.card-img{width:100%;height:100%;object-fit:cover;display:block}
+.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
 .card-noimag span{font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.card-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:7px}
+.card-body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:6px}
 .card-tags{display:flex;gap:4px;flex-wrap:wrap}
 .tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
-.tag-brand{background:rgba(74,122,0,.08);color:var(--accent-dark);border-color:rgba(74,122,0,.2)}
-.tag-brand:hover{background:rgba(74,122,0,.16)}
+.tag-brand{background:rgba(79,57,217,.08);color:var(--accent-dark);border-color:rgba(79,57,217,.2)}
+.tag-brand:hover{background:rgba(79,57,217,.16)}
 .tag-type{background:rgba(0,0,0,.05);color:var(--muted2);border-color:rgba(0,0,0,.09)}
 .tag-type:hover{background:rgba(0,0,0,.1)}
-.card-title{font-size:13px;font-weight:600;color:var(--muted2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;flex:1}
-.card-price{font-size:17px;font-weight:800;color:var(--accent-dark);letter-spacing:.3px;display:flex;align-items:baseline;gap:5px}
-.card-price-cny{font-size:11px;font-weight:600;color:var(--muted);font-family:'DM Sans',sans-serif;letter-spacing:0}
-.card-actions{display:flex;gap:5px;margin-top:2px}
-.btn-buy{flex:1;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1.5px;color:#111;background:var(--accent);padding:9px 8px;border-radius:7px;text-decoration:none;transition:background .15s}
-.btn-buy:hover{background:var(--accent2)}
-.btn-qc{display:flex;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700;color:var(--qc);background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.22);padding:9px 11px;border-radius:7px;text-decoration:none;transition:all .15s;flex-shrink:0}
-.btn-qc:hover{background:rgba(2,132,199,.16)}
+.card-title{font-size:12.5px;line-height:1.38;height:3.45em;overflow:hidden;color:var(--text)}
+.card-price{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.01em;display:flex;align-items:baseline;gap:5px}
+.card-price-cny{font-size:11px;font-weight:600;color:var(--muted);font-family:inherit;letter-spacing:0}
+.card-actions{display:flex;gap:6px;margin-top:auto}
+.btn-buy{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent);color:#fff;text-decoration:none}
+.btn-buy:hover{filter:brightness(1.12)}
+.btn-qc{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:3px;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent);text-decoration:none}
+.btn-qc:hover{filter:brightness(.95)}
 .btn-qc svg{width:12px;height:12px}
 .empty{text-align:center;padding:60px;color:var(--muted);font-size:14px;font-weight:700}
 /* MODEL GROUP */
@@ -149,7 +149,7 @@ nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-
 .model-band-header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--s1);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
 .model-band-header:hover{border-color:var(--border2);background:var(--s2)}
 .model-group.open .model-band-header{border-radius:10px 10px 0 0;border-bottom-color:transparent;border-color:var(--accent);background:var(--s2)}
-.model-band-name{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--text);line-height:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model-band-name{font-size:16px;font-weight:800;letter-spacing:0;color:var(--text);line-height:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .model-band-meta{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .model-band-badge{font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .model-band-arrow{font-size:16px;color:var(--muted);transition:transform .22s;flex-shrink:0}
@@ -157,9 +157,9 @@ nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-
 .model-band-body{display:none;border:1px solid var(--accent);border-top:none;border-radius:0 0 10px 10px;padding:14px 16px 16px;background:var(--s1)}
 .model-group.open .model-band-body{display:block;animation:fadeIn .18s ease both}
 .model-batch-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.model-batch-btn{font-size:11px;font-weight:700;padding:5px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer;transition:all .12s;white-space:nowrap;font-family:'DM Sans','Noto Sans JP',sans-serif}
+.model-batch-btn{font-size:11px;font-weight:700;padding:5px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer;transition:all .12s;white-space:nowrap;font-family:inherit}
 .model-batch-btn:hover{border-color:var(--border2);color:var(--text)}
-.model-batch-btn.active{border-color:rgba(74,122,0,.4);background:rgba(74,122,0,.09);color:var(--accent-dark)}
+.model-batch-btn.active{border-color:rgba(79,57,217,.4);background:rgba(79,57,217,.09);color:var(--accent-dark)}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .card{animation:fadeIn .18s ease both}
 .spinner{width:32px;height:32px;border:2px solid var(--border);border-top-color:var(--accent-dark);border-radius:50%;animation:spin .7s linear infinite}
@@ -168,7 +168,7 @@ nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-
 footer{position:relative;z-index:1;text-align:center;padding:28px 24px;font-size:11px;color:var(--muted);border-top:1px solid var(--border)}
 footer a{color:var(--accent-dark);text-decoration:none}
 /* MOBILE */
-.mobile-filter-btn{width:100%;margin-bottom:14px;background:var(--accent);border:2px solid #7aaa00;border-bottom:4px solid #5a8800;border-radius:12px;color:#111;font-family:'DM Sans','Noto Sans JP',sans-serif;font-size:15px;font-weight:800;letter-spacing:.4px;padding:15px 18px;cursor:pointer;display:none;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:background .15s,box-shadow .15s,transform .1s}
+.mobile-filter-btn{width:100%;margin-bottom:14px;background:var(--accent);border:2px solid #3f2cb5;border-bottom:4px solid #2f1f90;border-radius:12px;color:#fff;font-family:inherit;font-size:15px;font-weight:800;letter-spacing:.4px;padding:15px 18px;cursor:pointer;display:none;align-items:center;justify-content:space-between;box-shadow:0 4px 12px rgba(0,0,0,.25);transition:background .15s,box-shadow .15s,transform .1s}
 .mobile-filter-btn:hover{background:var(--accent2);box-shadow:0 6px 16px rgba(0,0,0,.3)}
 .mobile-filter-btn:active{transform:scale(.98);border-bottom-width:2px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 .drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -176,7 +176,7 @@ footer a{color:var(--accent-dark);text-decoration:none}
 .drawer{position:fixed;left:0;top:0;bottom:0;width:280px;background:#ffffff;z-index:301;overflow-y:auto;transform:translateX(-100%);transition:transform .25s ease;padding:20px 16px;display:flex;flex-direction:column;gap:4px}
 .drawer.open{transform:translateX(0)}
 .drawer-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-.drawer-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;color:var(--accent-dark)}
+.drawer-title{font-size:16px;font-weight:800;letter-spacing:0;color:var(--accent-dark)}
 .drawer-close{background:none;border:none;color:var(--muted2);font-size:22px;cursor:pointer;padding:4px}
 @media(max-width:900px){
   .sidebar{display:none}.page{padding:10px;gap:0}.nav-right{display:none}
@@ -213,9 +213,9 @@ footer a{color:var(--accent-dark);text-decoration:none}
 .hero-stat strong{color:var(--accent-dark)}
 .hero-stat-sep{color:var(--border2);font-size:14px}
 .hero-ctas{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
-.btn-hero-primary{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;color:#111;background:var(--accent);padding:12px 36px;border-radius:8px;text-decoration:none;transition:background .15s;border:none;cursor:pointer;display:inline-block}
+.btn-hero-primary{font-size:14px;font-weight:700;letter-spacing:0;color:#fff;background:var(--accent);padding:12px 36px;border-radius:8px;text-decoration:none;transition:background .15s;border:none;cursor:pointer;display:inline-block}
 .btn-hero-primary:hover{background:var(--accent2)}
-.btn-hero-secondary{font-family:'DM Sans','Noto Sans JP',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--text);background:var(--s1);padding:12px 20px;border-radius:8px;border:1px solid var(--border2);cursor:pointer;transition:all .15s}
+.btn-hero-secondary{font-family:inherit;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--text);background:var(--s1);padding:12px 20px;border-radius:8px;border:1px solid var(--border2);cursor:pointer;transition:all .15s}
 .btn-hero-secondary:hover{border-color:var(--accent-dark);color:var(--accent-dark)}
 .btn-hero-secondary strong{color:var(--accent)}
 /* TRUST SECTION */
@@ -223,7 +223,7 @@ footer a{color:var(--accent-dark);text-decoration:none}
 .trust-inner{display:flex;align-items:flex-start;justify-content:center;gap:0;flex-wrap:wrap}
 .trust-step{flex:1;min-width:150px;max-width:210px;text-align:center;padding:20px 14px}
 .trust-icon{font-size:26px;margin-bottom:10px;display:block}
-.trust-label{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1.5px;color:var(--text);margin-bottom:6px}
+.trust-label{font-size:14px;font-weight:800;letter-spacing:0;color:var(--text);margin-bottom:6px}
 .trust-desc{font-size:12px;color:var(--muted2);line-height:1.6}
 .trust-arrow{font-size:22px;color:var(--muted);padding-top:34px;flex-shrink:0}
 @media(max-width:640px){.trust-arrow{display:none}.trust-inner{gap:2px}.trust-step{min-width:110px;padding:12px 8px}}
@@ -235,14 +235,14 @@ footer a{color:var(--accent-dark);text-decoration:none}
 .footer-legal a{color:var(--muted2);text-decoration:none}
 /* HERO SEARCH */
 .hero-search-wrap{max-width:620px;margin:22px auto 0}
-.hero-search-bar{display:flex;background:#fff;border:1.5px solid var(--border2);border-radius:12px;overflow:hidden;transition:border-color .2s,box-shadow .2s;box-shadow:0 4px 20px rgba(0,0,0,.09)}
-.hero-search-bar:focus-within{border-color:var(--accent-dark);box-shadow:0 4px 24px rgba(74,122,0,.18)}
-#hero-search{flex:1;border:none;outline:none;font-family:'DM Sans','Noto Sans JP',sans-serif;font-size:14px;font-weight:500;color:var(--text);background:transparent;padding:14px 18px;min-width:0}
+.hero-search-bar{display:flex;align-items:center;background:var(--s1);border:1px solid var(--border);border-radius:999px;overflow:hidden;padding:4px 5px 4px 10px;transition:border-color .2s,box-shadow .2s;box-shadow:0 2px 14px rgba(0,0,0,.05)}
+.hero-search-bar:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px rgba(79,57,217,.12)}
+#hero-search{flex:1;border:none;outline:none;font-family:inherit;font-size:15px;color:var(--text);background:transparent;padding:11px 12px;min-width:0}
 #hero-search::placeholder{color:var(--muted)}
-.hero-search-btn{padding:0 22px;background:var(--accent);border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:800;color:#111;display:flex;align-items:center;gap:7px;transition:background .15s;flex-shrink:0;white-space:nowrap}
-.hero-search-btn:hover{background:var(--accent2)}
+.hero-search-btn{padding:11px 22px;background:var(--accent);border:none;border-radius:999px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700;color:#fff;display:flex;align-items:center;gap:7px;transition:filter .15s;flex-shrink:0;white-space:nowrap}
+.hero-search-btn:hover{filter:brightness(1.12)}
 .hero-search-hint{font-size:11px;color:var(--muted);margin-top:9px;text-align:center;letter-spacing:.2px;transition:color .2s}
-.hero-search-hint.is-link{color:var(--accent-dark);font-weight:700}
+.hero-search-hint.is-link{color:var(--accent);font-weight:700}
 /* LOADING: reduce height since hero is now always visible */
 #loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:32vh;gap:16px;position:relative;z-index:1}
 </style>
@@ -250,7 +250,7 @@ footer a{color:var(--accent-dark);text-decoration:none}
 <body>
 <nav>
   <div class="nav-inner">
-    <a class="nav-logo" href="/">PANDORA</a>
+    <a class="nav-logo" href="/">PANDORA<span>REPS</span></a>
     <div class="nav-cats" id="nav-cats"></div>
     <a class="nav-link nav-popular-mobile" href="/popular/" style="display:none">🔥</a>
     <div class="nav-right">
@@ -272,7 +272,7 @@ footer a{color:var(--accent-dark);text-decoration:none}
     <span class="hero-stat">QC写真あり</span>
   </div>
   <div style="text-align:center;margin-top:16px">
-    <a href="/popular/" style="display:inline-block;background:linear-gradient(135deg,#ff7e5f,#feb47b);color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:800;letter-spacing:1px;padding:10px 22px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(255,126,95,.35);transition:transform .15s,box-shadow .15s">🔥 人気商品ランキング TOP100 を見る →</a>
+    <a href="/popular/" style="display:inline-block;background:linear-gradient(135deg,#ff7e5f,#feb47b);color:#fff;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:1px;padding:10px 22px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(255,126,95,.35);transition:transform .15s,box-shadow .15s">🔥 人気商品ランキング TOP100 を見る →</a>
   </div>
   <div class="hero-search-wrap">
     <div class="hero-search-bar">
@@ -315,7 +315,7 @@ footer a{color:var(--accent-dark);text-decoration:none}
   <style>@media(max-width:768px){#new-arrivals-grid .card:nth-child(n+7){display:none}}</style>
   <section id="new-arrivals" style="max-width:1400px;margin:0 auto;padding:20px 14px 4px">
     <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px">
-      <h2 style="font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:3px;color:var(--muted2);margin:0;display:flex;align-items:center;gap:8px">🆕 新着商品 <span style="font-family:'DM Sans',sans-serif;font-size:11px;font-weight:800;letter-spacing:1px;color:#111;background:var(--accent);padding:3px 10px;border-radius:999px;line-height:1">NEW</span></h2>
+      <h2 style="font-size:20px;font-weight:800;letter-spacing:-.01em;color:var(--muted2);margin:0;display:flex;align-items:center;gap:8px">🆕 新着商品 <span style="font-size:11px;font-weight:700;color:#fff;background:var(--accent);padding:3px 10px;border-radius:999px;line-height:1">NEW</span></h2>
       <a href="/catalog?new=1" style="font-size:12px;font-weight:700;color:var(--accent-dark);white-space:nowrap">全て見る →</a>
     </div>
     <div class="grid" id="new-arrivals-grid"></div>
@@ -365,7 +365,7 @@ footer a{color:var(--accent-dark);text-decoration:none}
       <div class="filter-list" id="brand-list-mobile"></div>
     </div>
     <button class="btn-reset" onclick="resetFilters()">リセット</button>
-    <button style="width:100%;background:var(--accent);border:none;border-radius:8px;color:#0a0a0a;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:800;padding:11px;cursor:pointer;margin-top:6px" onclick="closeDrawer()">結果を見る（<span id="drawer-count">0</span>件）</button>
+    <button style="width:100%;background:var(--accent);border:none;border-radius:8px;color:#fff;font-family:inherit;font-size:13px;font-weight:800;padding:11px;cursor:pointer;margin-top:6px" onclick="closeDrawer()">結果を見る（<span id="drawer-count">0</span>件）</button>
   </div>
   <div class="page">
     <input type="hidden" id="search">
@@ -419,248 +419,189 @@ footer a{color:var(--accent-dark);text-decoration:none}
 <section id="static-products" aria-label="注目商品">
 <style>
 #static-products{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:0 24px 48px}
-#static-products h2{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:var(--muted2);margin-bottom:16px}
+#static-products h2{font-size:20px;font-weight:800;letter-spacing:-.01em;color:var(--muted2);margin-bottom:16px}
 
 .gender-bar{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
 .gf-btn{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
   padding:5px 14px;border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
 .gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:#111;border-color:var(--accent2)}
+.gf-btn.active{background:var(--accent);color:#fff;border-color:var(--accent2)}
 .card.g-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
 a{color:inherit;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:20px}
-.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .18s,transform .18s,box-shadow .18s;box-shadow:0 1px 4px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.04)}
-.card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06)}
-.card-img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--s2);display:block}
-.card-noimag{width:100%;aspect-ratio:1/1;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.card-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:7px}
-.card-tags{display:flex;gap:4px;flex-wrap:wrap}
-.tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
-.tag-brand{background:rgba(74,122,0,.08);color:var(--accent-dark);border-color:rgba(74,122,0,.2)}
-.tag-type{background:rgba(0,0,0,.05);color:var(--muted2);border-color:rgba(0,0,0,.09)}
-.card-title{font-size:13px;font-weight:600;color:var(--muted2);line-height:1.45;flex:1}
-.card-price{font-size:17px;font-weight:800;color:var(--accent-dark);letter-spacing:.3px;display:flex;align-items:baseline;gap:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;margin-top:20px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.09)}
+.card-ph{position:relative;display:block;aspect-ratio:1/1;background:var(--s2);overflow:hidden}
+.card-img{width:100%;height:100%;object-fit:cover;display:block}
+.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.brb{position:absolute;left:7px;top:7px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chb{position:absolute;right:7px;top:7px;background:rgba(255,255,255,.92);color:#333;font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qcb{position:absolute;left:7px;bottom:7px;background:rgba(0,0,0,.76);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:999px;backdrop-filter:blur(3px)}
+.card-body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:6px}
+.card-title{font-size:12.5px;line-height:1.38;height:3.45em;overflow:hidden;color:var(--text)}
+.card-price{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.01em;display:flex;align-items:baseline;gap:5px}
 .card-price-cny{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
-.card-weight{font-size:11px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px}
-.card-weight svg{opacity:.55}
-.card-actions{display:flex;gap:5px;margin-top:2px}
-.btn-buy{flex:1;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1.5px;color:#111;background:var(--accent);padding:9px 8px;border-radius:7px}
-.btn-buy:hover{background:var(--accent2)}
-.btn-qc{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--qc);background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.22);padding:9px 11px;border-radius:7px}
-@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}.btn-buy{font-size:13px;padding:8px 6px}.btn-qc{padding:8px 9px}}
+.card-weight{font-size:10.5px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap}
+.card-weight svg{opacity:.55;flex:0 0 auto}
+.card-actions{display:flex;gap:6px;margin-top:auto}
+.btn-buy{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent);color:#fff}
+.btn-buy:hover{filter:brightness(1.12)}
+.btn-qc{flex:0 0 auto;text-align:center;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.btn-qc:hover{filter:brightness(.95)}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}}
 
 </style>
 <h2>注目商品</h2>
 <div class="grid"><div class="card">
-  <a href="/products/199754476"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3fb90d1dd6.jpg" alt="Adidas スニーカー FV8425" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/199754476"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3fb90d1dd6.jpg" alt="Adidas スニーカー FV8425" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Adidas</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Adidas</span>
-      <span class="tag tag-type">スニーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/199754476">Adidas スニーカー FV8425</a></div>
     <div class="card-price">¥2,315<span class="card-price-cny">/ 100元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7488912496&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://repsmaster.x.yupoo.com/albums/199754476?uid=1&amp;isSubCate=true&amp;referrercate=514383" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7488912496&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://repsmaster.x.yupoo.com/albums/199754476?uid=1&amp;isSubCate=true&amp;referrercate=514383" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/225178658"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/869b430247.jpeg" alt="Broken Planet 209 Bpm Zip grey" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/225178658"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/869b430247.jpeg" alt="Broken Planet 209 Bpm Zip grey" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/225178658">Broken Planet 209 Bpm Zip grey</a></div>
     <div class="card-price">¥4,838<span class="card-price-cny">/ 209元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7688263301&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/225178658?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7688263301&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/225178658?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/200254425"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f45b410d5e.jpeg" alt="Bpm Basics Tee" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/200254425"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f45b410d5e.jpeg" alt="Bpm Basics Tee" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Asics</span>
-      <span class="tag tag-type">Tシャツ</span>
-      
-    </div>
     <div class="card-title"><a href="/products/200254425">Bpm Basics Tee</a></div>
     <div class="card-price">¥2,060<span class="card-price-cny">/ 89元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7495635356&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/200254425?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7495635356&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/200254425?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/209941516"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b35abb0300.jpeg" alt="ESSENTIALS FO ESS LOGO S-XL 6293#" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/209941516"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b35abb0300.jpeg" alt="ESSENTIALS FO ESS LOGO S-XL 6293#" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">ESSENTIALS</span>
-      <span class="tag tag-type">ジャケット</span>
-      
-    </div>
     <div class="card-title"><a href="/products/209941516">ESSENTIALS FO ESS LOGO S-XL 6293#</a></div>
     <div class="card-price">¥6,242<span class="card-price-cny">/ 268元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D976710457127&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://steven-1989.x.yupoo.com/albums/209941516?uid=1&amp;isSubCate=false&amp;referrercate=3018541" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D976710457127&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://steven-1989.x.yupoo.com/albums/209941516?uid=1&amp;isSubCate=false&amp;referrercate=3018541" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/172896586"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bdec679aa9.jpg" alt="Supreme Selvedge Jean" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/172896586"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bdec679aa9.jpg" alt="Supreme Selvedge Jean" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Supreme</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Supreme</span>
-      <span class="tag tag-type">ジーンズ</span>
-      
-    </div>
     <div class="card-title"><a href="/products/172896586">Supreme Selvedge Jean</a></div>
     <div class="card-price">¥4,630<span class="card-price-cny">/ 200元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7723593666&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://noghost.x.yupoo.com/albums/172896586?uid=1&amp;isSubCate=false&amp;referrercate=5058913" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7723593666&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://noghost.x.yupoo.com/albums/172896586?uid=1&amp;isSubCate=false&amp;referrercate=5058913" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/220674173"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bec78cb9e3.jpeg" alt="Denim Tears New Cotton Wreath BaggySweatpants Den" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/220674173"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bec78cb9e3.jpeg" alt="Denim Tears New Cotton Wreath BaggySweatpants Den" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Denim Tears</div><div class="chb">パンツ</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Denim Tears</span>
-      <span class="tag tag-type">パンツ</span>
-      
-    </div>
     <div class="card-title"><a href="/products/220674173">Denim Tears New Cotton Wreath BaggySweatpants Den</a></div>
     <div class="card-price">¥6,242<span class="card-price-cny">/ 268元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D1003395425774&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://angelking47.x.yupoo.com/albums/220674173?uid=1&amp;isSubCate=false&amp;referrercate=5098470" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D1003395425774&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://angelking47.x.yupoo.com/albums/220674173?uid=1&amp;isSubCate=false&amp;referrercate=5098470" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/201035172"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/af170aa981.png" alt="Hellstar Records Shorts White" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/201035172"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/af170aa981.png" alt="Hellstar Records Shorts White" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">HELLSTAR</span>
-      <span class="tag tag-type">ショーツ</span>
-      
-    </div>
     <div class="card-title"><a href="/products/201035172">Hellstar Records Shorts White</a></div>
     <div class="card-price">¥6,055<span class="card-price-cny">/ 260元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D945793968364&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/201035172?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D945793968364&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/201035172?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/195970037"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7b9d0427a3.png" alt="Lacoste ニット TH9744" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/195970037"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7b9d0427a3.png" alt="Lacoste ニット TH9744" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lacoste</div><div class="chb">スウェット</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Lacoste</span>
-      <span class="tag tag-type">スウェット</span>
-      
-    </div>
     <div class="card-title"><a href="/products/195970037">Lacoste ニット TH9744</a></div>
     <div class="card-price">¥2,292<span class="card-price-cny">/ 99元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7462778967&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://kdi220.x.yupoo.com/albums/195970037?uid=1&amp;isSubCate=true&amp;referrercate=271669" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7462778967&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://kdi220.x.yupoo.com/albums/195970037?uid=1&amp;isSubCate=true&amp;referrercate=271669" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/219773676"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1e40bfbdd6.jpg" alt="NIKE &amp; COTTON VEST 44121220" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/219773676"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1e40bfbdd6.jpg" alt="NIKE &amp; COTTON VEST 44121220" loading="lazy" referrerpolicy="no-referrer"><div class="brb">NIKE</div><div class="chb">トップス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">NIKE</span>
-      <span class="tag tag-type">トップス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/219773676">NIKE &amp; COTTON VEST 44121220</a></div>
     <div class="card-price">¥9,293<span class="card-price-cny">/ 399元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fft%3Dt%26id%3D1003375393774&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://huskyreps.x.yupoo.com/albums/219773676?uid=1&amp;isSubCate=false&amp;referrercate=5003289" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fft%3Dt%26id%3D1003375393774&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://huskyreps.x.yupoo.com/albums/219773676?uid=1&amp;isSubCate=false&amp;referrercate=5003289" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/220428750"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d5672422dd.jpg" alt="cny SYNA LONDON POLO SHIRT-BLACK ポロシャツ SY-199" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/220428750"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d5672422dd.jpg" alt="cny SYNA LONDON POLO SHIRT-BLACK ポロシャツ SY-199" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">シャツ</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Syna World</span>
-      <span class="tag tag-type">シャツ</span>
-      
-    </div>
     <div class="card-title"><a href="/products/220428750">cny SYNA LONDON POLO SHIRT-BLACK ポロシャツ SY-199</a></div>
     <div class="card-price">¥2,269<span class="card-price-cny">/ 98元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7634382663%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/220428750?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7634382663%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/220428750?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/206534777"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_206534777.jpg" alt="M RELECTIVE NKxNOTCA DRAKE balaclava with packaging bag" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/206534777"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_206534777.jpg" alt="M RELECTIVE NKxNOTCA DRAKE balaclava with packaging bag" loading="lazy" referrerpolicy="no-referrer"><div class="chb">バッグ</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Other</span>
-      <span class="tag tag-type">バッグ</span>
-      
-    </div>
     <div class="card-title"><a href="/products/206534777">M RELECTIVE NKxNOTCA DRAKE balaclava with packaging bag</a></div>
     <div class="card-price">¥863<span class="card-price-cny">/ 37元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7525236138%26spider_token%3Da914&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/206534777?uid=1&amp;isSubCate=false&amp;referrercate=4918070" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7525236138%26spider_token%3Da914&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/206534777?uid=1&amp;isSubCate=false&amp;referrercate=4918070" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card" data-gender="WOMEN">
-  <a href="/products/240118113"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ae77f41def.jpg" alt="Louis Vuitton M13901-1" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/240118113"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ae77f41def.jpg" alt="Louis Vuitton M13901-1" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">財布</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Louis Vuitton</span>
-      <span class="tag tag-type">財布</span>
-      <span class="tag tag-women">♀ Women</span>
-    </div>
     <div class="card-title"><a href="/products/240118113">Louis Vuitton M13901-1</a></div>
     <div class="card-price">¥16,014<span class="card-price-cny">/ 680元</span></div>
-    
+    <div class="card-weight">♀ レディース</div>
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1862490291.v.weidian.com%2Fitem.html%3FitemID%3D7778871092&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://godmall.x.yupoo.com/albums/240118113?uid=1&amp;isSubCate=false&amp;referrercate=4788903" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1862490291.v.weidian.com%2Fitem.html%3FitemID%3D7778871092&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://godmall.x.yupoo.com/albums/240118113?uid=1&amp;isSubCate=false&amp;referrercate=4788903" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div></div>
 <div style="text-align:center;margin-top:24px">
-  <a href="/catalog" style="font-size:12px;font-weight:700;color:var(--accent);border:1px solid rgba(200,240,60,.3);padding:10px 24px;border-radius:6px;display:inline-block">全カタログを見る &rarr;</a>
+  <a href="/catalog" style="font-size:12px;font-weight:700;color:var(--accent);border:1px solid rgba(79,57,217,.3);padding:10px 24px;border-radius:6px;display:inline-block">全カタログを見る &rarr;</a>
 </div>
 </section>
 <!-- /SSG -->
@@ -806,7 +747,7 @@ function makeModelGroupCard(modelName,items){
     img.addEventListener('error',()=>{img.style.display='none';});
     header.appendChild(img);
   }
-  header.insertAdjacentHTML('beforeend',`${brand?`<span class="tag tag-brand" style="cursor:pointer">${esc(brand)}</span>`:''}<span class="model-band-name">${esc(modelName)}</span><div class="model-band-meta">${hasBatches?`<span class="model-band-badge" style="background:rgba(200,240,60,.08);color:var(--accent-dark);border:1px solid rgba(74,122,0,.2)">${batches.size} バッチ</span>`:''}<span class="model-band-badge" style="background:var(--s2);color:var(--muted2);border:1px solid var(--border)">${items.length}件</span><span class="model-band-arrow">▾</span></div>`);
+  header.insertAdjacentHTML('beforeend',`${brand?`<span class="tag tag-brand" style="cursor:pointer">${esc(brand)}</span>`:''}<span class="model-band-name">${esc(modelName)}</span><div class="model-band-meta">${hasBatches?`<span class="model-band-badge" style="background:rgba(79,57,217,.08);color:var(--accent-dark);border:1px solid rgba(79,57,217,.2)">${batches.size} バッチ</span>`:''}<span class="model-band-badge" style="background:var(--s2);color:var(--muted2);border:1px solid var(--border)">${items.length}件</span><span class="model-band-arrow">▾</span></div>`);
   if(brand){const bt=header.querySelector('.tag-brand');if(bt){bt.addEventListener('click',e=>{e.stopPropagation();selBrands.clear();selBrands.add(brand);buildBrandList();applyFilters();});}}
   const body=document.createElement('div');body.className='model-band-body';
   const batchBar=document.createElement('div');batchBar.className='model-batch-bar';
@@ -938,7 +879,7 @@ window.jumpToBrand = function(letter){
   const highlight = (el) => {
     if(!el) return;
     el.style.transition = 'background .35s ease';
-    el.style.background = 'rgba(200,240,60,.55)';
+    el.style.background = 'rgba(79,57,217,.55)';
     setTimeout(() => { el.style.background = ''; }, 1400);
   };
   // PC: ブランドリストが画面内に表示されているか確認、scrollIntoView
@@ -1015,7 +956,7 @@ function applyFilters(){
   const old=document.getElementById('load-more-wrap');if(old)old.remove();
   document.getElementById('count').textContent=pageItems.length;
   const grid=document.getElementById('grid');grid.innerHTML='';
-  if(!pageItems.length){grid.innerHTML='<div class="empty"><p style="font-size:22px;margin-bottom:8px">🔍</p><p style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px">条件に一致する商品が見つかりませんでした</p><p style="font-size:12px;color:var(--muted);margin-bottom:18px">キーワードを変えるか、フィルターをリセットしてみてください</p><button onclick="resetFilters()" style="background:var(--accent);border:none;border-radius:8px;color:#111;font-family:\'DM Sans\',sans-serif;font-size:13px;font-weight:800;padding:10px 24px;cursor:pointer">フィルターをリセット</button></div>';return}
+  if(!pageItems.length){grid.innerHTML='<div class="empty"><p style="font-size:22px;margin-bottom:8px">🔍</p><p style="font-size:15px;font-weight:700;color:var(--text);margin-bottom:6px">条件に一致する商品が見つかりませんでした</p><p style="font-size:12px;color:var(--muted);margin-bottom:18px">キーワードを変えるか、フィルターをリセットしてみてください</p><button onclick="resetFilters()" style="background:var(--accent);border:none;border-radius:8px;color:#fff;font-family:\'DM Sans\',sans-serif;font-size:13px;font-weight:800;padding:10px 24px;cursor:pointer">フィルターをリセット</button></div>';return}
   appendPage(grid);
 }
 function appendPage(grid){

@@ -5,23 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>商品データ検索 — PANDORA</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+
 <style>
-:root{--bg:#f9faf6;--text:#1a1a1a;--border:#e5e7e0;--accent:#c8f03c;--accent-dark:#4a7a00;--accent2:#b8de2c;--muted:#888;--muted2:#555;--s2:#f0f2eb;--qc:#0284c7}
+:root{--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body{font:15px/1.5 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:inherit;text-decoration:none}
-nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-.nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:16px;overflow-x:auto}
-.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;color:var(--accent-dark);flex-shrink:0}
-.nav-link{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);padding:6px 12px;border-radius:6px;border:1px solid var(--border);white-space:nowrap;flex-shrink:0}
-.nav-link:hover{color:var(--accent-dark);border-color:rgba(74,122,0,.25)}
-.nav-link.active{color:var(--accent-dark);border-color:rgba(74,122,0,.4);background:rgba(74,122,0,.07)}
-.nav-luxury{color:#d4af37!important;border-color:rgba(212,175,55,.35)!important}
+nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04)}
+.nav-inner{max-width:1500px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:16px;overflow-x:auto}
+.nav-logo{font-weight:800;font-size:19px;letter-spacing:.06em;white-space:nowrap;color:var(--text);text-decoration:none;flex-shrink:0;margin-right:5px}
+.nav-logo span{color:var(--accent)}
+.nav-link{flex:0 0 auto;font-size:13px;color:var(--muted2);text-decoration:none;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
+.nav-link:hover{color:var(--accent);border-color:var(--accent)}
+.nav-link.active{color:#fff;background:var(--accent);border-color:var(--accent);font-weight:600}
+.nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.35)!important}
 
 .wrap{max-width:680px;margin:0 auto;padding:40px 20px 80px}
-h1{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;color:var(--accent-dark);margin-bottom:6px}
+h1{font-size:22px;font-weight:800;letter-spacing:-.015em;color:var(--accent-dark);margin-bottom:6px}
 .subtitle{font-size:13px;color:var(--muted);margin-bottom:28px;line-height:1.6}
 
 .search-box{display:flex;gap:8px;margin-bottom:10px}
@@ -33,8 +33,8 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;color:v
 .search-input:focus{border-color:var(--accent-dark)}
 .search-input::placeholder{color:var(--muted)}
 .search-btn{
-  background:var(--accent);color:#111;font-family:'Bebas Neue',sans-serif;
-  font-size:17px;letter-spacing:1.5px;padding:13px 22px;
+  background:var(--accent);color:#fff;
+    font-size:14px;font-weight:700;padding:13px 22px;
   border:none;border-radius:10px;cursor:pointer;white-space:nowrap;
   transition:background .15s;flex-shrink:0
 }
@@ -63,26 +63,26 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;color:v
 .product-body{padding:20px 22px;flex:1;display:flex;flex-direction:column;gap:10px}
 .result-tags{display:flex;gap:5px;flex-wrap:wrap}
 .tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
-.tag-brand{background:rgba(74,122,0,.08);color:var(--accent-dark);border-color:rgba(74,122,0,.2)}
+.tag-brand{background:rgba(79,57,217,.08);color:var(--accent-dark);border-color:rgba(79,57,217,.2)}
 .tag-type{background:rgba(0,0,0,.05);color:var(--muted2);border-color:rgba(0,0,0,.09)}
 .result-title{font-size:13px;font-weight:600;color:var(--muted2);line-height:1.5}
 .result-price{font-size:20px;font-weight:800;color:var(--accent-dark);display:flex;align-items:baseline;gap:6px}
 .result-price-cny{font-size:12px;font-weight:600;color:var(--muted)}
 .weight-block{
   display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;
-  background:rgba(74,122,0,.07);border:1px solid rgba(74,122,0,.18);
+  background:rgba(79,57,217,.07);border:1px solid rgba(79,57,217,.18);
   border-radius:9px;padding:10px 14px;color:var(--accent-dark)
 }
 .weight-na{font-size:12px;color:var(--muted);background:var(--s2);border-radius:9px;padding:10px 14px}
 .product-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
 .btn-buy{
-  font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1.5px;
-  color:#111;background:var(--accent);padding:10px 18px;border-radius:8px;transition:background .15s
+  font-size:12px;font-weight:700;
+  color:#fff;background:var(--accent);padding:10px 18px;border-radius:8px;transition:background .15s
 }
 .btn-buy:hover{background:var(--accent2)}
 .btn-acbuy{
   font-size:12px;font-weight:700;color:var(--qc);
-  background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.22);
+  background:rgba(79,57,217,.08);border:1px solid rgba(79,57,217,.22);
   padding:10px 14px;border-radius:8px
 }
 
@@ -105,7 +105,7 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;color:v
 .agent-url{flex:1;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:monospace}
 .agent-actions{display:flex;gap:6px;flex-shrink:0}
 .btn-open{
-  font-size:12px;font-weight:700;color:#111;background:var(--accent);
+  font-size:12px;font-weight:700;color:#fff;background:var(--accent);
   padding:6px 13px;border-radius:7px;border:none;cursor:pointer;transition:background .15s
 }
 .btn-open:hover{background:var(--accent2)}
@@ -128,7 +128,7 @@ footer{text-align:center;padding:24px;font-size:11px;color:var(--muted);letter-s
 <body>
 <nav>
   <div class="nav-inner">
-    <a class="nav-logo" href="/">PANDORA</a>
+    <a class="nav-logo" href="/">PANDORA<span>REPS</span></a>
     <a class="nav-link" href="/catalog">全商品</a>
     <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
     <a class="nav-link active" href="/search">商品データ検索</a>

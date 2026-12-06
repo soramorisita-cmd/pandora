@@ -6,29 +6,28 @@
 <title>Amiri レプリカ | PANDORA</title>
 <meta name="description" content="Amiri のレプリカアイテム一覧。PANDORAが厳選したセラーから313点を掲載。">
 <link rel="canonical" href="https://pandora-doj.pages.dev/brand/amiri/">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
 <style>
-:root{--bg:#f0f1f4;--s1:#ffffff;--s2:#f5f6f9;--s3:#e8eaed;--border:rgba(0,0,0,.09);
---border2:rgba(0,0,0,.18);--text:#111111;--muted:#888;--muted2:#555;
---accent:#c8f03c;--accent2:#9fc02a;--accent-dark:#4a7a00;--qc:#0284c7}
+:root{--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body{font:15px/1.5 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:inherit;text-decoration:none}
-nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-.nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:16px;overflow-x:auto;scrollbar-width:none}
+nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04)}
+.nav-inner{max-width:1500px;margin:0 auto;padding:0 14px;height:58px;display:flex;align-items:center;gap:9px;overflow-x:auto;scrollbar-width:none}
 .nav-inner::-webkit-scrollbar{display:none}
-.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;color:var(--accent-dark);flex-shrink:0}
-.nav-link{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);padding:6px 12px;border-radius:6px;border:1px solid var(--border);flex-shrink:0;white-space:nowrap}
-.nav-link:hover{color:var(--accent-dark);border-color:rgba(74,122,0,.25)}
-.nav-luxury{color:#d4af37!important;border-color:rgba(212,175,55,.35)!important}
-.nav-luxury:hover{color:#f0cc5a!important;border-color:rgba(212,175,55,.6)!important}
-.wrap{max-width:1200px;margin:0 auto;padding:32px 24px 60px}
-footer{text-align:center;padding:24px;font-size:11px;color:var(--muted);letter-spacing:1px}
-footer a{color:var(--muted2)}
+.nav-logo{font-weight:800;font-size:19px;letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:5px}
+.nav-logo span{color:var(--accent)}
+.nav-link{flex:0 0 auto;font-size:13px;color:var(--muted2);padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
+.nav-link:hover{color:var(--accent);border-color:var(--accent)}
+.nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}
+.nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
+.wrap{max-width:1500px;margin:0 auto;padding:24px 14px 60px}
+footer{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
+footer a{color:var(--accent)}
 @media(max-width:600px){
   .nav-inner{gap:6px;padding:0 12px;height:54px}
-  .nav-logo{font-size:20px;letter-spacing:3px}
-  .nav-link{font-size:10px;padding:5px 9px;letter-spacing:1px}
+  .nav-logo{font-size:17px}
+  .nav-link{font-size:12px;padding:6px 11px}
 }
 
 .gender-bar{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
@@ -36,42 +35,43 @@ footer a{color:var(--muted2)}
   padding:5px 14px;border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
 .gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:#111;border-color:var(--accent2)}
+.gf-btn.active{background:var(--accent);color:#fff;border-color:var(--accent2)}
 .card.g-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
 a{color:inherit;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:20px}
-.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .18s,transform .18s,box-shadow .18s;box-shadow:0 1px 4px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.04)}
-.card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06)}
-.card-img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--s2);display:block}
-.card-noimag{width:100%;aspect-ratio:1/1;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.card-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:7px}
-.card-tags{display:flex;gap:4px;flex-wrap:wrap}
-.tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
-.tag-brand{background:rgba(74,122,0,.08);color:var(--accent-dark);border-color:rgba(74,122,0,.2)}
-.tag-type{background:rgba(0,0,0,.05);color:var(--muted2);border-color:rgba(0,0,0,.09)}
-.card-title{font-size:13px;font-weight:600;color:var(--muted2);line-height:1.45;flex:1}
-.card-price{font-size:17px;font-weight:800;color:var(--accent-dark);letter-spacing:.3px;display:flex;align-items:baseline;gap:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;margin-top:20px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.09)}
+.card-ph{position:relative;display:block;aspect-ratio:1/1;background:var(--s2);overflow:hidden}
+.card-img{width:100%;height:100%;object-fit:cover;display:block}
+.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.brb{position:absolute;left:7px;top:7px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chb{position:absolute;right:7px;top:7px;background:rgba(255,255,255,.92);color:#333;font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qcb{position:absolute;left:7px;bottom:7px;background:rgba(0,0,0,.76);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:999px;backdrop-filter:blur(3px)}
+.card-body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:6px}
+.card-title{font-size:12.5px;line-height:1.38;height:3.45em;overflow:hidden;color:var(--text)}
+.card-price{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.01em;display:flex;align-items:baseline;gap:5px}
 .card-price-cny{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
-.card-weight{font-size:11px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px}
-.card-weight svg{opacity:.55}
-.card-actions{display:flex;gap:5px;margin-top:2px}
-.btn-buy{flex:1;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1.5px;color:#111;background:var(--accent);padding:9px 8px;border-radius:7px}
-.btn-buy:hover{background:var(--accent2)}
-.btn-qc{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--qc);background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.22);padding:9px 11px;border-radius:7px}
-@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}.btn-buy{font-size:13px;padding:8px 6px}.btn-qc{padding:8px 9px}}
+.card-weight{font-size:10.5px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap}
+.card-weight svg{opacity:.55;flex:0 0 auto}
+.card-actions{display:flex;gap:6px;margin-top:auto}
+.btn-buy{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent);color:#fff}
+.btn-buy:hover{filter:brightness(1.12)}
+.btn-qc{flex:0 0 auto;text-align:center;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.btn-qc:hover{filter:brightness(.95)}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}}
 
-h1{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin-bottom:6px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
 .sub{font-size:13px;color:var(--muted2);margin-bottom:4px}
-.more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(74,122,0,.25);padding:8px 18px;border-radius:6px}
+.more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(79,57,217,.25);padding:8px 18px;border-radius:6px}
 </style>
 </head>
 <body>
 <nav>
   <div class="nav-inner">
-    <a class="nav-logo" href="/">PANDORA</a>
+    <a class="nav-logo" href="/">PANDORA<span>REPS</span></a>
     <a class="nav-link" href="/catalog">全商品</a>
     <a class="nav-link" href="/popular/">人気</a>
     <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
@@ -90,410 +90,290 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin-
   <button class="gf-btn" data-g="UNISEX">UNISEX</button>
 </div>
   <div class="grid"><div class="card">
-  <a href="/products/151942151"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_151942151.jpg" alt="AMIRI HAT COLLECTION #151942151" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/151942151"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_151942151.jpg" alt="AMIRI HAT COLLECTION #151942151" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ハット</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ハット</span>
-      
-    </div>
     <div class="card-title"><a href="/products/151942151">AMIRI HAT COLLECTION #151942151</a></div>
     <div class="card-price">¥1,842<span class="card-price-cny">/ 79元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1378088195.v.weidian.com%2Fitem.html%3FitemID%3D7528672315&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/151942151?uid=1&amp;isSubCate=true&amp;referrercate=255780" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1378088195.v.weidian.com%2Fitem.html%3FitemID%3D7528672315&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/151942151?uid=1&amp;isSubCate=true&amp;referrercate=255780" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/146153323"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_146153323.jpg" alt="AMIRI BROWNE TRUKCER" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/146153323"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_146153323.jpg" alt="AMIRI BROWNE TRUKCER" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ハット</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ハット</span>
-      
-    </div>
     <div class="card-title"><a href="/products/146153323">AMIRI BROWNE TRUKCER</a></div>
     <div class="card-price">¥1,516<span class="card-price-cny">/ 65元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1378088195.v.weidian.com%2Fitem.html%3FitemID%3D7530626096&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/146153323?uid=1&amp;isSubCate=true&amp;referrercate=255780" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1378088195.v.weidian.com%2Fitem.html%3FitemID%3D7530626096&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/146153323?uid=1&amp;isSubCate=true&amp;referrercate=255780" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/139545481"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_139545481.jpg" alt="AMIRI star hat real leather" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/139545481"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_139545481.jpg" alt="AMIRI star hat real leather" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ハット</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ハット</span>
-      
-    </div>
     <div class="card-title"><a href="/products/139545481">AMIRI star hat real leather</a></div>
     <div class="card-price">¥1,516<span class="card-price-cny">/ 65元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1378088195.v.weidian.com%2Fitem.html%3FitemID%3D7530626096&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/139545481?uid=1&amp;isSubCate=true&amp;referrercate=255780" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1378088195.v.weidian.com%2Fitem.html%3FitemID%3D7530626096&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/139545481?uid=1&amp;isSubCate=true&amp;referrercate=255780" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/137871821"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_137871821.jpg" alt="AMIRI hatas" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/137871821"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_137871821.jpg" alt="AMIRI hatas" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ハット</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ハット</span>
-      
-    </div>
     <div class="card-title"><a href="/products/137871821">AMIRI hatas</a></div>
     <div class="card-price">¥1,516<span class="card-price-cny">/ 65元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1378088195.v.weidian.com%2Fitem.html%3FitemID%3D7530626096&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/137871821?uid=1&amp;isSubCate=true&amp;referrercate=255780" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1378088195.v.weidian.com%2Fitem.html%3FitemID%3D7530626096&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/137871821?uid=1&amp;isSubCate=true&amp;referrercate=255780" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/120936476"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_120936476.jpg" alt="Amiri towel socks with tag #120936476" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/120936476"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_120936476.jpg" alt="Amiri towel socks with tag #120936476" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/120936476">Amiri towel socks with tag #120936476</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/120936476?uid=1&amp;isSubCate=false&amp;referrercate=4254025" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/120936476?uid=1&amp;isSubCate=false&amp;referrercate=4254025" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/120936476"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_120936476.jpg" alt="Amiri towel socks with tag #120936476" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/120936476"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_120936476.jpg" alt="Amiri towel socks with tag #120936476" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/120936476">Amiri towel socks with tag #120936476</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/120936476?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/120936476?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/142697159"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_142697159.jpg" alt="AMIRI 2023 Amiri x Wes Lang Men's Skull Head Logo" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/142697159"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_142697159.jpg" alt="AMIRI 2023 Amiri x Wes Lang Men's Skull Head Logo" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">その他</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">その他</span>
-      
-    </div>
     <div class="card-title"><a href="/products/142697159">AMIRI 2023 Amiri x Wes Lang Men's Skull Head Logo</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/142697159?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/142697159?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/192028453"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_192028453.jpg" alt="Amiri towel socks with tag" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/192028453"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_192028453.jpg" alt="Amiri towel socks with tag" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/192028453">Amiri towel socks with tag</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/192028453?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/192028453?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/127086904"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127086904.jpg" alt="AMIRI 2022 new season socks skull towel socks #127086904" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/127086904"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127086904.jpg" alt="AMIRI 2022 new season socks skull towel socks #127086904" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/127086904">AMIRI 2022 new season socks skull towel socks #127086904</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/127086904?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/127086904?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/127086892"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127086892.jpg" alt="AMIRI 2022 new season skull towel socks" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/127086892"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127086892.jpg" alt="AMIRI 2022 new season skull towel socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/127086892">AMIRI 2022 new season skull towel socks</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/127086892?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/127086892?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/127568020"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127568020.jpg" alt="AMIRI 2022 new season socks skull towel socks #127568020" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/127568020"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127568020.jpg" alt="AMIRI 2022 new season socks skull towel socks #127568020" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/127568020">AMIRI 2022 new season socks skull towel socks #127568020</a></div>
     <div class="card-price">¥171<span class="card-price-cny">/ 7元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fspm%3Da213gs.success.0.0.64064831GwNvPU%26id%3D739810100001&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/127568020?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fspm%3Da213gs.success.0.0.64064831GwNvPU%26id%3D739810100001&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/127568020?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/127086928"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127086928.jpg" alt="AMIRI 2022 new season socks back logo towel socks black with tag" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/127086928"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127086928.jpg" alt="AMIRI 2022 new season socks back logo towel socks black with tag" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/127086928">AMIRI 2022 new season socks back logo towel socks black with tag</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/127086928?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7589315549&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/127086928?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/138793433"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_138793433.jpg" alt="AMIRI-2023 M embroidery towel socks" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/138793433"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_138793433.jpg" alt="AMIRI-2023 M embroidery towel socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/138793433">AMIRI-2023 M embroidery towel socks</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7590392629%26spider_token%3D9195&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/138793433?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7590392629%26spider_token%3D9195&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/138793433?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/141027134"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_141027134.jpg" alt="AMIRI SCRIPT TUBE SOCK white now" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/141027134"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_141027134.jpg" alt="AMIRI SCRIPT TUBE SOCK white now" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/141027134">AMIRI SCRIPT TUBE SOCK white now</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7592241934&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/141027134?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7592241934&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/141027134?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/137727977"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_137727977.jpg" alt="AMIRI flame socks" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/137727977"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_137727977.jpg" alt="AMIRI flame socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/137727977">AMIRI flame socks</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7592307310&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/137727977?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7592307310&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/137727977?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/141027422"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_141027422.jpg" alt="AMIRI SCRIPT TUBE SOCK black— now" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/141027422"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_141027422.jpg" alt="AMIRI SCRIPT TUBE SOCK black— now" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/141027422">AMIRI SCRIPT TUBE SOCK black— now</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7592241934&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/141027422?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7592241934&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/141027422?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/127877418"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127877418.jpg" alt="AMIRI side logo socks" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/127877418"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127877418.jpg" alt="AMIRI side logo socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/127877418">AMIRI side logo socks</a></div>
     <div class="card-price">¥171<span class="card-price-cny">/ 7元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fspm%3Da213gs.success.0.0.64064831GwNvPU%26id%3D739810100001&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/127877418?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fspm%3Da213gs.success.0.0.64064831GwNvPU%26id%3D739810100001&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/127877418?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/152353384"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_152353384.jpg" alt="AMIRI BONES SOCK black white &amp; white black" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/152353384"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_152353384.jpg" alt="AMIRI BONES SOCK black white &amp; white black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ソックス</span>
-      
-    </div>
     <div class="card-title"><a href="/products/152353384">AMIRI BONES SOCK black white &amp; white black</a></div>
     <div class="card-price">¥676<span class="card-price-cny">/ 29元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7591756822&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/152353384?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7591756822&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/152353384?uid=1&amp;isSubCate=true&amp;referrercate=140688" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card" data-gender="MEN">
-  <a href="/products/t_872333550612"><img class="card-img" src="https://file.uufinds.com/product/2026/07/31/2083066761730662402/major/2c9280849fb2e8f9019fb6b5c7127159.webp" alt="トレンド 半袖 バージョン ロゴ クルーネック ハイ t Amiri Splash Ink コレクション 半袖 メンズ Fluid 夏" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_872333550612"><img class="card-img" src="https://file.uufinds.com/product/2026/07/31/2083066761730662402/major/2c9280849fb2e8f9019fb6b5c7127159.webp" alt="トレンド 半袖 バージョン ロゴ クルーネック ハイ t Amiri Splash Ink コレクション 半袖 メンズ Fluid 夏" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">Tシャツ</div><div class="qcb">QC 2,924枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">Tシャツ</span>
-      <span class="tag tag-men">♂ Men</span>
-    </div>
     <div class="card-title"><a href="/products/t_872333550612">トレンド 半袖 バージョン ロゴ クルーネック ハイ t Amiri Splash Ink コレクション 半袖 メンズ Fluid 夏</a></div>
     <div class="card-price">¥508<span class="card-price-cny">/ 21元</span></div>
-    
+    <div class="card-weight">♂ メンズ</div>
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F872333550612.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_872333550612?spuNo=872333550612&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F872333550612.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_872333550612?spuNo=872333550612&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/t_990945004424"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01z4j61k1kNpWHm8aVK_!!2219081494672-0-cib.jpg" alt="パープル アメリカン ハイ ストリート ダメージ ワッペン Trendyy レトロ Straight Amiri ジーンズ Brand" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_990945004424"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01z4j61k1kNpWHm8aVK_!!2219081494672-0-cib.jpg" alt="パープル アメリカン ハイ ストリート ダメージ ワッペン Trendyy レトロ Straight Amiri ジーンズ Brand" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ジーンズ</div><div class="qcb">QC 2,274枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ジーンズ</span>
-      
-    </div>
     <div class="card-title"><a href="/products/t_990945004424">パープル アメリカン ハイ ストリート ダメージ ワッペン Trendyy レトロ Straight Amiri ジーンズ Brand</a></div>
     <div class="card-price">¥1,495<span class="card-price-cny">/ 64元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F990945004424.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_990945004424?spuNo=990945004424&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F990945004424.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_990945004424?spuNo=990945004424&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card" data-gender="UNISEX">
-  <a href="/products/t_805026645352"><img class="card-img" src="https://file.uufinds.com/product/2026/08/01/2083417062807511041/major/2c9280849fb2e8f9019fbbb067752210.webp" alt="Amiri アメリカン スタイル ファッション Brand ハイ ストリート ルーズ Half 袖 Tシャツ メンズ レディース ペア 夏 Thin クルーネック ショート 袖 Tシャツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_805026645352"><img class="card-img" src="https://file.uufinds.com/product/2026/08/01/2083417062807511041/major/2c9280849fb2e8f9019fbbb067752210.webp" alt="Amiri アメリカン スタイル ファッション Brand ハイ ストリート ルーズ Half 袖 Tシャツ メンズ レディース ペア 夏 Thin クルーネック ショート 袖 Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">Tシャツ</div><div class="qcb">QC 2,176枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">Tシャツ</span>
-      
-    </div>
     <div class="card-title"><a href="/products/t_805026645352">Amiri アメリカン スタイル ファッション Brand ハイ ストリート ルーズ Half 袖 Tシャツ メンズ レディース ペア 夏 Thin クルーネック ショート 袖 Tシャツ</a></div>
     <div class="card-price">¥692<span class="card-price-cny">/ 29元</span></div>
-    
+    <div class="card-weight">兼用</div>
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F805026645352.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_805026645352?spuNo=805026645352&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F805026645352.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_805026645352?spuNo=805026645352&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/t_984367953678"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01iNYBH21KP2UhP4dyW_!!2217902461155-0-cib.jpg" alt="Amiri ロゴ プリント Tシャツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_984367953678"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01iNYBH21KP2UhP4dyW_!!2217902461155-0-cib.jpg" alt="Amiri ロゴ プリント Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">Tシャツ</div><div class="qcb">QC 1,600枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">Tシャツ</span>
-      
-    </div>
     <div class="card-title"><a href="/products/t_984367953678">Amiri ロゴ プリント Tシャツ</a></div>
     <div class="card-price">¥875<span class="card-price-cny">/ 37元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F984367953678.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_984367953678?spuNo=984367953678&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F984367953678.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_984367953678?spuNo=984367953678&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/t_1007465262454"><img class="card-img" src="https://file.uufinds.com/product/2026/05/12/a551df2f489c473b8575c874b81c2060/major/2c9380839e16570e019e17db12571133.webp" alt="Amiri ダメージ ジーンズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_1007465262454"><img class="card-img" src="https://file.uufinds.com/product/2026/05/12/a551df2f489c473b8575c874b81c2060/major/2c9380839e16570e019e17db12571133.webp" alt="Amiri ダメージ ジーンズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ジーンズ</div><div class="qcb">QC 1,509枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ジーンズ</span>
-      
-    </div>
     <div class="card-title"><a href="/products/t_1007465262454">Amiri ダメージ ジーンズ</a></div>
     <div class="card-price">¥1,037<span class="card-price-cny">/ 44元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1007465262454.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1007465262454?spuNo=1007465262454&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1007465262454.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1007465262454?spuNo=1007465262454&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/t_962602370811"><img class="card-img" src="https://file.uufinds.com/product/2026/06/28/2071072083913285634/major/2c9280849ef27d02019f0c416e55267f.webp" alt="Amiri ベルト" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_962602370811"><img class="card-img" src="https://file.uufinds.com/product/2026/06/28/2071072083913285634/major/2c9280849ef27d02019f0c416e55267f.webp" alt="Amiri ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ベルト</div><div class="qcb">QC 352枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Amiri</span>
-      <span class="tag tag-type">ベルト</span>
-      
-    </div>
     <div class="card-title"><a href="/products/t_962602370811">Amiri ベルト</a></div>
     <div class="card-price">¥367<span class="card-price-cny">/ 15元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F962602370811.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_962602370811?spuNo=962602370811&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F962602370811.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_962602370811?spuNo=962602370811&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div></div>

@@ -10,29 +10,28 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://pandora-doj.pages.dev/category/hoodies/">
 <link rel="canonical" href="https://pandora-doj.pages.dev/category/hoodies/">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+
 <style>
-:root{--bg:#f0f1f4;--s1:#ffffff;--s2:#f5f6f9;--s3:#e8eaed;--border:rgba(0,0,0,.09);
---border2:rgba(0,0,0,.18);--text:#111111;--muted:#888;--muted2:#555;
---accent:#c8f03c;--accent2:#9fc02a;--accent-dark:#4a7a00;--qc:#0284c7}
+:root{--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body{font:15px/1.5 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:inherit;text-decoration:none}
-nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-.nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:16px;overflow-x:auto;scrollbar-width:none}
+nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04)}
+.nav-inner{max-width:1500px;margin:0 auto;padding:0 14px;height:58px;display:flex;align-items:center;gap:9px;overflow-x:auto;scrollbar-width:none}
 .nav-inner::-webkit-scrollbar{display:none}
-.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;color:var(--accent-dark);flex-shrink:0}
-.nav-link{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);padding:6px 12px;border-radius:6px;border:1px solid var(--border);flex-shrink:0;white-space:nowrap}
-.nav-link:hover{color:var(--accent-dark);border-color:rgba(74,122,0,.25)}
-.nav-luxury{color:#d4af37!important;border-color:rgba(212,175,55,.35)!important}
-.nav-luxury:hover{color:#f0cc5a!important;border-color:rgba(212,175,55,.6)!important}
-.wrap{max-width:1200px;margin:0 auto;padding:32px 24px 60px}
-footer{text-align:center;padding:24px;font-size:11px;color:var(--muted);letter-spacing:1px}
-footer a{color:var(--muted2)}
+.nav-logo{font-weight:800;font-size:19px;letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:5px}
+.nav-logo span{color:var(--accent)}
+.nav-link{flex:0 0 auto;font-size:13px;color:var(--muted2);padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
+.nav-link:hover{color:var(--accent);border-color:var(--accent)}
+.nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}
+.nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
+.wrap{max-width:1500px;margin:0 auto;padding:24px 14px 60px}
+footer{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
+footer a{color:var(--accent)}
 @media(max-width:600px){
   .nav-inner{gap:6px;padding:0 12px;height:54px}
-  .nav-logo{font-size:20px;letter-spacing:3px}
-  .nav-link{font-size:10px;padding:5px 9px;letter-spacing:1px}
+  .nav-logo{font-size:17px}
+  .nav-link{font-size:12px;padding:6px 11px}
 }
 
 .gender-bar{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
@@ -40,43 +39,44 @@ footer a{color:var(--muted2)}
   padding:5px 14px;border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
 .gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:#111;border-color:var(--accent2)}
+.gf-btn.active{background:var(--accent);color:#fff;border-color:var(--accent2)}
 .card.g-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
 a{color:inherit;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:20px}
-.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .18s,transform .18s,box-shadow .18s;box-shadow:0 1px 4px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.04)}
-.card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06)}
-.card-img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--s2);display:block}
-.card-noimag{width:100%;aspect-ratio:1/1;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.card-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:7px}
-.card-tags{display:flex;gap:4px;flex-wrap:wrap}
-.tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
-.tag-brand{background:rgba(74,122,0,.08);color:var(--accent-dark);border-color:rgba(74,122,0,.2)}
-.tag-type{background:rgba(0,0,0,.05);color:var(--muted2);border-color:rgba(0,0,0,.09)}
-.card-title{font-size:13px;font-weight:600;color:var(--muted2);line-height:1.45;flex:1}
-.card-price{font-size:17px;font-weight:800;color:var(--accent-dark);letter-spacing:.3px;display:flex;align-items:baseline;gap:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;margin-top:20px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.09)}
+.card-ph{position:relative;display:block;aspect-ratio:1/1;background:var(--s2);overflow:hidden}
+.card-img{width:100%;height:100%;object-fit:cover;display:block}
+.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.brb{position:absolute;left:7px;top:7px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chb{position:absolute;right:7px;top:7px;background:rgba(255,255,255,.92);color:#333;font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qcb{position:absolute;left:7px;bottom:7px;background:rgba(0,0,0,.76);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:999px;backdrop-filter:blur(3px)}
+.card-body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:6px}
+.card-title{font-size:12.5px;line-height:1.38;height:3.45em;overflow:hidden;color:var(--text)}
+.card-price{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.01em;display:flex;align-items:baseline;gap:5px}
 .card-price-cny{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
-.card-weight{font-size:11px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px}
-.card-weight svg{opacity:.55}
-.card-actions{display:flex;gap:5px;margin-top:2px}
-.btn-buy{flex:1;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1.5px;color:#111;background:var(--accent);padding:9px 8px;border-radius:7px}
-.btn-buy:hover{background:var(--accent2)}
-.btn-qc{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--qc);background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.22);padding:9px 11px;border-radius:7px}
-@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}.btn-buy{font-size:13px;padding:8px 6px}.btn-qc{padding:8px 9px}}
+.card-weight{font-size:10.5px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap}
+.card-weight svg{opacity:.55;flex:0 0 auto}
+.card-actions{display:flex;gap:6px;margin-top:auto}
+.btn-buy{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent);color:#fff}
+.btn-buy:hover{filter:brightness(1.12)}
+.btn-qc{flex:0 0 auto;text-align:center;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.btn-qc:hover{filter:brightness(.95)}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}}
 
-h1{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin-bottom:6px}
+h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
 .sub{font-size:13px;color:var(--muted2);margin-bottom:4px}
-.more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(74,122,0,.25);padding:8px 18px;border-radius:6px}
+.more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(79,57,217,.25);padding:8px 18px;border-radius:6px}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "HOODIES レプリカ | PANDORA", "description": "高品質レプリカのパーカー・フーディー。Supreme、Stussy、Palace、Off-Whiteなど。", "url": "https://pandora-doj.pages.dev/category/hoodies/"}</script>
 </head>
 <body>
 <nav>
   <div class="nav-inner">
-    <a class="nav-logo" href="/">PANDORA</a>
+    <a class="nav-logo" href="/">PANDORA<span>REPS</span></a>
     <a class="nav-link" href="/catalog">全商品</a>
     <a class="nav-link" href="/popular/">人気</a>
     <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
@@ -96,410 +96,290 @@ h1{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin-
   <button class="gf-btn" data-g="UNISEX">UNISEX</button>
 </div>
   <div class="grid"><div class="card">
-  <a href="/products/225178658"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/869b430247.jpeg" alt="Broken Planet 209 Bpm Zip grey" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/225178658"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/869b430247.jpeg" alt="Broken Planet 209 Bpm Zip grey" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/225178658">Broken Planet 209 Bpm Zip grey</a></div>
     <div class="card-price">¥4,838<span class="card-price-cny">/ 209元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7688263301&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/225178658?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7688263301&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/225178658?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/218949728"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/eed4504b7b.jpeg" alt="Broken Planet 209 BPM-not from here hoodie-glow inna dark" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/218949728"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/eed4504b7b.jpeg" alt="Broken Planet 209 BPM-not from here hoodie-glow inna dark" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/218949728">Broken Planet 209 BPM-not from here hoodie-glow inna dark</a></div>
     <div class="card-price">¥4,838<span class="card-price-cny">/ 209元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7627920146&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/218949728?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7627920146&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/218949728?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/214894694"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/97ea1626cb.jpeg" alt="Broken Planet 185 Akimbo Hoodie Black" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/214894694"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/97ea1626cb.jpeg" alt="Broken Planet 185 Akimbo Hoodie Black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/214894694">Broken Planet 185 Akimbo Hoodie Black</a></div>
     <div class="card-price">¥4,283<span class="card-price-cny">/ 185元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7587184568&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/214894694?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7587184568&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/214894694?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/213832437"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ca6259b72d.jpeg" alt="Broken Planet 209 BPM-Zip Hoodie Black Grey" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/213832437"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ca6259b72d.jpeg" alt="Broken Planet 209 BPM-Zip Hoodie Black Grey" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/213832437">Broken Planet 209 BPM-Zip Hoodie Black Grey</a></div>
     <div class="card-price">¥4,838<span class="card-price-cny">/ 209元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7576633675&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/213832437?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7576633675&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/213832437?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/213357218"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/c3e571e968.jpeg" alt="Akimbo Basics Washed Zip hoodie Black" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/213357218"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/c3e571e968.jpeg" alt="Akimbo Basics Washed Zip hoodie Black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Asics</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/213357218">Akimbo Basics Washed Zip hoodie Black</a></div>
     <div class="card-price">¥4,283<span class="card-price-cny">/ 185元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7574408494&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/213357218?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7574408494&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/213357218?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/213225079"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bafb9c8b31.jpeg" alt="Broken Planet Akimbo Hoodie White" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/213225079"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bafb9c8b31.jpeg" alt="Broken Planet Akimbo Hoodie White" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/213225079">Broken Planet Akimbo Hoodie White</a></div>
     <div class="card-price">¥4,283<span class="card-price-cny">/ 185元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7573186226&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/213225079?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7573186226&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/213225079?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/210303077"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/069214a72a.jpeg" alt="Broken Planet +185 Akimbo tracksuit Grey" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/210303077"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/069214a72a.jpeg" alt="Broken Planet +185 Akimbo tracksuit Grey" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/210303077">Broken Planet +185 Akimbo tracksuit Grey</a></div>
     <div class="card-price">¥3,935<span class="card-price-cny">/ 170元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7550829151&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/210303077?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7550829151&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/210303077?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/210303447"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9f77243b22.jpeg" alt="Broken Planet +185 Akimbo tracksuit navy blue" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/210303447"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9f77243b22.jpeg" alt="Broken Planet +185 Akimbo tracksuit navy blue" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/210303447">Broken Planet +185 Akimbo tracksuit navy blue</a></div>
     <div class="card-price">¥3,935<span class="card-price-cny">/ 170元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7550856977&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/210303447?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7550856977&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/210303447?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/209338734"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d4e3495ba1.jpeg" alt="Broken Planet 170+185 Akimbo Zip hoodie sets Grey" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/209338734"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d4e3495ba1.jpeg" alt="Broken Planet 170+185 Akimbo Zip hoodie sets Grey" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/209338734">Broken Planet 170+185 Akimbo Zip hoodie sets Grey</a></div>
     <div class="card-price">¥3,935<span class="card-price-cny">/ 170元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7545334586&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/209338734?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7545334586&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/209338734?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/209011268"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9faa3150a5.jpeg" alt="Broken Planet 170+185 Akimbo tracksuit Black" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/209011268"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9faa3150a5.jpeg" alt="Broken Planet 170+185 Akimbo tracksuit Black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/209011268">Broken Planet 170+185 Akimbo tracksuit Black</a></div>
     <div class="card-price">¥3,935<span class="card-price-cny">/ 170元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7540378449&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/209011268?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7540378449&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/209011268?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/209010926"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/efc4190b65.jpeg" alt="Broken Planet +185 Akimbo tracksuit Grey" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/209010926"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/efc4190b65.jpeg" alt="Broken Planet +185 Akimbo tracksuit Grey" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/209010926">Broken Planet +185 Akimbo tracksuit Grey</a></div>
     <div class="card-price">¥3,935<span class="card-price-cny">/ 170元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7542322124&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/209010926?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7542322124&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/209010926?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/205869555"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1022e20e9d.jpeg" alt="Broken Planet 209 Bpm starts with Luv hoodie\macha brown" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/205869555"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1022e20e9d.jpeg" alt="Broken Planet 209 Bpm starts with Luv hoodie\macha brown" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/205869555">Broken Planet 209 Bpm starts with Luv hoodie\macha brown</a></div>
     <div class="card-price">¥4,838<span class="card-price-cny">/ 209元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7522347974&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/205869555?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7522347974&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/205869555?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/201271200"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/368072e639.jpeg" alt="Broken Planet 185+209 Bpm Rent’s Due Hoodie Midnghit Black" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/201271200"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/368072e639.jpeg" alt="Broken Planet 185+209 Bpm Rent’s Due Hoodie Midnghit Black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/201271200">Broken Planet 185+209 Bpm Rent’s Due Hoodie Midnghit Black</a></div>
     <div class="card-price">¥4,838<span class="card-price-cny">/ 209元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7498482133&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/201271200?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7498482133&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/201271200?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/201144475"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/75ee0bc778.jpeg" alt="Broken Planet 199+219 BPM All The Stars Hoodie Pants Deep Navy Pink" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/201144475"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/75ee0bc778.jpeg" alt="Broken Planet 199+219 BPM All The Stars Hoodie Pants Deep Navy Pink" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/201144475">Broken Planet 199+219 BPM All The Stars Hoodie Pants Deep Navy Pink</a></div>
     <div class="card-price">¥4,607<span class="card-price-cny">/ 199元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7499784900&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/201144475?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7499784900&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/201144475?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/198711924"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/10d55feba8.jpeg" alt="Aimé Leon Dore 185+219 Bpm- Emerald Green Zip Set" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/198711924"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/10d55feba8.jpeg" alt="Aimé Leon Dore 185+219 Bpm- Emerald Green Zip Set" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Aimé Leon Dore</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Aimé Leon Dore</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/198711924">Aimé Leon Dore 185+219 Bpm- Emerald Green Zip Set</a></div>
     <div class="card-price">¥4,283<span class="card-price-cny">/ 185元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7489968434&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/198711924?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7489968434&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/198711924?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/194245037"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ee995d5ea2.jpeg" alt="Broken Planet 199+219 All the stars-Set" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/194245037"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ee995d5ea2.jpeg" alt="Broken Planet 199+219 All the stars-Set" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/194245037">Broken Planet 199+219 All the stars-Set</a></div>
     <div class="card-price">¥4,607<span class="card-price-cny">/ 199元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7457644845&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/194245037?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7457644845&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/194245037?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/187445105"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d6427b69e1.jpeg" alt="Broken Planet 209+185 M..P…hoodie pants" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/187445105"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d6427b69e1.jpeg" alt="Broken Planet 209+185 M..P…hoodie pants" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/187445105">Broken Planet 209+185 M..P…hoodie pants</a></div>
     <div class="card-price">¥4,838<span class="card-price-cny">/ 209元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7409966155&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/187445105?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7409966155&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/187445105?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/187024216"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7a2cd43dfe.jpeg" alt="Broken Planet 219 185 Zip Up Set-Deep Navy" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/187024216"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7a2cd43dfe.jpeg" alt="Broken Planet 219 185 Zip Up Set-Deep Navy" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">パーカー</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Broken Planet</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/187024216">Broken Planet 219 185 Zip Up Set-Deep Navy</a></div>
     <div class="card-price">¥4,283<span class="card-price-cny">/ 185元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7407947756&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/187024216?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1621342910.v.weidian.com%2Fitem.html%3FitemID%3D7407947756&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/187024216?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/t_739628897330"><img class="card-img" src="https://file.uufinds.com/product/2026/08/03/2084123688162107394/major/2c9280849fb2e8f9019fc5bad72c065b.webp" alt="Ss フード付き スウェット ブラック ロゴ Flocking Fog Multi-Thread Essentials 新作" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_739628897330"><img class="card-img" src="https://file.uufinds.com/product/2026/08/03/2084123688162107394/major/2c9280849fb2e8f9019fc5bad72c065b.webp" alt="Ss フード付き スウェット ブラック ロゴ Flocking Fog Multi-Thread Essentials 新作" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Fear of God</div><div class="chb">パーカー</div><div class="qcb">QC 29,487枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Fear of God</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/t_739628897330">Ss フード付き スウェット ブラック ロゴ Flocking Fog Multi-Thread Essentials 新作</a></div>
     <div class="card-price">¥1,380<span class="card-price-cny">/ 59元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F739628897330.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_739628897330?spuNo=739628897330&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F739628897330.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_739628897330?spuNo=739628897330&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/t_970493365151"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01YtwziU1oddfJ7X78H_!!2218082855248-0-cib.jpg" alt="Stussy パーカー" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_970493365151"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01YtwziU1oddfJ7X78H_!!2218082855248-0-cib.jpg" alt="Stussy パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">パーカー</div><div class="qcb">QC 21,276枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Stussy</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/t_970493365151">Stussy パーカー</a></div>
     <div class="card-price">¥575<span class="card-price-cny">/ 24元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F970493365151.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_970493365151?spuNo=970493365151&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F970493365151.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_970493365151?spuNo=970493365151&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/t_807797124323"><img class="card-img" src="https://file.uufinds.com/product/2026/08/04/2084522323777495042/major/2c9280849fb2e8f9019fcb6538146e96.webp" alt="Essentials-Ss22 Front Rear Flocked プリント プルオーバー フード付き スウェット パーカー" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_807797124323"><img class="card-img" src="https://file.uufinds.com/product/2026/08/04/2084522323777495042/major/2c9280849fb2e8f9019fcb6538146e96.webp" alt="Essentials-Ss22 Front Rear Flocked プリント プルオーバー フード付き スウェット パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Fear of God</div><div class="chb">パーカー</div><div class="qcb">QC 20,780枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Fear of God</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/t_807797124323">Essentials-Ss22 Front Rear Flocked プリント プルオーバー フード付き スウェット パーカー</a></div>
     <div class="card-price">¥1,955<span class="card-price-cny">/ 83元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F807797124323.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_807797124323?spuNo=807797124323&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F807797124323.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_807797124323?spuNo=807797124323&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/t_803133867151"><img class="card-img" src="https://file.uufinds.com/product/2026/08/03/2084154494305771521/major/2c9280849fb2e8f9019fc62b049329c3.webp" alt="Direct Sales Eight Seasons 22Ss Fog Flocked フード付き スウェット Essentials" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_803133867151"><img class="card-img" src="https://file.uufinds.com/product/2026/08/03/2084154494305771521/major/2c9280849fb2e8f9019fc62b049329c3.webp" alt="Direct Sales Eight Seasons 22Ss Fog Flocked フード付き スウェット Essentials" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Fear of God</div><div class="chb">パーカー</div><div class="qcb">QC 15,731枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Fear of God</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/t_803133867151">Direct Sales Eight Seasons 22Ss Fog Flocked フード付き スウェット Essentials</a></div>
     <div class="card-price">¥1,955<span class="card-price-cny">/ 83元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F803133867151.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_803133867151?spuNo=803133867151&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F803133867151.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_803133867151?spuNo=803133867151&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/t_828970803106"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01qU68je1q6K38iDUkI_!!2209066415446-0-cib.jpg" alt="Fear God Essentials Flocked パーカー" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_828970803106"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01qU68je1q6K38iDUkI_!!2209066415446-0-cib.jpg" alt="Fear God Essentials Flocked パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Fear of God</div><div class="chb">パーカー</div><div class="qcb">QC 15,614枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Fear of God</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/t_828970803106">Fear God Essentials Flocked パーカー</a></div>
     <div class="card-price">¥1,035<span class="card-price-cny">/ 44元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F828970803106.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_828970803106?spuNo=828970803106&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F828970803106.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_828970803106?spuNo=828970803106&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a href="/products/t_832093967726"><img class="card-img" src="https://file.uufinds.com/product/2026/08/04/2084518389822332929/major/2c9280849fb2e8f9019fcb56e2955828.webp" alt="新作 Hot-Selling フード付き スウェット ブラック ロゴ Flocking Fog Essentials ファッション Brand" loading="lazy" referrerpolicy="no-referrer"></a>
+  <a class="card-ph" href="/products/t_832093967726"><img class="card-img" src="https://file.uufinds.com/product/2026/08/04/2084518389822332929/major/2c9280849fb2e8f9019fcb56e2955828.webp" alt="新作 Hot-Selling フード付き スウェット ブラック ロゴ Flocking Fog Essentials ファッション Brand" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Fear of God</div><div class="chb">パーカー</div><div class="qcb">QC 11,621枚</div></a>
   <div class="card-body">
-    <div class="card-tags">
-      <span class="tag tag-brand">Fear of God</span>
-      <span class="tag tag-type">パーカー</span>
-      
-    </div>
     <div class="card-title"><a href="/products/t_832093967726">新作 Hot-Selling フード付き スウェット ブラック ロゴ Flocking Fog Essentials ファッション Brand</a></div>
     <div class="card-price">¥1,359<span class="card-price-cny">/ 58元</span></div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F832093967726.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_832093967726?spuNo=832093967726&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F832093967726.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_832093967726?spuNo=832093967726&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
     </div>
   </div>
 </div></div>

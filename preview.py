@@ -26,7 +26,7 @@ import os
 import re
 import sys
 from functools import lru_cache
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import unquote, urlparse
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -177,7 +177,10 @@ def main():
     if not n_products:
         print("  ★ products/ が空です。先に python build_static.py を実行してください")
         print()
-    HTTPServer(("127.0.0.1", port), PagesHandler).serve_forever()
+    # 単一スレッドだと、ブラウザの持続接続1本で全リクエストが詰まる
+    srv = ThreadingHTTPServer(("127.0.0.1", port), PagesHandler)
+    srv.daemon_threads = True
+    srv.serve_forever()
 
 
 if __name__ == "__main__":

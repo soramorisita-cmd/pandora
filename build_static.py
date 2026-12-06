@@ -30,34 +30,33 @@ DOMAIN = "https://pandora-doj.pages.dev"
 
 # ── CSS（全ページ共通） ──────────────────────────────────────────────
 SHARED_CSS = """
-:root{--bg:#f0f1f4;--s1:#ffffff;--s2:#f5f6f9;--s3:#e8eaed;--border:rgba(0,0,0,.09);
---border2:rgba(0,0,0,.18);--text:#111111;--muted:#888;--muted2:#555;
---accent:#c8f03c;--accent2:#9fc02a;--accent-dark:#4a7a00;--qc:#0284c7}
+:root{--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'DM Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body{font:15px/1.5 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:inherit;text-decoration:none}
-nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
-.nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:16px;overflow-x:auto;scrollbar-width:none}
+nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04)}
+.nav-inner{max-width:1500px;margin:0 auto;padding:0 14px;height:58px;display:flex;align-items:center;gap:9px;overflow-x:auto;scrollbar-width:none}
 .nav-inner::-webkit-scrollbar{display:none}
-.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;color:var(--accent-dark);flex-shrink:0}
-.nav-link{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);padding:6px 12px;border-radius:6px;border:1px solid var(--border);flex-shrink:0;white-space:nowrap}
-.nav-link:hover{color:var(--accent-dark);border-color:rgba(74,122,0,.25)}
-.nav-luxury{color:#d4af37!important;border-color:rgba(212,175,55,.35)!important}
-.nav-luxury:hover{color:#f0cc5a!important;border-color:rgba(212,175,55,.6)!important}
-.wrap{max-width:1200px;margin:0 auto;padding:32px 24px 60px}
-footer{text-align:center;padding:24px;font-size:11px;color:var(--muted);letter-spacing:1px}
-footer a{color:var(--muted2)}
+.nav-logo{font-weight:800;font-size:19px;letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:5px}
+.nav-logo span{color:var(--accent)}
+.nav-link{flex:0 0 auto;font-size:13px;color:var(--muted2);padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
+.nav-link:hover{color:var(--accent);border-color:var(--accent)}
+.nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}
+.nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
+.wrap{max-width:1500px;margin:0 auto;padding:24px 14px 60px}
+footer{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
+footer a{color:var(--accent)}
 @media(max-width:600px){
   .nav-inner{gap:6px;padding:0 12px;height:54px}
-  .nav-logo{font-size:20px;letter-spacing:3px}
-  .nav-link{font-size:10px;padding:5px 9px;letter-spacing:1px}
+  .nav-logo{font-size:17px}
+  .nav-link{font-size:12px;padding:6px 11px}
 }
 """
 
 NAV_HTML = """\
 <nav>
   <div class="nav-inner">
-    <a class="nav-logo" href="/">PANDORA</a>
+    <a class="nav-logo" href="/">PANDORA<span>REPS</span></a>
     <a class="nav-link" href="/catalog">全商品</a>
     <a class="nav-link" href="/popular/">人気</a>
     <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
@@ -81,7 +80,7 @@ CAT_JA = {
     "BLANK": "ブランク",
 }
 
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">'
+FONTS = ''
 
 # ── ユーティリティ ───────────────────────────────────────────────────
 def esc(s):
@@ -175,7 +174,7 @@ GENDER_FILTER_CSS = """
   padding:5px 14px;border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
 .gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:#111;border-color:var(--accent2)}
+.gf-btn.active{background:var(--accent);color:#fff;border-color:var(--accent2)}
 .card.g-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
@@ -212,26 +211,27 @@ GENDER_FILTER_HTML = """<div class="gender-bar">
 def card_css():
     return GENDER_FILTER_CSS + """
 a{color:inherit;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:20px}
-.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .18s,transform .18s,box-shadow .18s;box-shadow:0 1px 4px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.04)}
-.card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06)}
-.card-img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--s2);display:block}
-.card-noimag{width:100%;aspect-ratio:1/1;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.card-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:7px}
-.card-tags{display:flex;gap:4px;flex-wrap:wrap}
-.tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
-.tag-brand{background:rgba(74,122,0,.08);color:var(--accent-dark);border-color:rgba(74,122,0,.2)}
-.tag-type{background:rgba(0,0,0,.05);color:var(--muted2);border-color:rgba(0,0,0,.09)}
-.card-title{font-size:13px;font-weight:600;color:var(--muted2);line-height:1.45;flex:1}
-.card-price{font-size:17px;font-weight:800;color:var(--accent-dark);letter-spacing:.3px;display:flex;align-items:baseline;gap:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;margin-top:20px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.09)}
+.card-ph{position:relative;display:block;aspect-ratio:1/1;background:var(--s2);overflow:hidden}
+.card-img{width:100%;height:100%;object-fit:cover;display:block}
+.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.brb{position:absolute;left:7px;top:7px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chb{position:absolute;right:7px;top:7px;background:rgba(255,255,255,.92);color:#333;font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qcb{position:absolute;left:7px;bottom:7px;background:rgba(0,0,0,.76);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:999px;backdrop-filter:blur(3px)}
+.card-body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:6px}
+.card-title{font-size:12.5px;line-height:1.38;height:3.45em;overflow:hidden;color:var(--text)}
+.card-price{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.01em;display:flex;align-items:baseline;gap:5px}
 .card-price-cny{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
-.card-weight{font-size:11px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px}
-.card-weight svg{opacity:.55}
-.card-actions{display:flex;gap:5px;margin-top:2px}
-.btn-buy{flex:1;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1.5px;color:#111;background:var(--accent);padding:9px 8px;border-radius:7px}
-.btn-buy:hover{background:var(--accent2)}
-.btn-qc{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--qc);background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.22);padding:9px 11px;border-radius:7px}
-@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}.btn-buy{font-size:13px;padding:8px 6px}.btn-qc{padding:8px 9px}}
+.card-weight{font-size:10.5px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap}
+.card-weight svg{opacity:.55;flex:0 0 auto}
+.card-actions{display:flex;gap:6px;margin-top:auto}
+.btn-buy{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent);color:#fff}
+.btn-buy:hover{filter:brightness(1.12)}
+.btn-qc{flex:0 0 auto;text-align:center;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
+.btn-qc:hover{filter:brightness(.95)}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}}
 """
 
 def make_card_html(p, link_to_product=True):
@@ -255,44 +255,51 @@ def make_card_html(p, link_to_product=True):
     else:
         img_html = '<div class="card-noimag">NO IMAGE</div>'
 
+    # 画像の上にバッジを重ねる（ブランド＝左上/紫、カテゴリ＝右上、QC＝左下）
+    badges = ''
+    if brand and brand != 'Other':
+        badges += f'<div class="brb">{brand}</div>'
+    if ptype:
+        badges += f'<div class="chb">{esc(CAT_JA.get(p.get("type",""), ptype))}</div>'
+    # QC写真の枚数は uufinds 由来の商品だけが持つ。無い場合は枚数を出さない
+    qc_n = p.get("qc_photos") or 0
+    # 枚数はボタンと重複しない情報なので、数が分かるものだけバッジにする
+    if qc_url and qc_n:
+        badges += f'<div class="qcb">QC {qc_n:,}枚</div>'
+
+    ph_inner = f'{img_html}{badges}'
     if prod_url:
-        img_html = f'<a href="{prod_url}">{img_html}</a>'
+        img_html = f'<a class="card-ph" href="{prod_url}">{ph_inner}</a>'
+    else:
+        img_html = f'<div class="card-ph">{ph_inner}</div>'
 
     title_html = f'<a href="{prod_url}">{esc(title)}</a>' if prod_url else esc(title)
     cny_html   = f'<span class="card-price-cny">/ {cny}</span>' if cny else ''
+
+    # メタ行。性別・重量・寸法をまとめる（デザインの .mt にあたる枠）
+    meta = []
+    if gender == 'WOMEN':
+        meta.append('♀ レディース')
+    elif gender == 'MEN':
+        meta.append('♂ メンズ')
+    elif gender == 'UNISEX':
+        meta.append('兼用')
     if weight_g:
         vol_str = volume_cm.replace("*", "×") if volume_cm else ""
-        vol_part = f" · {vol_str}cm" if vol_str else ""
-        weight_html = (
-            f'<div class="card-weight">'
-            f'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">'
-            f'<path d="M12 2a4 4 0 0 1 4 4H8a4 4 0 0 1 4-4z"/><rect x="3" y="6" width="18" height="15" rx="2"/>'
-            f'</svg>{weight_g}g{vol_part}</div>'
-        )
-    else:
-        weight_html = ''
+        meta.append(f'{weight_g}g' + (f' {vol_str}cm' if vol_str else ''))
+    weight_html = f'<div class="card-weight">{" · ".join(meta)}</div>' if meta else ''
 
     gender_attr = f' data-gender="{esc(gender)}"' if gender else ''
-    gender_tag = ''
-    if gender == 'WOMEN':
-        gender_tag = '<span class="tag tag-women">♀ Women</span>'
-    elif gender == 'MEN':
-        gender_tag = '<span class="tag tag-men">♂ Men</span>'
 
     return f"""<div class="card"{gender_attr}>
   {img_html}
   <div class="card-body">
-    <div class="card-tags">
-      {f'<span class="tag tag-brand">{brand}</span>' if brand else ''}
-      {f'<span class="tag tag-type">{esc(CAT_JA.get(p.get("type",""), ptype))}</span>' if ptype else ''}
-      {gender_tag}
-    </div>
     <div class="card-title">{title_html}</div>
     {f'<div class="card-price">{price}{cny_html}</div>' if price else ''}
     {weight_html}
     <div class="card-actions">
-      <a class="btn-buy" href="{buy}" target="_blank" rel="noopener">Kakobuyで見る →</a>
-      {f'<a class="btn-qc" href="{qc}" target="_blank" rel="noopener">QC</a>' if qc_url else ''}
+      <a class="btn-buy" href="{buy}" target="_blank" rel="noopener">購入</a>
+      {f'<a class="btn-qc" href="{qc}" target="_blank" rel="noopener">QC写真</a>' if qc_url else ''}
     </div>
   </div>
 </div>"""
@@ -397,21 +404,21 @@ def build_product_pages(products, out_dir):
 {FONTS}
 <style>{SHARED_CSS}
 .product-wrap{{max-width:800px;margin:40px auto;padding:0 24px 60px;display:flex;gap:32px;align-items:flex-start}}
-.product-img{{width:380px;flex-shrink:0;border-radius:12px;overflow:hidden;background:var(--s1);border:1px solid var(--border)}}
+.product-img{{width:380px;flex-shrink:0;border-radius:var(--r);overflow:hidden;background:var(--s1);border:1px solid var(--border)}}
 .product-img img{{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}}
 .product-img .noimag{{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}}
 .product-info{{flex:1;min-width:0}}
 .product-tags{{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}}
 .tag{{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--border)}}
-.tag-brand{{background:rgba(74,122,0,.08);color:var(--accent-dark);border-color:rgba(74,122,0,.2)}}
-.tag-type{{background:rgba(0,0,0,.05);color:var(--muted2);border-color:rgba(0,0,0,.09)}}
+.tag-brand{{background:var(--accent);color:#fff;border-color:var(--accent)}}
+.tag-type{{background:var(--s2);color:var(--muted2);border-color:var(--border)}}
 .product-title{{font-size:20px;font-weight:700;line-height:1.4;margin-bottom:12px;color:var(--text)}}
-.product-price{{font-size:28px;font-weight:800;color:var(--accent-dark);margin-bottom:20px;font-family:'Bebas Neue',sans-serif;letter-spacing:1px}}
-.btn-primary{{display:block;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:#111;background:var(--accent);padding:13px 20px;border-radius:8px;margin-bottom:10px}}
-.btn-primary:hover{{background:var(--accent2)}}
-.btn-secondary{{display:block;text-align:center;font-size:12px;font-weight:700;color:var(--qc);background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.22);padding:10px 20px;border-radius:8px;margin-bottom:24px}}
+.product-price{{font-size:30px;font-weight:800;color:var(--text);margin-bottom:20px;letter-spacing:-.01em}}
+.btn-primary{{display:block;text-align:center;font-size:15px;font-weight:700;color:#fff;background:var(--accent);padding:13px 20px;border-radius:8px;margin-bottom:10px}}
+.btn-primary:hover{{filter:brightness(1.12)}}
+.btn-secondary{{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:11px 20px;border-radius:8px;margin-bottom:24px}}
 .back-link{{font-size:12px;color:var(--muted2);}}
-.back-link:hover{{color:var(--accent-dark)}}
+.back-link:hover{{color:var(--accent)}}
 @media(max-width:640px){{.product-wrap{{flex-direction:column}}.product-img{{width:100%}}}}
 </style>
 <script type="application/ld+json">{jsonld}</script>
@@ -535,9 +542,9 @@ def build_category_pages(products, out_dir):
 <link rel="canonical" href="{DOMAIN}/category/{slug}/">
 {FONTS}
 <style>{SHARED_CSS}{card_css()}
-h1{{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin-bottom:6px}}
+h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 .sub{{font-size:13px;color:var(--muted2);margin-bottom:4px}}
-.more-link{{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(74,122,0,.25);padding:8px 18px;border-radius:6px}}
+.more-link{{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(79,57,217,.25);padding:8px 18px;border-radius:6px}}
 </style>
 <script type="application/ld+json">{jsonld}</script>
 </head>
@@ -580,20 +587,21 @@ def build_popular_page(products, out_dir):
 <link rel="canonical" href="{DOMAIN}/popular/">
 {FONTS}
 <style>{SHARED_CSS}{card_css()}
-h1{{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin-bottom:6px}}
+h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 .sub{{font-size:13px;color:var(--muted2);margin-bottom:4px}}
-.rank{{position:absolute;top:8px;left:8px;background:var(--accent);color:#111;font-family:'Bebas Neue',sans-serif;font-size:16px;font-weight:800;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.18)}}
+.rank{{position:absolute;top:8px;left:8px;background:var(--accent);color:#fff;font-size:14px;font-weight:800;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.18)}}
 .rank.top1{{background:#FFD700}}
 .rank.top2{{background:#C0C0C0}}
 .rank.top3{{background:#CD7F32;color:#fff}}
 .click-badge{{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;z-index:2}}
 .card{{position:relative}}
+.brb{{top:auto;bottom:7px;left:auto;right:7px;max-width:62%}}
 .empty{{text-align:center;padding:80px 24px;color:var(--muted)}}
 .empty h2{{font-size:20px;margin-bottom:12px;color:var(--muted2)}}
 .period-tabs{{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}}
 .ptab{{font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 16px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}}
 .ptab:hover{{background:var(--s2)}}
-.ptab.active{{background:var(--accent);color:#111;border-color:var(--accent2)}}
+.ptab.active{{background:var(--accent);color:#fff;border-color:var(--accent2)}}
 </style>
 </head>
 <body>
@@ -658,16 +666,16 @@ async function renderPopular(period){{
       html += '<div class="card" data-yupoo="' + id + '">'
         + '<span class="rank ' + rankClass + '">' + rank + '</span>'
         + '<span class="click-badge">' + total + ' pt</span>'
-        + (img ? '<img class="card-img" src="' + img_abs + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="card-noimag">NO IMAGE</div>')
+        + '<div class="card-ph">'
+        +   (img ? '<img class="card-img" src="' + img_abs + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="card-noimag">NO IMAGE</div>')
+        +   (brand ? '<div class="brb">' + brand + '</div>' : '')
+        + '</div>'
         + '<div class="card-body">'
-        +   '<div class="card-tags">'
-        +     (brand ? '<span class="tag tag-brand">' + brand + '</span>' : '')
-        +   '</div>'
         +   '<div class="card-title">' + title + '</div>'
         +   (price ? '<div class="card-price">' + price + '</div>' : '')
         +   '<div class="card-actions">'
-        +     '<a class="btn-buy" href="' + buy + '" target="_blank" rel="noopener">Kakobuyで見る →</a>'
-        +     '<a class="btn-qc" href="' + qc + '" target="_blank" rel="noopener">QC</a>'
+        +     '<a class="btn-buy" href="' + buy + '" target="_blank" rel="noopener">購入</a>'
+        +     '<a class="btn-qc" href="' + qc + '" target="_blank" rel="noopener">QC写真</a>'
         +   '</div>'
         + '</div>'
         + '</div>';
@@ -724,9 +732,9 @@ def build_brand_pages(products, out_dir):
 <link rel="canonical" href="{DOMAIN}/brand/{slug}/">
 {FONTS}
 <style>{SHARED_CSS}{card_css()}
-h1{{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin-bottom:6px}}
+h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 .sub{{font-size:13px;color:var(--muted2);margin-bottom:4px}}
-.more-link{{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(74,122,0,.25);padding:8px 18px;border-radius:6px}}
+.more-link{{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(79,57,217,.25);padding:8px 18px;border-radius:6px}}
 </style>
 </head>
 <body>
@@ -812,10 +820,10 @@ def build_luxury_page(products, out_dir):
 <style>{SHARED_CSS}{card_css()}
 :root{{--gold:#d4af37;--gold2:#f0cc5a;--gold-bg:rgba(212,175,55,.08);--gold-border:rgba(212,175,55,.25)}}
 .luxury-hero{{background:linear-gradient(160deg,#111 0%,#1a1500 100%);border-bottom:1px solid var(--gold-border);padding:56px 24px 48px;text-align:center}}
-.luxury-hero h1{{font-family:'Bebas Neue',sans-serif;font-size:72px;letter-spacing:10px;color:var(--gold);line-height:1}}
+.luxury-hero h1{{font-size:42px;font-weight:800;letter-spacing:.04em;color:var(--gold);line-height:1}}
 .luxury-hero p{{color:var(--muted2);font-size:14px;margin-top:12px;letter-spacing:1px}}
 .luxury-hero .total{{display:inline-block;margin-top:16px;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--gold);border:1px solid var(--gold-border);padding:6px 18px;border-radius:999px;background:var(--gold-bg)}}
-.section-title{{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:4px;color:var(--gold);margin:40px 0 16px}}
+.section-title{{font-size:22px;font-weight:800;letter-spacing:-.01em;color:var(--gold);margin:40px 0 16px}}
 .brand-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:48px}}
 .brand-card{{background:var(--s1);border:1px solid var(--gold-border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .2s}}
 .brand-card:hover{{border-color:var(--gold)}}
@@ -952,13 +960,13 @@ def patch_index(products):
 <section id="static-products" aria-label="注目商品">
 <style>
 #static-products{{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:0 24px 48px}}
-#static-products h2{{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:var(--muted2);margin-bottom:16px}}
+#static-products h2{{font-size:20px;font-weight:800;letter-spacing:-.01em;color:var(--muted2);margin-bottom:16px}}
 {card_css()}
 </style>
 <h2>注目商品</h2>
 <div class="grid">{cards}</div>
 <div style="text-align:center;margin-top:24px">
-  <a href="/catalog" style="font-size:12px;font-weight:700;color:var(--accent);border:1px solid rgba(200,240,60,.3);padding:10px 24px;border-radius:6px;display:inline-block">全カタログを見る &rarr;</a>
+  <a href="/catalog" style="font-size:12px;font-weight:700;color:var(--accent);border:1px solid rgba(79,57,217,.3);padding:10px 24px;border-radius:6px;display:inline-block">全カタログを見る &rarr;</a>
 </div>
 </section>
 <!-- /SSG -->
