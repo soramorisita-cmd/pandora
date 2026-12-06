@@ -123,6 +123,14 @@ h1{font-size:22px;font-weight:800;letter-spacing:-.015em;color:var(--accent-dark
 @media(max-width:500px){.agent-url{display:none}.agent-name{flex:1;min-width:unset}}
 
 footer{text-align:center;padding:24px;font-size:11px;color:var(--muted);letter-spacing:1px}
+
+/* nav の高さを生成ページ（build_static.py の SHARED_CSS）と揃える。
+   ずれると sticky の .browse が nav の下に 4px 潜る */
+@media(max-width:600px){
+  .nav-inner{gap:6px;padding:0 12px;height:54px}
+  .nav-logo{font-size:17px}
+  .nav-link{font-size:12px;padding:6px 11px}
+}
 </style>
 </head>
 <body>

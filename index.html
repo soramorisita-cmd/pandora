@@ -271,10 +271,18 @@ footer a{color:var(--accent-dark);text-decoration:none}
 .none button{background:var(--accent);border:none;border-radius:8px;color:#fff;font-family:inherit;font-size:13px;font-weight:700;padding:10px 24px;cursor:pointer}
 .model-band-body .grid{max-width:none;margin:0;padding:0}
 @media(max-width:680px){
-  .browse{top:54px}
   .bar{font-size:12px;gap:7px}
   .bar select{max-width:46vw}
   .num{width:66px}
+}
+
+/* nav の高さを生成ページ（build_static.py の SHARED_CSS）と揃える。
+   ずれると sticky の .browse が nav の下に 4px 潜る */
+@media(max-width:600px){
+  .nav-inner{gap:6px;padding:0 12px;height:54px}
+  .nav-logo{font-size:17px}
+  .nav-link{font-size:12px;padding:6px 11px}
+  .browse{top:54px}
 }
 </style>
 </head>
