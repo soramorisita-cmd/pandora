@@ -216,6 +216,35 @@ if os.path.exists("catalog-ui.js"):
             ok("%s — 再定義なし（ページ固有 %d 個）" % (p, len(own)))
         if 'src="/catalog-ui.js"' not in s:
             ng("%s が /catalog-ui.js を読み込んでいない" % p)
+            continue
+        # トップレベルの const/let を両方で宣言すると SyntaxError になる
+        # （グローバルの語彙環境はスクリプト間で共有される）
+
+        def decls(src):
+            out = set()
+            for mm in re.finditer(r"^(?:const|let|var)\s+(.+?)[;=]", src, re.M):
+                for part in mm.group(1).split(","):
+                    nm = part.strip().split("=")[0].strip()
+                    if re.match(r"^[A-Za-z_$][\w$]*$", nm):
+                        out.add(nm)
+            return out
+
+        bad = []
+        # インライン <script> は defer されない。共有側に defer を付けると
+        # 後から実行されてページ側の init が先に走り、全部壊れる
+        tag = re.search(r'<script src="/catalog-ui\.js"[^>]*>', s)
+        if tag and ("defer" in tag.group(0) or "async" in tag.group(0)):
+            bad.append("defer/async が付いている")
+        # 読み込み順。共有が先でないと、やはりページ側が先に走る
+        if s.index('src="/catalog-ui.js"') > s.index("<script>\n" + m.group(1)[:40]):
+            bad.append("インライン <script> の方が先にある")
+        clash = sorted(decls(m.group(1)) & decls(read("catalog-ui.js")))
+        if clash:
+            bad.append("共有側と同じ名前を宣言（SyntaxError）: %s" % clash)
+        if bad:
+            ng("%s の /catalog-ui.js の読み込み: %s" % (p, " / ".join(bad)))
+        else:
+            ok("%s — 読み込み順・defer・宣言の衝突すべて問題なし" % p)
 
 
 # ───────────────────────────────────────────────
