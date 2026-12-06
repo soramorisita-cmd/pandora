@@ -34,8 +34,9 @@ header{position:sticky;top:0;z-index:20;background:var(--s1);border-bottom:1px s
 /* ── カテゴリ chips ──────────────────────────── */
 .chips{display:flex;gap:7px;overflow-x:auto;padding:0 0 11px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);font-size:13px;color:var(--muted2);cursor:pointer;white-space:nowrap;user-select:none;transition:border-color .12s,color .12s}
+.chip{flex:0 0 auto;appearance:none;font:inherit;font-size:13px;text-align:center;padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);font-size:13px;color:var(--muted2);cursor:pointer;white-space:nowrap;user-select:none;transition:border-color .12s,color .12s}
 .chip:hover{border-color:var(--accent);color:var(--accent)}
+.chip:focus-visible,.bar select:focus-visible,.num:focus-visible,.rst:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 
 /* ── 絞り込みバー ───────────────────────────── */
@@ -342,9 +343,9 @@ function buildChips(){
   const cur=selCats.size?[...selCats][0]:'';
   const counts={};
   ALL.forEach(p=>{if(p.type)counts[p.type]=(counts[p.type]||0)+1;});
-  el.innerHTML='<div class="chip'+(cur?'':' on')+'" data-c="">\u3059\u3079\u3066</div>'
-    +allCats.map(c=>'<div class="chip'+(c===cur?' on':'')+'" data-c="'+esc(c)+'">'
-      +esc(CAT_JA[c]||c)+' '+(counts[c]||0)+'</div>').join('');
+  el.innerHTML='<button type="button" class="chip'+(cur?'':' on')+'" data-c="">\u3059\u3079\u3066</button>'
+    +allCats.map(c=>'<button type="button" class="chip'+(c===cur?' on':'')+'" data-c="'+esc(c)+'">'
+      +esc(CAT_JA[c]||c)+' '+(counts[c]||0)+'</button>').join('');
 }
 
 /* ── \u30d6\u30e9\u30f3\u30c9\u3068\u30bb\u30e9\u30fc\u306e select ─────────────────
