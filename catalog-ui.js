@@ -34,10 +34,9 @@ const NEW_LIMIT=120;
    ALL は画面に出す母集合。トップは全件、/catalog は ?cat= のとき
    そのカテゴリだけ。以前トップには ALL と ALL_PRODUCTS の2本があったが、
    init が同じ配列を両方に入れていただけなので1本にした。 */
-let ALL=[],allCats=[],pageItems=[],pageGroups=[],renderedCount=0;
+let ALL=[],allCats=[],pageItems=[],renderedCount=0;
 let selCats=new Set(),selBrands=new Set(),selSellers=new Set();
 let selGender='all';           // 画面からは外したが getFiltered の互換のため残す
-let viewMode='groups';         // groups = モデル別にまとめる
 let uiMode='quality';          // quality | cospa（下の MODES / DEFAULT_MODE を見る）
 let loadedFull=false,NEW_MODE=false,scrollObs=null;
 const _chCache=new WeakMap();  // channelOf の結果を覚える
@@ -134,66 +133,22 @@ function makeCard(p,i){
   if(type){const tt=card.querySelector('.chb');if(tt){tt.style.cursor='pointer';tt.title=(CAT_JA[type]||type)+'で絞り込む';tt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pickCat(type);});}}
   return card;
 }
-function makeModelGroupCard(modelName,items){
-  const rep=items[0],brand=rep.brand||'';
-  const batches=new Map();
-  items.forEach(p=>{const k=p.batch||'__none__';if(!batches.has(k))batches.set(k,[]);batches.get(k).push(p);});
-  const hasBatches=batches.size>1||(batches.size===1&&!batches.has('__none__'));
-  const wrap=document.createElement('div');wrap.className='model-group';
-  const header=document.createElement('div');header.className='model-band-header';
-  if(rep.image&&rep.image!=='null'&&rep.image.length>4){
-    const img=document.createElement('img');img.className='model-band-thumb';img.src=rep.image;img.alt='';
-    img.addEventListener('error',()=>{img.style.display='none';});
-    header.appendChild(img);
-  }
-  header.insertAdjacentHTML('beforeend',`${brand?`<span class="tag tag-brand" style="cursor:pointer">${esc(brand)}</span>`:''}<span class="model-band-name">${esc(modelName)}</span><div class="model-band-meta">${hasBatches?`<span class="model-band-badge" style="background:rgba(79,57,217,.08);color:var(--accent-dark);border:1px solid rgba(79,57,217,.2)">${batches.size} バッチ</span>`:''}<span class="model-band-badge" style="background:var(--s2);color:var(--muted2);border:1px solid var(--border)">${items.length}件</span><span class="model-band-arrow">▾</span></div>`);
-  const body=document.createElement('div');body.className='model-band-body';
-  const batchBar=document.createElement('div');batchBar.className='model-batch-bar';
-  const gridWrap=document.createElement('div');gridWrap.className='grid';
-  let firstBatch=true;
-  batches.forEach((bItems,bk)=>{
-    const btn=document.createElement('button');btn.className='model-batch-btn'+(firstBatch?' active':'');
-    btn.textContent=(bk==='__none__'?'すべて':bk)+' '+bItems.length+'件';
-    btn.addEventListener('click',e=>{
-      e.stopPropagation();
-      batchBar.querySelectorAll('.model-batch-btn').forEach(b=>b.classList.remove('active'));
-      btn.classList.add('active');
-      gridWrap.innerHTML='';
-      bItems.forEach((p,i)=>gridWrap.appendChild(makeCard(p,i)));
-    });
-    if(firstBatch){bItems.forEach((p,i)=>gridWrap.appendChild(makeCard(p,i)));firstBatch=false;}
-    batchBar.appendChild(btn);
-  });
-  body.appendChild(batchBar);body.appendChild(gridWrap);
-  header.addEventListener('click',()=>wrap.classList.toggle('open'));
-  wrap.appendChild(header);wrap.appendChild(body);return wrap;
-}
 
-/* ── 並べて出す（無限スクロール） ── */
-function buildPageGroups(items){
-  const modelMap=new Map();
-  items.forEach(p=>{if(p.model){if(!modelMap.has(p.model))modelMap.set(p.model,[]);modelMap.get(p.model).push(p);}});
-  const seenModels=new Set();const groups=[];
-  items.forEach(p=>{
-    if(p.model){if(!seenModels.has(p.model)){seenModels.add(p.model);groups.push({type:'group',name:p.model,items:modelMap.get(p.model)});}}
-    else{groups.push({type:'item',product:p});}
-  });
-  return groups;
-}
+/* ── 並べて出す（無限スクロール） ──
+   以前は同じ model の商品を「帯」(.model-band-header) に畳んで
+   1枚にしていた。商品の列の途中に横長の帯が挟まって並びが途切れ、
+   しかも件数表示（商品の数）とタイルの数が合わなくなっていたので外した。 */
 function appendPage(grid){
-  const batch=pageGroups.slice(renderedCount,renderedCount+PAGE_SIZE);
+  const batch=pageItems.slice(renderedCount,renderedCount+PAGE_SIZE);
   if(!batch.length)return;
-  batch.forEach((g,i)=>{
-    if(g.type==='group')grid.appendChild(makeModelGroupCard(g.name,g.items));
-    else grid.appendChild(makeCard(g.product,renderedCount+i));
-  });
+  batch.forEach((p,i)=>grid.appendChild(makeCard(p,renderedCount+i)));
   renderedCount+=batch.length;
   syncLoadMoreBtn();
 }
 function syncLoadMoreBtn(){
   if(scrollObs){scrollObs.disconnect();scrollObs=null;}
   const w=document.getElementById('load-more-wrap');if(w)w.remove();
-  if(renderedCount>=pageGroups.length)return;
+  if(renderedCount>=pageItems.length)return;
   const sentinel=document.createElement('div');sentinel.id='load-more-wrap';
   sentinel.style.cssText='height:80px;display:flex;align-items:center;justify-content:center';
   sentinel.innerHTML='<div class="spinner"></div>';
@@ -311,7 +266,6 @@ function getFiltered(){
 }
 function applyFilters(){
   pageItems=getFiltered();
-  pageGroups=viewMode==='groups'?buildPageGroups(pageItems):pageItems.map(p=>({type:'item',product:p}));
   renderedCount=0;
   const old=document.getElementById('load-more-wrap');if(old)old.remove();
   document.getElementById('count').textContent=pageItems.length.toLocaleString();

@@ -114,25 +114,25 @@ select{max-width:190px}
 .btn-qc svg{width:12px;height:12px}
 
 /* ── モデル別まとめ（PANDORA 固有） ──────────────── */
-.tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
-.tag-brand{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.model-group{grid-column:1/-1;margin-bottom:2px}
-.model-band-thumb{width:120px;min-width:120px;aspect-ratio:4/3;object-fit:cover;border-radius:8px;flex-shrink:0;background:var(--s2)}
-.model-band-header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--s1);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
-.model-band-header:hover{border-color:var(--border2);background:var(--s2)}
-.model-group.open .model-band-header{border-radius:10px 10px 0 0;border-bottom-color:transparent;border-color:var(--accent);background:var(--s2)}
-.model-band-name{font-size:16px;font-weight:800;color:var(--text);line-height:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.model-band-meta{display:flex;align-items:center;gap:8px;flex-shrink:0}
-.model-band-badge{font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:999px;white-space:nowrap}
-.model-band-arrow{font-size:16px;color:var(--muted);transition:transform .22s;flex-shrink:0}
-.model-group.open .model-band-arrow{transform:rotate(180deg);color:var(--accent)}
-.model-band-body{display:none;border:1px solid var(--accent);border-top:none;border-radius:0 0 10px 10px;padding:14px 16px 16px;background:var(--s1)}
-.model-group.open .model-band-body{display:block;animation:fadeIn .18s ease both}
-.model-batch-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.model-batch-btn{font-size:11px;font-weight:700;padding:5px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer;transition:all .12s;white-space:nowrap;font-family:inherit}
-.model-batch-btn:hover{border-color:var(--border2);color:var(--text)}
-.model-batch-btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
-.model-band-body .grid{max-width:none;margin:0;padding:0}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ── 状態表示 ──────────────────────────────── */
 .none{grid-column:1/-1;text-align:center;padding:70px 20px;color:var(--muted)}
@@ -271,7 +271,7 @@ async function init(){
     const params=new URLSearchParams(location.search);
     const catParam=params.get('cat'),brandParam=params.get('brand');
     if(params.get('new')){
-      NEW_MODE=true;viewMode='flat';
+      NEW_MODE=true;
       const res=await fetch('./products.json');
       if(!res.ok)throw new Error();
       const data=await res.json();

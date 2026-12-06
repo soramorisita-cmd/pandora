@@ -153,6 +153,22 @@ for p in ("index.html", "catalog.html"):
     else:
         ok("%s — 旧レイアウトなし" % p)
 
+# モデル別の「帯」を消した。CSS も JS も残っていないこと。
+# 帯は商品の列の途中に横長で挟まって並びを断ち切り、しかも件数表示
+# （商品の数）とタイルの数が合わなくなっていた（19,264 対 17,434）。
+DEAD = ("model-band", "model-group", "model-batch", "makeModelGroupCard",
+        "buildPageGroups", "pageGroups", "viewMode")
+for p in ("index.html", "catalog.html", "catalog-ui.js"):
+    s = read(p)
+    # catalog-ui.js の説明コメントは対象外
+    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
+    s = re.sub(r"^\s*//.*$", "", s, flags=re.M)
+    left = [k for k in DEAD if k in s]
+    if left:
+        ng("%s にモデル別の帯の残骸: %s" % (p, left))
+    else:
+        ok("%s — モデル別の帯の残骸なし" % p)
+
 
 # ───────────────────────────────────────────────
 print("\n[5] 定義されていない関数を呼んでいないか")
