@@ -13,8 +13,41 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://pandora-doj.pages.dev/products/137036238">
 
+<script>
+/* 配色（明/暗）。描画前に適用するので head に置く。
+   保存が無いときは OS の設定に従い、ボタンで選んだら以後そちらを優先する。 */
+(function(){
+  var d=document.documentElement;
+  function ap(t){
+    d.dataset.theme=t;
+    var b=document.getElementById('theme-btn');
+    if(b){
+      var k=(t==='dark');
+      b.textContent=k?'☀️':'🌙';
+      b.title=k?'明るい配色にする':'暗い配色にする';
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',k?'true':'false');
+    }
+  }
+  var t=null;
+  try{t=localStorage.getItem('pdra_theme');}catch(e){}
+  if(t!=='dark'&&t!=='light'){
+    t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+  }
+  ap(t);
+  window.toggleTheme=function(){
+    var n=(d.dataset.theme==='dark')?'light':'dark';
+    try{localStorage.setItem('pdra_theme',n);}catch(e){}
+    ap(n);
+  };
+  /* ボタンは head の時点では無いので、出てきてから見た目を合わせる */
+  document.addEventListener('DOMContentLoaded',function(){ap(d.dataset.theme||'light');});
+})();
+</script>
 <style>
-:root{--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px}
+:root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px;--on-accent:#ffffff}
+html[data-theme=dark]{color-scheme:dark;--bg:#0f0f13;--s1:#1a1a21;--s2:#15151b;--s3:#23232c;--border:#2a2a34;--border2:#3a3a48;--text:#f2f2f5;--muted:#9b9baa;--muted2:#c9c9d6;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
+.theme-btn{appearance:none;font:inherit;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted2)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:15px/1.5 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:inherit;text-decoration:none}
@@ -25,7 +58,7 @@ nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px sol
 .nav-logo span{color:var(--accent)}
 .nav-link{flex:0 0 auto;font-size:13px;color:var(--muted2);padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
 .nav-link:hover{color:var(--accent);border-color:var(--accent)}
-.nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}
+.nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}html[data-theme=dark] .nav-luxury{color:var(--gold)!important}
 .nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
 .wrap{max-width:1500px;margin:0 auto;padding:24px 14px 60px}
 footer{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
@@ -43,11 +76,11 @@ footer a{color:var(--accent)}
 .product-info{flex:1;min-width:0}
 .product-tags{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
 .tag{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--border)}
-.tag-brand{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tag-brand{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .tag-type{background:var(--s2);color:var(--muted2);border-color:var(--border)}
 .product-title{font-size:20px;font-weight:700;line-height:1.4;margin-bottom:12px;color:var(--text)}
 .product-price{font-size:30px;font-weight:800;color:var(--text);margin-bottom:20px;letter-spacing:-.01em}
-.btn-primary{display:block;text-align:center;font-size:15px;font-weight:700;color:#fff;background:var(--accent);padding:13px 20px;border-radius:8px;margin-bottom:10px}
+.btn-primary{display:block;text-align:center;font-size:15px;font-weight:700;color:var(--on-accent);background:var(--accent);padding:13px 20px;border-radius:8px;margin-bottom:10px}
 .btn-primary:hover{filter:brightness(1.12)}
 .btn-secondary{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:11px 20px;border-radius:8px;margin-bottom:24px}
 .back-link{font-size:12px;color:var(--muted2);}
@@ -66,6 +99,7 @@ footer a{color:var(--accent)}
     <a class="nav-link" href="/search">商品検索</a>
     <a class="nav-link" href="/tools">ツール</a>
     <a class="nav-link" href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy</a>
+    <button class="theme-btn" id="theme-btn" type="button" onclick="toggleTheme()" aria-label="配色を切り替える">🌙</button>
   </div>
 </nav>
 <div class="product-wrap">

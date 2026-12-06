@@ -30,7 +30,9 @@ DOMAIN = "https://pandora-doj.pages.dev"
 
 # ── CSS（全ページ共通） ──────────────────────────────────────────────
 SHARED_CSS = """
-:root{--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px}
+:root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px;--on-accent:#ffffff}
+html[data-theme=dark]{color-scheme:dark;--bg:#0f0f13;--s1:#1a1a21;--s2:#15151b;--s3:#23232c;--border:#2a2a34;--border2:#3a3a48;--text:#f2f2f5;--muted:#9b9baa;--muted2:#c9c9d6;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
+.theme-btn{appearance:none;font:inherit;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted2)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:15px/1.5 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:inherit;text-decoration:none}
@@ -41,7 +43,7 @@ nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px sol
 .nav-logo span{color:var(--accent)}
 .nav-link{flex:0 0 auto;font-size:13px;color:var(--muted2);padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
 .nav-link:hover{color:var(--accent);border-color:var(--accent)}
-.nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}
+.nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}html[data-theme=dark] .nav-luxury{color:var(--gold)!important}
 .nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
 .wrap{max-width:1500px;margin:0 auto;padding:24px 14px 60px}
 footer{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
@@ -63,6 +65,7 @@ NAV_HTML = """\
     <a class="nav-link" href="/search">商品検索</a>
     <a class="nav-link" href="/tools">ツール</a>
     <a class="nav-link" href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy</a>
+    <button class="theme-btn" id="theme-btn" type="button" onclick="toggleTheme()" aria-label="配色を切り替える">🌙</button>
   </div>
 </nav>"""
 
@@ -168,7 +171,7 @@ GENDER_FILTER_CSS = """
   padding:5px 14px;border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
 .gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:#fff;border-color:var(--accent2)}
+.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
 .card.g-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
@@ -211,7 +214,7 @@ a{color:inherit;text-decoration:none}
 .card-ph{position:relative;display:block;aspect-ratio:1/1;background:var(--s2);overflow:hidden}
 .card-img{width:100%;height:100%;object-fit:cover;display:block}
 .card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.brb{position:absolute;left:7px;top:7px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brb{position:absolute;left:7px;top:7px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chb{position:absolute;right:7px;top:7px;background:rgba(255,255,255,.92);color:#333;font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qcb{position:absolute;left:7px;bottom:7px;background:rgba(0,0,0,.76);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:999px;backdrop-filter:blur(3px)}
 .card-body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:6px}
@@ -221,7 +224,7 @@ a{color:inherit;text-decoration:none}
 .card-weight{font-size:10.5px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap}
 .card-weight svg{opacity:.55;flex:0 0 auto}
 .card-actions{display:flex;gap:6px;margin-top:auto}
-.btn-buy{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent);color:#fff}
+.btn-buy{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent)}
 .btn-buy:hover{filter:brightness(1.12)}
 .btn-qc{flex:0 0 auto;text-align:center;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
 .btn-qc:hover{filter:brightness(.95)}
@@ -396,6 +399,37 @@ def build_product_pages(products, out_dir):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="{DOMAIN}/products/{aid}">
 {FONTS}
+<script>
+/* 配色（明/暗）。描画前に適用するので head に置く。
+   保存が無いときは OS の設定に従い、ボタンで選んだら以後そちらを優先する。 */
+(function(){{
+  var d=document.documentElement;
+  function ap(t){{
+    d.dataset.theme=t;
+    var b=document.getElementById('theme-btn');
+    if(b){{
+      var k=(t==='dark');
+      b.textContent=k?'☀️':'🌙';
+      b.title=k?'明るい配色にする':'暗い配色にする';
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',k?'true':'false');
+    }}
+  }}
+  var t=null;
+  try{{t=localStorage.getItem('pdra_theme');}}catch(e){{}}
+  if(t!=='dark'&&t!=='light'){{
+    t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+  }}
+  ap(t);
+  window.toggleTheme=function(){{
+    var n=(d.dataset.theme==='dark')?'light':'dark';
+    try{{localStorage.setItem('pdra_theme',n);}}catch(e){{}}
+    ap(n);
+  }};
+  /* ボタンは head の時点では無いので、出てきてから見た目を合わせる */
+  document.addEventListener('DOMContentLoaded',function(){{ap(d.dataset.theme||'light');}});
+}})();
+</script>
 <style>{SHARED_CSS}
 .product-wrap{{max-width:800px;margin:40px auto;padding:0 24px 60px;display:flex;gap:32px;align-items:flex-start}}
 .product-img{{width:380px;flex-shrink:0;border-radius:var(--r);overflow:hidden;background:var(--s1);border:1px solid var(--border)}}
@@ -404,11 +438,11 @@ def build_product_pages(products, out_dir):
 .product-info{{flex:1;min-width:0}}
 .product-tags{{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}}
 .tag{{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--border)}}
-.tag-brand{{background:var(--accent);color:#fff;border-color:var(--accent)}}
+.tag-brand{{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}}
 .tag-type{{background:var(--s2);color:var(--muted2);border-color:var(--border)}}
 .product-title{{font-size:20px;font-weight:700;line-height:1.4;margin-bottom:12px;color:var(--text)}}
 .product-price{{font-size:30px;font-weight:800;color:var(--text);margin-bottom:20px;letter-spacing:-.01em}}
-.btn-primary{{display:block;text-align:center;font-size:15px;font-weight:700;color:#fff;background:var(--accent);padding:13px 20px;border-radius:8px;margin-bottom:10px}}
+.btn-primary{{display:block;text-align:center;font-size:15px;font-weight:700;color:var(--on-accent);background:var(--accent);padding:13px 20px;border-radius:8px;margin-bottom:10px}}
 .btn-primary:hover{{filter:brightness(1.12)}}
 .btn-secondary{{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:11px 20px;border-radius:8px;margin-bottom:24px}}
 .back-link{{font-size:12px;color:var(--muted2);}}
@@ -535,6 +569,37 @@ def build_category_pages(products, out_dir):
 <meta property="og:url" content="{DOMAIN}/category/{slug}/">
 <link rel="canonical" href="{DOMAIN}/category/{slug}/">
 {FONTS}
+<script>
+/* 配色（明/暗）。描画前に適用するので head に置く。
+   保存が無いときは OS の設定に従い、ボタンで選んだら以後そちらを優先する。 */
+(function(){{
+  var d=document.documentElement;
+  function ap(t){{
+    d.dataset.theme=t;
+    var b=document.getElementById('theme-btn');
+    if(b){{
+      var k=(t==='dark');
+      b.textContent=k?'☀️':'🌙';
+      b.title=k?'明るい配色にする':'暗い配色にする';
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',k?'true':'false');
+    }}
+  }}
+  var t=null;
+  try{{t=localStorage.getItem('pdra_theme');}}catch(e){{}}
+  if(t!=='dark'&&t!=='light'){{
+    t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+  }}
+  ap(t);
+  window.toggleTheme=function(){{
+    var n=(d.dataset.theme==='dark')?'light':'dark';
+    try{{localStorage.setItem('pdra_theme',n);}}catch(e){{}}
+    ap(n);
+  }};
+  /* ボタンは head の時点では無いので、出てきてから見た目を合わせる */
+  document.addEventListener('DOMContentLoaded',function(){{ap(d.dataset.theme||'light');}});
+}})();
+</script>
 <style>{SHARED_CSS}{card_css()}
 h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 .sub{{font-size:13px;color:var(--muted2);margin-bottom:4px}}
@@ -580,10 +645,41 @@ def build_popular_page(products, out_dir):
 <meta property="og:description" content="{esc(desc[:150])}">
 <link rel="canonical" href="{DOMAIN}/popular/">
 {FONTS}
+<script>
+/* 配色（明/暗）。描画前に適用するので head に置く。
+   保存が無いときは OS の設定に従い、ボタンで選んだら以後そちらを優先する。 */
+(function(){{
+  var d=document.documentElement;
+  function ap(t){{
+    d.dataset.theme=t;
+    var b=document.getElementById('theme-btn');
+    if(b){{
+      var k=(t==='dark');
+      b.textContent=k?'☀️':'🌙';
+      b.title=k?'明るい配色にする':'暗い配色にする';
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',k?'true':'false');
+    }}
+  }}
+  var t=null;
+  try{{t=localStorage.getItem('pdra_theme');}}catch(e){{}}
+  if(t!=='dark'&&t!=='light'){{
+    t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+  }}
+  ap(t);
+  window.toggleTheme=function(){{
+    var n=(d.dataset.theme==='dark')?'light':'dark';
+    try{{localStorage.setItem('pdra_theme',n);}}catch(e){{}}
+    ap(n);
+  }};
+  /* ボタンは head の時点では無いので、出てきてから見た目を合わせる */
+  document.addEventListener('DOMContentLoaded',function(){{ap(d.dataset.theme||'light');}});
+}})();
+</script>
 <style>{SHARED_CSS}{card_css()}
 h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 .sub{{font-size:13px;color:var(--muted2);margin-bottom:4px}}
-.rank{{position:absolute;top:8px;left:8px;background:var(--accent);color:#fff;font-size:14px;font-weight:800;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.18)}}
+.rank{{position:absolute;top:8px;left:8px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:800;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.18)}}
 .rank.top1{{background:#FFD700}}
 .rank.top2{{background:#C0C0C0}}
 .rank.top3{{background:#CD7F32;color:#fff}}
@@ -595,7 +691,7 @@ h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 .period-tabs{{display:flex;gap:8px;margin:10px 0 14px;flex-wrap:wrap}}
 .ptab{{font-size:12px;font-weight:800;letter-spacing:1px;padding:7px 16px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}}
 .ptab:hover{{background:var(--s2)}}
-.ptab.active{{background:var(--accent);color:#fff;border-color:var(--accent2)}}
+.ptab.active{{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}}
 </style>
 </head>
 <body>
@@ -725,6 +821,37 @@ def build_brand_pages(products, out_dir):
 <meta name="description" content="{esc(desc[:150])}">
 <link rel="canonical" href="{DOMAIN}/brand/{slug}/">
 {FONTS}
+<script>
+/* 配色（明/暗）。描画前に適用するので head に置く。
+   保存が無いときは OS の設定に従い、ボタンで選んだら以後そちらを優先する。 */
+(function(){{
+  var d=document.documentElement;
+  function ap(t){{
+    d.dataset.theme=t;
+    var b=document.getElementById('theme-btn');
+    if(b){{
+      var k=(t==='dark');
+      b.textContent=k?'☀️':'🌙';
+      b.title=k?'明るい配色にする':'暗い配色にする';
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',k?'true':'false');
+    }}
+  }}
+  var t=null;
+  try{{t=localStorage.getItem('pdra_theme');}}catch(e){{}}
+  if(t!=='dark'&&t!=='light'){{
+    t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+  }}
+  ap(t);
+  window.toggleTheme=function(){{
+    var n=(d.dataset.theme==='dark')?'light':'dark';
+    try{{localStorage.setItem('pdra_theme',n);}}catch(e){{}}
+    ap(n);
+  }};
+  /* ボタンは head の時点では無いので、出てきてから見た目を合わせる */
+  document.addEventListener('DOMContentLoaded',function(){{ap(d.dataset.theme||'light');}});
+}})();
+</script>
 <style>{SHARED_CSS}{card_css()}
 h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 .sub{{font-size:13px;color:var(--muted2);margin-bottom:4px}}
@@ -811,6 +938,37 @@ def build_luxury_page(products, out_dir):
 <meta property="og:url" content="{DOMAIN}/luxury/">
 <link rel="canonical" href="{DOMAIN}/luxury/">
 {FONTS}
+<script>
+/* 配色（明/暗）。描画前に適用するので head に置く。
+   保存が無いときは OS の設定に従い、ボタンで選んだら以後そちらを優先する。 */
+(function(){{
+  var d=document.documentElement;
+  function ap(t){{
+    d.dataset.theme=t;
+    var b=document.getElementById('theme-btn');
+    if(b){{
+      var k=(t==='dark');
+      b.textContent=k?'☀️':'🌙';
+      b.title=k?'明るい配色にする':'暗い配色にする';
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',k?'true':'false');
+    }}
+  }}
+  var t=null;
+  try{{t=localStorage.getItem('pdra_theme');}}catch(e){{}}
+  if(t!=='dark'&&t!=='light'){{
+    t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+  }}
+  ap(t);
+  window.toggleTheme=function(){{
+    var n=(d.dataset.theme==='dark')?'light':'dark';
+    try{{localStorage.setItem('pdra_theme',n);}}catch(e){{}}
+    ap(n);
+  }};
+  /* ボタンは head の時点では無いので、出てきてから見た目を合わせる */
+  document.addEventListener('DOMContentLoaded',function(){{ap(d.dataset.theme||'light');}});
+}})();
+</script>
 <style>{SHARED_CSS}{card_css()}
 :root{{--gold:#d4af37;--gold2:#f0cc5a;--gold-bg:rgba(212,175,55,.08);--gold-border:rgba(212,175,55,.25)}}
 .luxury-hero{{background:linear-gradient(160deg,#111 0%,#1a1500 100%);border-bottom:1px solid var(--gold-border);padding:56px 24px 48px;text-align:center}}
@@ -1032,12 +1190,33 @@ def split_products_json(products, updated):
 
 
 def build_headers():
-    """Cloudflare Pages 用 _headers（Cache-Control）"""
+    """Cloudflare Pages 用 _headers（Cache-Control）
+
+    注意: _headers はリクエストパスで照合する。Pages は /catalog.html を
+    /catalog へ 308 するので、利用者が実際に叩くのは拡張子なしの方。
+    拡張子つきの規則だけでは当たらないので両方書く。
+    ここを直さずに _headers を手で書き換えても、次のビルドで消える。
+    """
     headers = """\
 # Cloudflare Pages Cache-Control
+#
+# 拡張子なしと拡張子つきの両方を書く理由は build_headers() の説明を見ること。
+/
+  Cache-Control: no-cache, must-revalidate
+/catalog
+  Cache-Control: no-cache, must-revalidate
+/search
+  Cache-Control: no-cache, must-revalidate
 /catalog.html
   Cache-Control: no-cache, must-revalidate
 /index.html
+  Cache-Control: no-cache, must-revalidate
+/search.html
+  Cache-Control: no-cache, must-revalidate
+# HTML と同じ扱いにする。長く残ると新しい HTML に古い JS が当たって壊れる
+/catalog-ui.js
+  Cache-Control: no-cache, must-revalidate
+/click-tracker.js
   Cache-Control: no-cache, must-revalidate
 /products.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400

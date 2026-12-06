@@ -1,7 +1,22 @@
 # Cloudflare Pages Cache-Control
+#
+# 拡張子なしと拡張子つきの両方を書く理由は build_headers() の説明を見ること。
+/
+  Cache-Control: no-cache, must-revalidate
+/catalog
+  Cache-Control: no-cache, must-revalidate
+/search
+  Cache-Control: no-cache, must-revalidate
 /catalog.html
   Cache-Control: no-cache, must-revalidate
 /index.html
+  Cache-Control: no-cache, must-revalidate
+/search.html
+  Cache-Control: no-cache, must-revalidate
+# HTML と同じ扱いにする。長く残ると新しい HTML に古い JS が当たって壊れる
+/catalog-ui.js
+  Cache-Control: no-cache, must-revalidate
+/click-tracker.js
   Cache-Control: no-cache, must-revalidate
 /products.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400

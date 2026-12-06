@@ -47,23 +47,24 @@ const _chCache=new WeakMap();  // channelOf の結果を覚える
    「並び」を明示したときはそちらが優先する。
 
    品質優先（既定）
-     uufinds から取った商品だけ。source==='uufinds' の 2,020件で、
-     この 2,020件は全件が QC写真の枚数を持つ（逆に、枚数を持つのは
-     この 2,020件だけ）。QC写真は代行業者が実際に発注して検品した
-     ときに生まれるので、枚数が多い＝それだけ注文が入り、現物が
-     確認された商品。レビュー数の代わりになる。
-     Yupoo 由来の 19,264件は枚数を持たないのでここには出ない。
+     Yupoo セラーから、もとから追加してあった商品だけ。
+     `yupoo` を持つ 19,264件がそれ。セラーを選んだ時点で品質は
+     見てあるので、商品ごとに優劣をつけず**ランダムに並べる**。
+     ただし毎回混ぜ直すと絞り込みを変えるたびに並びが飛ぶので、
+     読み込み時に決めた `_r` で並べて同じ順を保つ。
 
    コスパ
      全 21,284件が対象。QC写真1枚あたりの価格が安い順。
-     枚数か価格が分からないものは後ろに回る。 */
+     QC写真を持つのは uufinds 由来の 2,020件だけなので、
+     実質「実績のある商品を安い順に」という並びになる。 */
 const MODES={
-  quality:{label:'品質優先', uufindsOnly:true,
-       hint:'QC写真の枚数が確認できる商品だけを、枚数の多い順に出します。枚数は代行業者が実際に発注・検品した回数なので、多いほど注文が入って現物が確認された商品です'},
+  quality:{label:'品質優先', yupooOnly:true, randomOrder:true,
+       hint:'選んだセラーからもとから掲載している商品だけを出します。どれも仕入先を確認済みなので、順番は毎回ランダムです'},
   cospa:{label:'コスパ',
        hint:'全商品から、QC写真1枚あたりの価格が安い順に出します。注文の実績があって、なおかつ安いものが上に来ます'},
 };
 const DEFAULT_MODE='quality';
+const BRAND_TOP=12;             // ブランド欄の「商品が多いブランド」に出す数
 
 /* ── 題名・価格・リンクの整形 ── */
 function cleanTitle(r){
@@ -92,6 +93,10 @@ function brandInterleave(items){const byBrand={};items.forEach(p=>{const b=p.bra
 /* 価格ありを前に、同じブランドが連続しないよう混ぜる。
    以前は トップだけが読み込み時にこれを通していた */
 function buildPageOrder(all){
+  /* 品質優先のランダム順に使う鍵。読み込み時に一度だけ決める。
+     applyFilters のたびに混ぜ直すと、絞り込みを変えるだけで並びが
+     飛んで「さっき見た商品が消えた」ように見えるため。 */
+  all.forEach(p=>{if(p._r===undefined)p._r=Math.random();});
   const restPriced=brandInterleave(all.filter(p=>p.price_jpy));
   const restNone=brandInterleave(all.filter(p=>!p.price_jpy));
   return[...restPriced,...restNone];
@@ -200,10 +205,15 @@ function loadMoreItems(){appendPage(document.getElementById('grid'));}
 
 /* ── 絞り込みUIの組み立て ── */
 /* 0件のカテゴリに「 0」と出さない（index.html 側の版） */
+/* いまモードが商品を絞っているか。?new=1 のときは絞らない
+   （新着120件は全部 uufinds 側なので、絞ると必ず0件になる） */
+function modeFilters(){
+  return !!MODES[uiMode].yupooOnly&&!NEW_MODE;
+}
 /* モードで絞った母集合。chips やセレクトに出す件数が、実際に並ぶ数と
-   食い違わないようにこれを使う（品質優先だと財布は 1,766 ではなく 9 件） */
+   食い違わないようにこれを使う（品質優先だと財布は 1,766 ではなく 1,757 件） */
 function modePool(){
-  return MODES[uiMode].uufindsOnly?ALL.filter(p=>p.source==='uufinds'):ALL;
+  return modeFilters()?ALL.filter(p=>p.yupoo):ALL;
 }
 function buildChips(){
   const el=document.getElementById('chips');
@@ -221,9 +231,23 @@ function buildBrandSel(){
   const n={};src.forEach(p=>{const b=p.brand||'';if(b)n[b]=(n[b]||0)+1;});
   const cur=selBrands.size?[...selBrands][0]:'';
   const el=document.getElementById('br');
-  el.innerHTML='<option value="">\u3059\u3079\u3066</option>'
-    +Object.keys(n).sort().map(b=>'<option value="'+esc(b)+'"'+(b===cur?' selected':'')
-      +'>'+esc(b)+'\uff08'+n[b]+'\uff09</option>').join('');
+  /* 116\u30d6\u30e9\u30f3\u30c9\u3092\u540d\u524d\u9806\u306b\u4e26\u3079\u308b\u3060\u3051\u3060\u3068\u63a2\u3057\u306b\u304f\u3044\uff08Louis Vuitton 4,146\u4ef6\u3068
+     Chanel 1\u4ef6\u304c\u540c\u3058\u91cd\u3055\u3067\u4e26\u3076\uff09\u3002\u4ef6\u6570\u306e\u591a\u3044\u9806\u306b\u4e0a\u4f4d\u3092\u5206\u3051\u3066\u5148\u306b\u51fa\u3059\u3002
+     \u9078\u629e\u4e2d\u306e\u3082\u306e\u306f\u3001\u4e0b\u306e\u4e00\u89a7\u306b\u3057\u304b\u306a\u304f\u3066\u3082\u5fc5\u305a\u4e0a\u306b\u3082\u51fa\u3057\u3066\u8ff7\u5b50\u306b\u3057\u306a\u3044\u3002 */
+  const names=Object.keys(n);
+  const top=names.slice().sort((a,b)=>n[b]-n[a]).slice(0,BRAND_TOP);
+  if(cur&&names.includes(cur)&&!top.includes(cur))top.push(cur);
+  const opt=b=>'<option value="'+esc(b)+'"'+(b===cur?' selected':'')
+    +'>'+esc(b)+'\uff08'+n[b].toLocaleString()+'\uff09</option>';
+  let h='<option value="">\u3059\u3079\u3066\u306e\u30d6\u30e9\u30f3\u30c9\uff08'
+    +src.length.toLocaleString()+'\uff09</option>';
+  if(top.length){
+    h+='<optgroup label="\u5546\u54c1\u304c\u591a\u3044\u30d6\u30e9\u30f3\u30c9">'
+      +top.sort((a,b)=>n[b]-n[a]).map(opt).join('')+'</optgroup>';
+  }
+  h+='<optgroup label="\u3059\u3079\u3066\uff08\u540d\u524d\u9806 '+names.length+'\u4ef6\uff09">'
+    +names.sort((a,b)=>a.localeCompare(b,'en')).map(opt).join('')+'</optgroup>';
+  el.innerHTML=h;
 }
 function buildSellerSel(){
   const POOL=modePool();
@@ -244,8 +268,10 @@ function getFiltered(){
   const qcMin=Number(document.getElementById('qc').value)||0;
   const ch=document.getElementById('ch').value;
   let items=ALL.filter(p=>{
-    // 品質優先は uufinds から取った商品だけ（QC写真の枚数を持つのはこれだけ）
-    if(MODES[uiMode].uufindsOnly&&p.source!=='uufinds')return false;
+    // 品質優先は Yupoo セラーの商品だけ（もとから追加してあったもの）。
+    // ただし ?new=1（新着120件）には効かせない。新しく入ったのは uufinds 側
+    // なので、絞ると新着が必ず0件になる
+    if(modeFilters()&&!p.yupoo)return false;
     if(selCats.size&&!selCats.has(p.type))return false;
     if(selBrands.size&&!selBrands.has(p.brand||''))return false;
     if(selSellers.size&&!selSellers.has(p.seller||''))return false;
@@ -266,14 +292,10 @@ function getFiltered(){
   if(so==='nw')return [...items].sort((a,b)=>(b._i||0)-(a._i||0));
   if(so==='rd')return shuffle(items);
   if(NEW_MODE)return items;
-  if(uiMode==='quality'){
-    // QC写真の枚数が多い順。枚数が同じなら高い方を前に
-    // （素材が良いものほど値が付く傾向）
-    return [...items].sort((a,b)=>{
-      const qa=Number(a.qc_photos)||0,qb=Number(b.qc_photos)||0;
-      if(qa!==qb)return qb-qa;
-      return (Number(b.price_jpy)||0)-(Number(a.price_jpy)||0);
-    });
+  if(MODES[uiMode].randomOrder){
+    // ランダム。ただし _r は読み込み時に固定した鍵なので、
+    // 絞り込みを変えても残った商品の相対順は変わらない
+    return [...items].sort((a,b)=>(a._r||0)-(b._r||0));
   }
   // コスパ: QC写真1枚あたりの価格が安い順。枚数か価格が分からないものは
   // 0点にして後ろへ回し、その中では安い順にする
@@ -295,16 +317,16 @@ function applyFilters(){
   document.getElementById('count').textContent=pageItems.length.toLocaleString();
   const grid=document.getElementById('grid');grid.innerHTML='';
   if(!pageItems.length){
-    // \u54c1\u8cea\u512a\u5148\u306f uufinds \u306e\u5546\u54c1\u3060\u3051\u306a\u306e\u3067\u3001\u30d6\u30e9\u30f3\u30c9\u3084\u30ab\u30c6\u30b4\u30ea\u306b\u3088\u3063\u3066\u306f
-    // 0\u4ef6\u306b\u306a\u308b\uff08116\u30d6\u30e9\u30f3\u30c9\u306e\u3046\u306127\u30d6\u30e9\u30f3\u30c9\u306f uufinds \u5546\u54c1\u3092\u6301\u305f\u306a\u3044\uff09\u3002
-    // \u884c\u304d\u6b62\u307e\u308a\u306b\u305b\u305a\u3001\u30b3\u30b9\u30d1\u306a\u3089\u4f55\u4ef6\u3042\u308b\u304b\u3092\u51fa\u3057\u3066\u8a98\u5c0e\u3059\u308b
+    // \u54c1\u8cea\u512a\u5148\u306f Yupoo \u30bb\u30e9\u30fc\u306e\u5546\u54c1\u3060\u3051\u306a\u306e\u3067\u3001\u30d6\u30e9\u30f3\u30c9\u306b\u3088\u3063\u3066\u306f
+    // 0\u4ef6\u306b\u306a\u308b\uff08116\u30d6\u30e9\u30f3\u30c9\u306e\u3046\u306120\u30d6\u30e9\u30f3\u30c9\u3002Jordan / Yeezy /
+    // Rolex / Fear of God \u306a\u3069\uff09\u3002\u884c\u304d\u6b62\u307e\u308a\u306b\u305b\u305a\u30b3\u30b9\u30d1\u3078\u8a98\u5c0e\u3059\u308b
     let sub='<p class="sub">\u691c\u7d22\u8a9e\u3092\u77ed\u304f\u3059\u308b\u304b\u3001\u6761\u4ef6\u3092\u7de9\u3081\u3066\u307f\u3066\u304f\u3060\u3055\u3044</p>';
     let btn='';
-    if(MODES[uiMode].uufindsOnly){
+    if(modeFilters()){
       const save=uiMode;uiMode='cospa';
       const n=getFiltered().length;uiMode=save;
       if(n){
-        sub='<p class="sub">\u3053\u306e\u6761\u4ef6\u306b\u306f\u3001QC\u5199\u771f\u306e\u679a\u6570\u304c\u78ba\u8a8d\u3067\u304d\u308b\u5546\u54c1\u304c\u3042\u308a\u307e\u305b\u3093\u3002'
+        sub='<p class="sub">\u3053\u306e\u6761\u4ef6\u306b\u306f\u3001\u3082\u3068\u304b\u3089\u63b2\u8f09\u3057\u3066\u3044\u308b\u5546\u54c1\u304c\u3042\u308a\u307e\u305b\u3093\u3002'
           +'\u300c\u30b3\u30b9\u30d1\u300d\u306b\u5207\u308a\u66ff\u3048\u308b\u3068 '+n.toLocaleString()+' \u4ef6\u3042\u308a\u307e\u3059</p>';
         btn='<button onclick="setMode(\'cospa\')" style="margin-right:8px">\u30b3\u30b9\u30d1\u3067\u898b\u308b</button>';
       }

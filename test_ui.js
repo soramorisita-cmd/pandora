@@ -64,8 +64,13 @@ function makeDom() {
 function loadPage(file, search, seed) {
   const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
   const html = rd(file);
-  const m = html.match(/<script>\n([\s\S]*?)\n<\/script>/);
-  if (!m) throw new Error(file + ' に <script> が無い');
+  // head に配色用の <script> が増えたので、最初の <script> では当たらない。
+  // ページ自身の処理（init() を持つ方）だと明示して狙う。
+  let m = null;
+  for (const c of html.matchAll(/<script>\n([\s\S]*?)\n<\/script>/g)) {
+    if (c[1].includes('function init(')) { m = c; break; }
+  }
+  if (!m) throw new Error(file + ' に init() を持つ <script> が無い');
   // ブラウザと同じ順で読む: 共有ファイル → ページ固有のインライン
   const shared = /catalog-ui\.js/.test(html) ? rd('catalog-ui.js') : '';
 
@@ -244,7 +249,7 @@ async function main() {
     // 既定のモードは品質優先なので、最初に出るのは uufinds の 2,020件。
     // ALL（読み込んだ母集合）は全件のままであることは上で見ている
     check('件数表示（既定=品質優先）', dom.els.count.textContent,
-      raw.filter(p => p.source === 'uufinds').length.toLocaleString());
+      raw.filter(p => p.yupoo).length.toLocaleString());
     T.setMode('cospa');
     check('コスパに切り替えると全件', T.getFiltered().length, BASELINE['条件なし']);
     T.setMode('quality');
@@ -271,7 +276,7 @@ async function main() {
     await T.init();
     check('全件を読む', T.getALL().length, BASELINE['条件なし']);
     check('ブランドが選ばれている', [...T.selBrands][0], 'NIKE');
-    const nikeUU = raw.filter(p => p.brand === 'NIKE' && p.source === 'uufinds').length;
+    const nikeUU = raw.filter(p => p.brand === 'NIKE' && p.yupoo).length;
     check('絞られている（既定=品質優先）', T.getFiltered().length, nikeUU);
     T.setMode('cospa');
     check('絞られている（コスパ=全件）', T.getFiltered().length, BASELINE['検索「nike」']);
@@ -328,15 +333,15 @@ async function main() {
     // リセットはモードも既定に戻すので、戻り先は uufinds の件数
     check('リセットでモードも既定に戻る', T.getMode(), 'quality');
     check('リセット後の件数', T.getFiltered().length,
-      raw.filter(p => p.source === 'uufinds').length);
+      raw.filter(p => p.yupoo).length);
     T.forceMode('cospa');
     check('コスパにすれば全件に戻る', T.getFiltered().length, all);
   }
 
   // ── 5. モード（品質優先 / コスパ） ──
-  // 品質優先は uufinds から取った商品だけを出す。QC写真の枚数を持つのは
-  // その 2,020件だけなので、「枚数の多い順」が意味を持つのもここだけ。
-  // コスパは全 21,284件が母集合。
+  // 品質優先は「もとから追加してあった Yupoo セラーの商品」だけを
+  // ランダムに出す。セラーを選んだ時点で品質は見てあるので、
+  // 商品ごとの優劣はつけない。ランダムでも並びが飛ばないことが要点。
   console.log(NL + '=== モード（品質優先 / コスパ） ===');
   {
     const { dom, T } = loadPage('catalog.html', '');
@@ -344,7 +349,7 @@ async function main() {
     const qc = p => Number(p.qc_photos) || 0;
     const yen = p => Number(p.price_jpy) || 0;
     const all = BASELINE['条件なし'];
-    const uuAll = raw.filter(p => p.source === 'uufinds').length;
+    const ypAll = raw.filter(p => p.yupoo).length;
 
     check('モードは2つ', Object.keys(T.MODES).join('/'), 'quality/cospa');
     check('既定は品質優先', T.DEFAULT_MODE, 'quality');
@@ -354,27 +359,42 @@ async function main() {
     check('説明文が常に出る', dom.els['mode-hint'].textContent.length > 10, 'true');
 
     const q = T.getFiltered();
-    check('品質優先は uufinds の件数', q.length, uuAll);
-    check('品質優先は全件 uufinds 由来',
-      q.every(p => p.source === 'uufinds'), 'true');
-    check('品質優先に QC枚数0 が無い', q.every(p => qc(p) > 0), 'true');
-    check('先頭が最多のQC枚数', qc(q[0]), Math.max(...q.map(qc)));
-    check('QC枚数が降順', qc(q[0]) >= qc(q[1]) && qc(q[1]) >= qc(q[2]), 'true');
-    check('説明文が品質優先の内容',
-      dom.els['mode-hint'].textContent.includes('枚数の多い順'), 'true');
+    check('品質優先は Yupoo の件数', q.length, ypAll);
+    check('品質優先は全件 Yupoo 由来', q.every(p => p.yupoo), 'true');
+    check('品質優先に uufinds が混ざらない',
+      q.every(p => p.source !== 'uufinds'), 'true');
+
+    // ランダムだが安定していること。ここが崩れると絞り込みを変える
+    // たびに並びが飛んで「さっき見た商品が消えた」ように見える
+    const q2 = T.getFiltered();
+    check('同じ条件なら同じ順', q.slice(0, 30).every((p, i) => p === q2[i]), 'true');
+    T.selCats.clear(); T.selCats.add('SNEAKERS');
+    const sub = T.getFiltered();
+    const pos = new Map(q.map((p, i) => [p, i]));
+    let mono = true;
+    for (let i = 1; i < sub.length; i++) {
+      if (pos.get(sub[i - 1]) > pos.get(sub[i])) { mono = false; break; }
+    }
+    check('絞り込んでも相対順が変わらない', mono, 'true');
+    T.selCats.clear();
+    // _r が無いと全部 0 になって並べ替えが効かない
+    check('_r が全件に入っている', raw.every(p => typeof p._r === 'number'), 'true');
+    // 価格順でもQC順でもないこと（ランダムである最低限の確認）
+    const byPrice = q.every((p, i) => i === 0 || yen(q[i - 1]) >= yen(p));
+    check('価格順になっていない', byPrice, 'false');
+    // QC写真の枚数は Yupoo 商品には無いので、ここでは並びの手がかりにならない
+    check('Yupoo 商品に QC写真の枚数は無い', q.every(p => !p.qc_photos), 'true');
 
     T.setMode('cospa');
     const c = T.getFiltered();
     const score = p => (qc(p) && yen(p)) ? qc(p) / yen(p) : 0;
     check('コスパは全件', c.length, all);
-    check('コスパは uufinds 以外も含む',
-      c.some(p => p.source !== 'uufinds'), 'true');
+    check('コスパに uufinds も含む',
+      c.some(p => p.source === 'uufinds'), 'true');
     check('先頭が最高の枚数/円', score(c[0]).toFixed(3),
       Math.max(...c.map(score)).toFixed(3));
     check('枚数/円が降順',
       score(c[0]) >= score(c[1]) && score(c[1]) >= score(c[2]), 'true');
-    check('品質優先とコスパで先頭が違う',
-      q[0] === c[0] ? 'same' : 'differ', 'differ');
 
     // 「並び」はモードと併用できる（モードは母集合、並びは順番）
     T.setMode('quality');
@@ -383,27 +403,46 @@ async function main() {
     check('並びを触ってもモードは残る', T.getMode(), 'quality');
     const asc = T.getFiltered();
     check('並びが効いている（価格の安い順）', yen(asc[0]) <= yen(asc[10]), 'true');
-    check('並びを変えても母集合は品質優先のまま', asc.length, uuAll);
+    check('並びを変えても母集合は品質優先のまま', asc.length, ypAll);
     dom.els.so.value = 'default';
 
     // chips とセレクトの件数がモードに追従する（出る数と食い違わせない）
     T.setMode('quality');
-    check('modePool が uufinds だけ', T.modePool().length, uuAll);
+    check('modePool が Yupoo だけ', T.modePool().length, ypAll);
     T.buildBrandSel();
     const nQ = (dom.els.br.innerHTML.match(/<option/g) || []).length;
     T.setMode('cospa');
     T.buildBrandSel();
     const nC = (dom.els.br.innerHTML.match(/<option/g) || []).length;
     check('品質優先のブランド数は少ない', nQ < nC, 'true');
-    check('コスパのブランド数は全ブランド',
-      nC - 1, new Set(raw.map(p => p.brand).filter(Boolean)).size);
 
-    // uufinds 商品を持たないブランドは品質優先で0件になる。
-    // 行き止まりにせず「コスパで見る」を出すこと
-    const uuBrands = new Set(raw.filter(p => p.source === 'uufinds').map(p => p.brand));
+    // ── ブランド欄が選びやすくなっているか
+    T.setMode('cospa');
+    T.buildBrandSel();
+    const bh = dom.els.br.innerHTML;
+    check('optgroup が2つ', (bh.match(/<optgroup/g) || []).length, 2);
+    check('先頭は「すべてのブランド」', /^<option value="">すべてのブランド/.test(bh), 'true');
+    const g1 = bh.slice(bh.indexOf('<optgroup'), bh.indexOf('</optgroup>'));
+    const topNames = [...g1.matchAll(/<option value="([^"]*)"/g)].map(m => m[1]);
+    check('上位グループは12件', topNames.length, 12);
+    const cnt = {};
+    raw.forEach(p => { if (p.brand) cnt[p.brand] = (cnt[p.brand] || 0) + 1; });
+    const expectTop = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 12);
+    check('上位グループが件数の多い順', topNames.join(','), expectTop.join(','));
+    // 選択中のブランドが上位に無くても上に出す（迷子にしない）
+    T.selBrands.clear(); T.selBrands.add('Chanel');
+    T.buildBrandSel();
+    const g1b = dom.els.br.innerHTML;
+    const head = g1b.slice(g1b.indexOf('<optgroup'), g1b.indexOf('</optgroup>'));
+    check('選択中が上位グループに出る', head.includes('value="Chanel"'), 'true');
+    check('選択中に selected が付く', /value="Chanel" selected/.test(g1b), 'true');
+    T.selBrands.clear();
+
+    // Yupoo 商品を持たないブランドは品質優先で0件。行き止まりにしない
+    const ypBrands = new Set(raw.filter(p => p.yupoo).map(p => p.brand));
     const emptyBrand = [...new Set(raw.map(p => p.brand).filter(Boolean))]
-      .find(b => !uuBrands.has(b));
-    check('uufinds 商品が無いブランドが実際にある', !!emptyBrand, 'true');
+      .find(b => !ypBrands.has(b));
+    check('Yupoo 商品が無いブランドが実際にある', !!emptyBrand, 'true');
     T.setMode('quality');
     T.selBrands.clear(); T.selBrands.add(emptyBrand);
     T.applyFilters();
@@ -417,7 +456,7 @@ async function main() {
     T.setMode('cospa');
     T.resetFilters();
     check('リセットで品質優先に戻る', T.getMode(), 'quality');
-    check('リセット後の件数', T.getFiltered().length, uuAll);
+    check('リセット後の件数', T.getFiltered().length, ypAll);
   }
 
   // 前回選んだモードが次の訪問で復元されるか
@@ -430,7 +469,6 @@ async function main() {
       /class="mode on" data-m="cospa"/.test(dom.els.modes.innerHTML), 'true');
   }
   {
-    // 知らない値（消した 'std' が残っている場合を含む）は既定に落とす
     const { dom, T } = loadPage('catalog.html', '', { pdra_mode: 'std' });
     await T.init();
     check("消した 'std' が残っていても品質優先に落とす", T.getMode(), 'quality');
@@ -439,6 +477,110 @@ async function main() {
     const { dom, T } = loadPage('catalog.html', '', { pdra_mode: 'nonsense' });
     await T.init();
     check('知らない値は品質優先に落とす', T.getMode(), 'quality');
+  }
+
+  // ── 6. 配色の切り替え（明/暗） ──
+  // CSS と head の script が噛み合っているかを、ファイルの中身で見る。
+  // 実際の見た目は見られないので、崩れる条件を構造で押さえる。
+  console.log(NL + '=== 配色の切り替え（明/暗） ===');
+  {
+    const VARS = ['--bg', '--s1', '--s2', '--s3', '--border', '--border2',
+                  '--text', '--muted', '--muted2', '--accent', '--accent2',
+                  '--accent-dark', '--accent-soft', '--qc', '--on-accent'];
+    for (const f of ['index.html', 'catalog.html', 'search.html']) {
+      const s = fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
+      const root = (s.match(/:root\{([^}]*)\}/) || [])[1] || '';
+      const dark = (s.match(/html\[data-theme=dark\]\{([^}]*)\}/) || [])[1] || '';
+      // 明色で定義した変数は、暗色でも全部上書きしないと色が混ざる
+      const miss = VARS.filter(v => root.includes(v + ':') && !dark.includes(v + ':'));
+      check(f + ' 暗色が明色の変数を網羅', miss.join(',') || 'なし', 'なし');
+      check(f + ' color-scheme を両方に',
+        /:root\{[^}]*color-scheme:light/.test(s)
+        && /html\[data-theme=dark\]\{color-scheme:dark/.test(s), 'true');
+      // 描画前に効かせたいので、script は <style> より前に要る
+      const iJs = s.indexOf("localStorage.getItem('pdra_theme')");
+      const iCss = s.indexOf('<style>');
+      check(f + ' 配色の script が CSS より前', iJs >= 0 && iJs < iCss, 'true');
+      // ボタンは nav の中（flex の子）に入っていないと並びが崩れる
+      const nav = (s.match(/<nav[\s\S]*?<\/nav>/) || [''])[0];
+      check(f + ' ボタンが nav の中', nav.includes('id="theme-btn"'), 'true');
+      check(f + ' ボタンは button 要素', /<button[^>]*id="theme-btn"/.test(s), 'true');
+      // 暗色では accent を明るくするので、白文字のままだと読めない
+      const bad = [...s.matchAll(/\{[^{}]*\}/g)].filter(m =>
+        /background(-color)?:\s*var\(--(accent|accent2|accent-dark)\)/.test(m[0])
+        && /color:\s*#fff(fff)?\b/.test(m[0]));
+      check(f + ' accent 背景に白文字が残っていない', bad.length, 0);
+    }
+  }
+
+  // 配色の script を実際に動かす。構造だけ見ても、保存や OS 設定の
+  // 読み分けが合っているかは分からない
+  console.log('  ── 配色の script の動き');
+  {
+    const html = fs.readFileSync(path.join(ROOT, 'catalog.html'), 'utf8')
+      .replace(/\r\n/g, '\n');
+    // head の配色 script（init() を持たない方）を取り出す
+    let js = null;
+    for (const c of html.matchAll(/<script>\n([\s\S]*?)\n<\/script>/g)) {
+      if (c[1].includes("pdra_theme")) { js = c[1]; break; }
+    }
+    check('配色の script を取り出せた', !!js, 'true');
+
+    const run = (saved, osDark) => {
+      const el = { id: 'theme-btn', textContent: '', title: '', _a: {},
+        setAttribute(k, v) { this._a[k] = v; } };
+      const store = {};
+      if (saved !== null) store.pdra_theme = saved;
+      const ctx = {
+        document: {
+          documentElement: { dataset: {} },
+          getElementById: id => (id === 'theme-btn' ? el : null),
+          addEventListener: () => {},
+        },
+        localStorage: {
+          getItem: k => (k in store ? store[k] : null),
+          setItem: (k, v) => { store[k] = v; },
+        },
+        matchMedia: () => ({ matches: osDark }),
+        window: null,
+      };
+      ctx.window = ctx;
+      const f = new Function('document', 'localStorage', 'matchMedia', 'window',
+        js + '\nreturn {theme:document.documentElement.dataset.theme,' +
+        'btn:arguments[0].getElementById("theme-btn"),store:localStorage,' +
+        'toggle:window.toggleTheme};');
+      const r = f(ctx.document, ctx.localStorage, ctx.matchMedia, ctx);
+      return { r, el, store, d: ctx.document.documentElement };
+    };
+
+    // 保存が無いときは OS の設定に従う
+    let t = run(null, true);
+    check('保存なし + OS が暗 → 暗', t.d.dataset.theme, 'dark');
+    check('  ボタンが太陽になる', t.el.textContent, '\u2600\ufe0f');
+    check('  aria-pressed が true', t.el._a['aria-pressed'], 'true');
+    t = run(null, false);
+    check('保存なし + OS が明 → 明', t.d.dataset.theme, 'light');
+    check('  ボタンが月になる', t.el.textContent, '\ud83c\udf19');
+
+    // 保存があれば OS より優先する
+    t = run('light', true);
+    check('保存 light は OS の暗より優先', t.d.dataset.theme, 'light');
+    t = run('dark', false);
+    check('保存 dark は OS の明より優先', t.d.dataset.theme, 'dark');
+
+    // 知らない値は OS の設定に落ちる
+    t = run('nonsense', true);
+    check('知らない値は OS に落ちる', t.d.dataset.theme, 'dark');
+
+    // 切り替えが効いて、保存されること
+    t = run('light', false);
+    t.r.toggle();
+    check('切り替えで暗になる', t.d.dataset.theme, 'dark');
+    check('  保存される', t.store.pdra_theme, 'dark');
+    check('  ボタンも変わる', t.el.textContent, '\u2600\ufe0f');
+    t.r.toggle();
+    check('もう一度押すと明に戻る', t.d.dataset.theme, 'light');
+    check('  保存も戻る', t.store.pdra_theme, 'light');
   }
 
   console.log(NL + '='.repeat(58));

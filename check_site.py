@@ -51,6 +51,18 @@ GENERATED = ["popular/index.html", "luxury/index.html",
              "category/sneakers/index.html", "brand/nike/index.html"]
 
 
+
+def page_script(s):
+    """ページ自身のインライン <script>（init() を持つもの）の match を返す。
+
+    head に配色用の <script> が増えたので、最初の <script> を取ると
+    そちらに当たる。init() を持つ方だと明示して狙う。
+    """
+    for m in re.finditer(r"<script>\n(.*?)\n</script>", s, re.S):
+        if "function init(" in m.group(1):
+            return m
+    return None
+
 # ───────────────────────────────────────────────
 print("\n[1] 題名から日本語を消す規則が残っていないか")
 # ───────────────────────────────────────────────
@@ -169,10 +181,11 @@ some every at bind call apply toString valueOf hasOwnProperty
 preventDefault stopPropagation getAttribute setAttribute
 rgba rgb hsl hsla var calc url minmax clamp translate translateX translateY
 scale rotate blur
+matchMedia getComputedStyle dataset toggleTheme
 """.split())
 for p in ("index.html", "catalog.html"):
     s = read(p)
-    m = re.search(r"<script>\n(.*?)\n</script>", s, re.S)
+    m = page_script(s)
     if not m:
         ng("%s に <script> が無い" % p)
         continue
@@ -205,7 +218,7 @@ if os.path.exists("catalog-ui.js"):
     ok("catalog-ui.js — 共有する関数 %d 個" % len(shared_fn))
     for p in ("index.html", "catalog.html"):
         s = read(p)
-        m = re.search(r"<script>\n(.*?)\n</script>", s, re.S)
+        m = page_script(s)
         if not m:
             continue
         own = set(re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)",
@@ -237,7 +250,7 @@ if os.path.exists("catalog-ui.js"):
         if tag and ("defer" in tag.group(0) or "async" in tag.group(0)):
             bad.append("defer/async が付いている")
         # 読み込み順。共有が先でないと、やはりページ側が先に走る
-        if s.index('src="/catalog-ui.js"') > s.index("<script>\n" + m.group(1)[:40]):
+        if s.index('src="/catalog-ui.js"') > m.start():
             bad.append("インライン <script> の方が先にある")
         clash = sorted(decls(m.group(1)) & decls(read("catalog-ui.js")))
         if clash:
@@ -394,7 +407,7 @@ try:
             ok("catalog-ui.js — JS 構文OK")
     for p in ("index.html", "catalog.html"):
         s = read(p)
-        m = re.search(r"<script>\n(.*?)\n</script>", s, re.S)
+        m = page_script(s)
         if not m:
             continue
         fd, tmp = tempfile.mkstemp(suffix=".js")
@@ -433,10 +446,10 @@ except (FileNotFoundError, subprocess.CalledProcessError):
 
 
 # ───────────────────────────────────────────────
-print("\n[12] モードの前提（品質優先 = uufinds のみ）")
+print("\n[12] モードの前提（品質優先 = Yupoo セラーの商品のみ）")
 # ───────────────────────────────────────────────
-# 品質優先は「uufinds の商品だけ」を出す。壊れ方が4通りあって、
-# どれも件数の検査では見つからないのでここで構造を見る。
+# 品質優先は「もとから追加してあった Yupoo セラーの商品だけ」を出す。
+# 壊れ方が4通りあって、どれも件数の検査では見つからないのでここで構造を見る。
 ui = read("catalog-ui.js")
 flat = ui.replace(" ", "")
 
@@ -446,17 +459,44 @@ if "std:{label:" in flat:
     bad.append("消したはずの std モードが残っている")
 if "DEFAULT_MODE='quality'" not in flat:
     bad.append("DEFAULT_MODE が quality でない")
-if "uufindsOnly:true" not in flat:
-    bad.append("quality に uufindsOnly が無い")
-if "p.source!=='uufinds'" not in flat:
-    bad.append("source==='uufinds' で絞っていない")
+if "yupooOnly:true" not in flat:
+    bad.append("quality に yupooOnly が無い")
+if "!p.yupoo" not in flat:
+    bad.append("yupoo の有無で絞っていない")
+if "uufindsOnly" in flat or "source!=='uufinds'" in flat:
+    bad.append("uufinds で絞る古い実装が残っている")
+if "randomOrder:true" not in flat:
+    bad.append("quality に randomOrder が無い")
 if bad:
     ng("catalog-ui.js のモード定義: %s" % "・".join(bad))
 else:
-    ok("catalog-ui.js — 品質優先が uufinds だけを出す定義になっている")
+    ok("catalog-ui.js — 品質優先が Yupoo の商品だけをランダムに出す定義")
 
-# (b) chips とセレクトが modePool() を通っているか。
-#     素の ALL を使うと chips に「財布 1,766」と出して9件しか出ない嘘になる
+# (b) ランダム順の鍵が読み込み時に固定されているか。
+#     毎回 Math.random() で並べ替えると、絞り込みを変えるだけで並びが飛ぶ
+bad = []
+m = re.search(r"^function buildPageOrder\(.*?^\}", ui, re.M | re.S)
+if not m:
+    bad.append("buildPageOrder が無い")
+elif "_r=Math.random()" not in m.group(0).replace(" ", ""):
+    bad.append("buildPageOrder が _r を振っていない")
+m = re.search(r"^function getFiltered\(.*?^\}", ui, re.M | re.S)
+if m:
+    body = m.group(0).replace(" ", "")
+    if "randomOrder" not in body:
+        bad.append("getFiltered が randomOrder を見ていない")
+    if "a._r" not in body:
+        bad.append("getFiltered が _r で並べていない")
+    # モードの既定順で shuffle を呼ぶと毎回変わってしまう
+    if re.search(r"randomOrder\)\{\s*return\s*shuffle", body):
+        bad.append("randomOrder で shuffle を呼んでいる（毎回変わる）")
+if bad:
+    ng("ランダム順の安定性: %s" % "・".join(bad))
+else:
+    ok("ランダム順の鍵 _r が読み込み時に固定されている")
+
+# (c) chips とセレクトが modePool() を通っているか。
+#     素の ALL を使うと chips の件数が実際に出る数と食い違う
 bad = []
 for fn in ("buildChips", "buildBrandSel", "buildSellerSel"):
     m = re.search(r"^function " + fn + r"\(\)\{(.*?)^\}", ui, re.M | re.S)
@@ -473,33 +513,121 @@ if bad:
 else:
     ok("chips・ブランド・セラーの件数が modePool() を通っている")
 
-# (c) 品質優先で0件になるブランド（116 中 27）の行き止まり対策
-# JS の文字列の中なので setMode(\'cospa\') とエスケープされている
-if re.search(r"setMode\(\\?'cospa", ui) and "uufindsOnly" in ui:
+# (d) ブランド欄が選びやすくなっているか（116件を名前順に並べるだけだと辛い）
+m = re.search(r"^function buildBrandSel\(\)\{(.*?)^\}", ui, re.M | re.S)
+bad = []
+if not m:
+    bad.append("buildBrandSel が無い")
+else:
+    body = m.group(1)
+    if "optgroup" not in body:
+        bad.append("optgroup で分けていない")
+    if "BRAND_TOP" not in body:
+        bad.append("上位の件数 BRAND_TOP を使っていない")
+    if "localeCompare" not in body:
+        bad.append("名前順の並べ替えが無い")
+if bad:
+    ng("ブランド欄: %s" % "・".join(bad))
+else:
+    ok("ブランド欄が「商品が多い順」と「名前順」に分かれている")
+
+# (e) 品質優先で0件になるブランドの行き止まり対策
+#     JS の文字列の中なので setMode(\'cospa\') とエスケープされている
+_esc = "setMode(" + chr(92) + "'cospa"      # JS 文字列の中（エスケープあり）
+_raw = "setMode('cospa"                     # 素のまま書かれている場合
+if (_esc in ui or _raw in ui) and "yupooOnly" in ui:
     ok("0件のときコスパへ逃がす案内がある")
 else:
     ng("品質優先で0件のとき行き止まりになる（コスパへの案内が無い）")
 
-# (d) データ側に marker が本当にあるか
+# (f) データ側の前提
 try:
     _pr = json.load(io.open("products.json", encoding="utf-8"))["products"]
-    uu = [p for p in _pr if p.get("source") == "uufinds"]
-    noqc = [p for p in uu if not p.get("qc_photos")]
-    others = [p for p in _pr if p.get("source") != "uufinds" and p.get("qc_photos")]
-    if not uu:
-        ng("products.json に source=='uufinds' の商品が無い（品質優先が0件になる）")
-    elif noqc:
-        ng("uufinds の商品 %d 件に qc_photos が無い" % len(noqc))
-    elif others:
-        ng("uufinds 以外に qc_photos を持つ商品が %d 件ある（品質優先が取りこぼす）"
-           % len(others))
+    yp = [x for x in _pr if x.get("yupoo")]
+    uu = [x for x in _pr if x.get("source") == "uufinds"]
+    both = [x for x in _pr if x.get("yupoo") and x.get("source") == "uufinds"]
+    neither = len(_pr) - len(yp) - len(uu)
+    if not yp:
+        ng("products.json に yupoo を持つ商品が無い（品質優先が0件になる）")
+    elif both:
+        ng("yupoo と uufinds の両方を持つ商品が %d 件ある（二重に数える）" % len(both))
+    elif neither:
+        ng("どちらにも属さない商品が %d 件ある（品質優先にもコスパの説明にも乗らない）"
+           % neither)
     else:
-        ok("uufinds %d 件 = qc_photos を持つ商品の全体（取りこぼし無し）" % len(uu))
+        ok("Yupoo %s 件 + uufinds %s 件 = 全 %s 件（重なりも漏れも無し）"
+           % (f"{len(yp):,}", f"{len(uu):,}", f"{len(_pr):,}"))
 except Exception as e:
     ng("products.json を読めない: %s" % e)
 
 
 # ───────────────────────────────────────────────
+print("\n[13] 配色の切り替え（明/暗）")
+# ───────────────────────────────────────────────
+# 暗色は4つの面すべてに要る。1つ抜けるとそのページだけ白く光る。
+SURF = {
+    "index.html": "トップ",
+    "catalog.html": "/catalog",
+    "search.html": "/search",
+    "build_static.py": "生成ページ（SHARED_CSS）",
+}
+for f, label in SURF.items():
+    s = read(f)
+    bad = []
+    if "html[data-theme=dark]" not in s:
+        bad.append("暗色の変数が無い")
+    if "--on-accent" not in s:
+        bad.append("--on-accent が無い")
+    if 'id="theme-btn"' not in s:
+        bad.append("切り替えボタンが無い")
+    if "window.toggleTheme" not in s:
+        bad.append("toggleTheme が無い")
+    if "pdra_theme" not in s:
+        bad.append("選択を保存していない")
+    if "prefers-color-scheme" not in s:
+        bad.append("OS の設定を見ていない")
+    # :root より詳細度を上げないと、後から来る :root に負ける
+    if "[data-theme=dark]" in s and "html[data-theme=dark]" not in s:
+        bad.append("html を付けていない（後続の :root に負ける）")
+    if bad:
+        ng("%s（%s）: %s" % (label, f, "・".join(bad)))
+    else:
+        ok("%s — 暗色・ボタン・保存・OS設定がすべてある" % label)
+
+# accent 背景の上の文字が #fff のまま残っていないか。
+# 暗色では accent を明るくするので、白文字だと 3.37:1 しか取れない
+ACCBG = re.compile(r"background(?:-color)?:" + chr(92) + r"s*var" + chr(92)
+                   + r"(--(?:accent|accent2|accent-dark)" + chr(92) + r")")
+WHITE = re.compile(r"color:" + chr(92) + r"s*#fff(?:fff)?" + chr(92) + r"b")
+left = {}
+for f in SURF:
+    s = read(f)
+    s = re.sub(r"html" + chr(92) + r"[data-theme=dark" + chr(92) + r"]" + chr(92)
+               + r"{[^}]*" + chr(92) + r"}", "", s)
+    n = sum(1 for m in re.finditer(r"" + chr(92) + r"{[^{}]*" + chr(92) + r"}", s)
+            if ACCBG.search(m.group(0)) and WHITE.search(m.group(0)))
+    if n:
+        left[f] = n
+if left:
+    ng("accent 背景に白文字が残っている: %s"
+       % "・".join("%s %d 箇所" % (k, v) for k, v in left.items()))
+else:
+    ok("accent 背景の文字色はすべて var(--on-accent) になっている")
+
+# 生成ページにも入っているか（抜き取り）
+pages = (glob.glob("products/*.html")[:40] + glob.glob("category/*/index.html")
+         + glob.glob("brand/*/index.html")[:20]
+         + [x for x in ("luxury/index.html", "popular/index.html")
+            if os.path.exists(x)])
+miss = [x for x in pages
+        if 'id="theme-btn"' not in read(x) or "html[data-theme=dark]" not in read(x)]
+if miss:
+    ng("生成ページ %d/%d 枚に配色の切り替えが無い（例 %s）"
+       % (len(miss), len(pages), miss[0]))
+else:
+    ok("生成ページ %d 枚すべてに配色の切り替えがある" % len(pages))
+
+
 print("\n" + "=" * 58)
 if NG:
     print("★ %d 件が壊れている（OK %d 件）" % (len(NG), OK))
