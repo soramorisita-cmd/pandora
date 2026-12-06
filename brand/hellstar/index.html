@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HELLSTAR レプリカ | PANDORA</title>
+<meta name="description" content="HELLSTAR のレプリカアイテム一覧。PANDORAが厳選したセラーから205点を掲載。">
+<link rel="canonical" href="https://pandora-doj.pages.dev/brand/hellstar/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f1f4;--s1:#ffffff;--s2:#f5f6f9;--s3:#e8eaed;--border:rgba(0,0,0,.09);
+--border2:rgba(0,0,0,.18);--text:#111111;--muted:#888;--muted2:#555;
+--accent:#c8f03c;--accent2:#9fc02a;--accent-dark:#4a7a00;--qc:#0284c7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:16px;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;color:var(--accent-dark);flex-shrink:0}
+.nav-link{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);padding:6px 12px;border-radius:6px;border:1px solid var(--border);flex-shrink:0;white-space:nowrap}
+.nav-link:hover{color:var(--accent-dark);border-color:rgba(74,122,0,.25)}
+.nav-luxury{color:#d4af37!important;border-color:rgba(212,175,55,.35)!important}
+.nav-luxury:hover{color:#f0cc5a!important;border-color:rgba(212,175,55,.6)!important}
+.wrap{max-width:1200px;margin:0 auto;padding:32px 24px 60px}
+footer{text-align:center;padding:24px;font-size:11px;color:var(--muted);letter-spacing:1px}
+footer a{color:var(--muted2)}
+@media(max-width:600px){
+  .nav-inner{gap:6px;padding:0 12px;height:54px}
+  .nav-logo{font-size:20px;letter-spacing:3px}
+  .nav-link{font-size:10px;padding:5px 9px;letter-spacing:1px}
+}
+
+.gender-bar{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.gf-btn{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+  padding:5px 14px;border-radius:999px;border:1px solid var(--border);
+  background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
+.gf-btn:hover{background:var(--s2)}
+.gf-btn.active{background:var(--accent);color:#111;border-color:var(--accent2)}
+.card.g-hidden{display:none}
+.tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
+.tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
+
+a{color:inherit;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:20px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .18s,transform .18s,box-shadow .18s;box-shadow:0 1px 4px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.04)}
+.card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06)}
+.card-img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--s2);display:block}
+.card-noimag{width:100%;aspect-ratio:1/1;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.card-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:7px}
+.card-tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
+.tag-brand{background:rgba(74,122,0,.08);color:var(--accent-dark);border-color:rgba(74,122,0,.2)}
+.tag-type{background:rgba(0,0,0,.05);color:var(--muted2);border-color:rgba(0,0,0,.09)}
+.card-title{font-size:13px;font-weight:600;color:var(--muted2);line-height:1.45;flex:1}
+.card-price{font-size:17px;font-weight:800;color:var(--accent-dark);letter-spacing:.3px;display:flex;align-items:baseline;gap:5px}
+.card-price-cny{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
+.card-weight{font-size:11px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px}
+.card-weight svg{opacity:.55}
+.card-actions{display:flex;gap:5px;margin-top:2px}
+.btn-buy{flex:1;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1.5px;color:#111;background:var(--accent);padding:9px 8px;border-radius:7px}
+.btn-buy:hover{background:var(--accent2)}
+.btn-qc{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--qc);background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.22);padding:9px 11px;border-radius:7px}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}.btn-buy{font-size:13px;padding:8px 6px}.btn-qc{padding:8px 9px}}
+
+h1{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin-bottom:6px}
+.sub{font-size:13px;color:var(--muted2);margin-bottom:4px}
+.more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(74,122,0,.25);padding:8px 18px;border-radius:6px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/">PANDORA</a>
+    <a class="nav-link" href="/catalog.html">全商品</a>
+    <a class="nav-link" href="/popular/">人気</a>
+    <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
+    <a class="nav-link" href="/search.html">商品検索</a>
+    <a class="nav-link" href="/tools.html">ツール</a>
+    <a class="nav-link" href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy</a>
+  </div>
+</nav>
+<div class="wrap">
+  <h1>HELLSTAR</h1>
+  <p class="sub">HELLSTAR のレプリカアイテム一覧。PANDORAが厳選したセラーから205点を掲載。</p>
+  <div class="gender-bar">
+  <button class="gf-btn active" data-g="all">ALL</button>
+  <button class="gf-btn" data-g="WOMEN">♀ WOMEN</button>
+  <button class="gf-btn" data-g="MEN">♂ MEN</button>
+  <button class="gf-btn" data-g="UNISEX">UNISEX</button>
+</div>
+  <div class="grid"><div class="card" data-gender="UNISEX">
+  <a href="/products/t_919240732398.html"><img class="card-img" src="https://file.uufinds.com/product/2026/07/30/2082717274604642305/major/2c9280849f8d19af019fb1be52f91503.webp" alt="Hellstar スター アメリカン レトロ ストリート 半袖 Tシャツ メンズ Niche ルーズ ウォッシュ Half-Sleeve レディース" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_919240732398.html">Hellstar スター アメリカン レトロ ストリート 半袖 Tシャツ メンズ Niche ルーズ ウォッシュ Half-Sleeve レディース</a></div>
+    <div class="card-price">¥528<span class="card-price-cny">/ 22元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F919240732398.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_919240732398?spuNo=919240732398&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_984628914532.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01uSLvpd1PZdnOpB0I7_!!2219457771855-0-cib.jpg" alt="Hellstar ハイ ストリート ウォッシュ ダメージ パーカー メンズ レディース ペア スウェット" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">パーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_984628914532.html">Hellstar ハイ ストリート ウォッシュ ダメージ パーカー メンズ レディース ペア スウェット</a></div>
+    <div class="card-price">¥1,197<span class="card-price-cny">/ 51元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F984628914532.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_984628914532?spuNo=984628914532&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="MEN">
+  <a href="/products/t_1078733615746.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01vS0vBArEIdD2vHAN_!!2222693803528-0-cib.jpg" alt="Hellstar ウォッシュ ダメージ プリント パーカー メンズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">パーカー</span>
+      <span class="tag tag-men">♂ Men</span>
+    </div>
+    <div class="card-title"><a href="/products/t_1078733615746.html">Hellstar ウォッシュ ダメージ プリント パーカー メンズ</a></div>
+    <div class="card-price">¥3,134<span class="card-price-cny">/ 134元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1078733615746.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1078733615746?spuNo=1078733615746&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_1056864447689.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01yzskL01Lz3MPjN50m_!!2220883811369-0-cib.jpg" alt="Hellstar メンズ レディース ラージ サイズ ルーズ プルオーバー カジュアル 半袖 Tシャツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">パーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1056864447689.html">Hellstar メンズ レディース ラージ サイズ ルーズ プルオーバー カジュアル 半袖 Tシャツ</a></div>
+    <div class="card-price">¥877<span class="card-price-cny">/ 37元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1056864447689.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1056864447689?spuNo=1056864447689&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/228661579.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f4c411f91b.jpg" alt="Hellstar T-shirt" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/228661579.html">Hellstar T-shirt</a></div>
+    <div class="card-price">¥1,514<span class="card-price-cny">/ 65元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D1032418706520&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/228661579?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/201035172.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/af170aa981.png" alt="Hellstar Records Shorts White" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">ショーツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/201035172.html">Hellstar Records Shorts White</a></div>
+    <div class="card-price">¥6,055<span class="card-price-cny">/ 260元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D945793968364&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/201035172?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/201034568.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d2620b3f13.jpg" alt="Hellstar Flame Shorts White" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">ショーツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/201034568.html">Hellstar Flame Shorts White</a></div>
+    <div class="card-price">¥6,055<span class="card-price-cny">/ 260元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D945794764876&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/201034568?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/200346929.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b98e79bc53.jpg" alt="Hellstar Inner Peace T-shirts" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/200346929.html">Hellstar Inner Peace T-shirts</a></div>
+    <div class="card-price">¥6,234<span class="card-price-cny">/ 267元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D945251441091&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/200346929?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/197644783.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/fa8af76500.png" alt="Hellstar Classic T-shirt (Regular Print)Black/Pink" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/197644783.html">Hellstar Classic T-shirt (Regular Print)Black/Pink</a></div>
+    <div class="card-price">¥4,542<span class="card-price-cny">/ 195元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D930646311576&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/197644783?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/191722704.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/92c65f5c9a.png" alt="Hellstar Studios Screaming Kid T-shirt White" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/191722704.html">Hellstar Studios Screaming Kid T-shirt White</a></div>
+    <div class="card-price">¥5,822<span class="card-price-cny">/ 250元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D910795040130&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/191722704?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/184414953.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/0d240084ec.jpg" alt="Hellstar T-shirt" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/184414953.html">Hellstar T-shirt</a></div>
+    <div class="card-price">¥5,007<span class="card-price-cny">/ 215元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D877720500109&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184414953?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/184413763.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7b3f76db80.png" alt="Hellstar No Guts No Glory Closed Elastic Bottom Sweatpants Midnight Dye Black" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">パンツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/184413763.html">Hellstar No Guts No Glory Closed Elastic Bottom Sweatpants Midnight Dye Black</a></div>
+    <div class="card-price">¥8,850<span class="card-price-cny">/ 380元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D876834547282&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184413763?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/184413701.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/40bc26d2e9.png" alt="Hellstar Cartoon Logo Glitter Logo T-shirt Black" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/184413701.html">Hellstar Cartoon Logo Glitter Logo T-shirt Black</a></div>
+    <div class="card-price">¥5,240<span class="card-price-cny">/ 225元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D877716132714&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184413701?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/184413672.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/deea74731a.png" alt="Hellstar Warm Up Shorts Blue" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">ショーツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/184413672.html">Hellstar Warm Up Shorts Blue</a></div>
+    <div class="card-price">¥6,055<span class="card-price-cny">/ 260元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D843390049607&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184413672?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/182642684.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f404d78933.png" alt="Hellstar Warm Up Shorts Red" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">ショーツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/182642684.html">Hellstar Warm Up Shorts Red</a></div>
+    <div class="card-price">¥6,055<span class="card-price-cny">/ 260元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D843390049607&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182642684?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/182642651.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/0a56eef5f1.png" alt="Hellstar Studios Cartoon Logo T-shirt Gray" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/182642651.html">Hellstar Studios Cartoon Logo T-shirt Gray</a></div>
+    <div class="card-price">¥5,007<span class="card-price-cny">/ 215元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D864895112766&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182642651?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/182642631.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f2a5a2b0e5.png" alt="Hellstar Records T-Shir Red" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/182642631.html">Hellstar Records T-Shir Red</a></div>
+    <div class="card-price">¥4,542<span class="card-price-cny">/ 195元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863004879328&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182642631?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/182435843.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d71cbaf591.jpg" alt="Hellstar Sample Cracked Print T-shirt" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/182435843.html">Hellstar Sample Cracked Print T-shirt</a></div>
+    <div class="card-price">¥1,514<span class="card-price-cny">/ 65元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863773220577&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435843?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/182435703.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/22631a1887.png" alt="Hellstar Inner Peace T-Shirt White" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/182435703.html">Hellstar Inner Peace T-Shirt White</a></div>
+    <div class="card-price">¥4,542<span class="card-price-cny">/ 195元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863168362908&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435703?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/182435695.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/5157399228.png" alt="Hellstar vesus T-ShirtWhite" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/182435695.html">Hellstar vesus T-ShirtWhite</a></div>
+    <div class="card-price">¥1,514<span class="card-price-cny">/ 65元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863496737373&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435695?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/182435693.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3cf347e9c9.png" alt="Hellstar vesus T-Shirt Yellow" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/182435693.html">Hellstar vesus T-Shirt Yellow</a></div>
+    <div class="card-price">¥1,514<span class="card-price-cny">/ 65元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863164670953&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435693?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/182435688.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/64ada565ab.png" alt="Hellstar Thorn T-Shirt Green" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/182435688.html">Hellstar Thorn T-Shirt Green</a></div>
+    <div class="card-price">¥4,774<span class="card-price-cny">/ 205元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863002827600&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435688?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/182435686.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/82e7579bd9.png" alt="Hellstar Records T-ShirT White" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/182435686.html">Hellstar Records T-ShirT White</a></div>
+    <div class="card-price">¥4,542<span class="card-price-cny">/ 195元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863004879328&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435686?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/182435681.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1c026beb7b.png" alt="Hellstar Thorn T-Shirt Red" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">HELLSTAR</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/182435681.html">Hellstar Thorn T-Shirt Red</a></div>
+    <div class="card-price">¥4,774<span class="card-price-cny">/ 205元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863003575558&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435681?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div></div>
+  <a class="more-link" href="/catalog.html?brand=HELLSTAR">HELLSTARをすべて見る（セラー別に絞込可） &rarr;</a>
+  <a class="more-link" href="/catalog.html" style="margin-left:8px">全カタログへ</a>
+</div>
+<footer>PANDORA &nbsp;·&nbsp; <a href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy で購入</a></footer>
+<script src="/click-tracker.js" defer></script>
+<script>
+(function(){
+  var btns = document.querySelectorAll('.gf-btn');
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      btns.forEach(function(b){b.classList.remove('active')});
+      this.classList.add('active');
+      var g = this.dataset.g;
+      document.querySelectorAll('.card').forEach(function(card){
+        var cg = card.dataset.gender || '';
+        var hide = false;
+        if(g === 'all') hide = false;
+        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
+        else hide = (cg !== g);
+        card.classList.toggle('g-hidden', hide);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

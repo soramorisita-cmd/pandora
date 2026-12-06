@@ -1,18 +1,30 @@
 # ── build_static.py の生成物 ───────────────────────────────────
-# Cloudflare Pages のビルドコマンド（python build_static.py）で毎回作り直すため
-# リポジトリには入れない。入れると 19,416 ファイル / 174MB が毎ビルド積まれる。
-# ローカルで確認したいときも同じコマンドで生成できる。
-products/
-category/
-brand/
-luxury/
-popular/
-sitemap.xml
-data/cat/
-data/cats_meta.json
-product-lookup.json
-data/popular-lookup.json
-# robots.txt と _headers は内容が固定なので、ビルド未設定でも配信されるよう追跡を続ける
+# 【現在の状態】生成物をコミットしている（Pages のビルドコマンドが未設定のため）。
+#
+# Pages 側でビルドさせる構成に切り替えるには:
+#   1. Cloudflare の Workers & Pages → pandora → Settings → Build で
+#        Build command           python build_static.py
+#        Build output directory  /
+#      Settings → Environment variables で SKIP_DEPENDENCY_INSTALL = 1
+#   2. 下の10行の行頭 "# " を外す
+#   3. git rm -r --cached products category brand luxury popular data/cat
+#      git rm --cached sitemap.xml data/cats_meta.json product-lookup.json data/popular-lookup.json
+#   4. commit して push
+#
+# 切り替えると追跡ファイルが 19,400件 → 89件 になり、
+# 毎ビルド 174MB が Git履歴に積まれるのを止められる（.git は既に2GB）。
+# 詳細は BUILD.md。
+#
+# products/
+# category/
+# brand/
+# luxury/
+# popular/
+# sitemap.xml
+# data/cat/
+# data/cats_meta.json
+# product-lookup.json
+# data/popular-lookup.json
 
 images/
 __pycache__/

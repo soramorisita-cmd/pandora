@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mertra レプリカ | PANDORA</title>
+<meta name="description" content="Mertra のレプリカアイテム一覧。PANDORAが厳選したセラーから38点を掲載。">
+<link rel="canonical" href="https://pandora-doj.pages.dev/brand/mertra/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f1f4;--s1:#ffffff;--s2:#f5f6f9;--s3:#e8eaed;--border:rgba(0,0,0,.09);
+--border2:rgba(0,0,0,.18);--text:#111111;--muted:#888;--muted2:#555;
+--accent:#c8f03c;--accent2:#9fc02a;--accent-dark:#4a7a00;--qc:#0284c7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:16px;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;color:var(--accent-dark);flex-shrink:0}
+.nav-link{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);padding:6px 12px;border-radius:6px;border:1px solid var(--border);flex-shrink:0;white-space:nowrap}
+.nav-link:hover{color:var(--accent-dark);border-color:rgba(74,122,0,.25)}
+.nav-luxury{color:#d4af37!important;border-color:rgba(212,175,55,.35)!important}
+.nav-luxury:hover{color:#f0cc5a!important;border-color:rgba(212,175,55,.6)!important}
+.wrap{max-width:1200px;margin:0 auto;padding:32px 24px 60px}
+footer{text-align:center;padding:24px;font-size:11px;color:var(--muted);letter-spacing:1px}
+footer a{color:var(--muted2)}
+@media(max-width:600px){
+  .nav-inner{gap:6px;padding:0 12px;height:54px}
+  .nav-logo{font-size:20px;letter-spacing:3px}
+  .nav-link{font-size:10px;padding:5px 9px;letter-spacing:1px}
+}
+
+.gender-bar{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.gf-btn{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+  padding:5px 14px;border-radius:999px;border:1px solid var(--border);
+  background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
+.gf-btn:hover{background:var(--s2)}
+.gf-btn.active{background:var(--accent);color:#111;border-color:var(--accent2)}
+.card.g-hidden{display:none}
+.tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
+.tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
+
+a{color:inherit;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:20px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .18s,transform .18s,box-shadow .18s;box-shadow:0 1px 4px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.04)}
+.card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06)}
+.card-img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--s2);display:block}
+.card-noimag{width:100%;aspect-ratio:1/1;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.card-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:7px}
+.card-tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
+.tag-brand{background:rgba(74,122,0,.08);color:var(--accent-dark);border-color:rgba(74,122,0,.2)}
+.tag-type{background:rgba(0,0,0,.05);color:var(--muted2);border-color:rgba(0,0,0,.09)}
+.card-title{font-size:13px;font-weight:600;color:var(--muted2);line-height:1.45;flex:1}
+.card-price{font-size:17px;font-weight:800;color:var(--accent-dark);letter-spacing:.3px;display:flex;align-items:baseline;gap:5px}
+.card-price-cny{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
+.card-weight{font-size:11px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px}
+.card-weight svg{opacity:.55}
+.card-actions{display:flex;gap:5px;margin-top:2px}
+.btn-buy{flex:1;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1.5px;color:#111;background:var(--accent);padding:9px 8px;border-radius:7px}
+.btn-buy:hover{background:var(--accent2)}
+.btn-qc{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--qc);background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.22);padding:9px 11px;border-radius:7px}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}.btn-buy{font-size:13px;padding:8px 6px}.btn-qc{padding:8px 9px}}
+
+h1{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin-bottom:6px}
+.sub{font-size:13px;color:var(--muted2);margin-bottom:4px}
+.more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(74,122,0,.25);padding:8px 18px;border-radius:6px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/">PANDORA</a>
+    <a class="nav-link" href="/catalog.html">全商品</a>
+    <a class="nav-link" href="/popular/">人気</a>
+    <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
+    <a class="nav-link" href="/search.html">商品検索</a>
+    <a class="nav-link" href="/tools.html">ツール</a>
+    <a class="nav-link" href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy</a>
+  </div>
+</nav>
+<div class="wrap">
+  <h1>Mertra</h1>
+  <p class="sub">Mertra のレプリカアイテム一覧。PANDORAが厳選したセラーから38点を掲載。</p>
+  <div class="gender-bar">
+  <button class="gf-btn active" data-g="all">ALL</button>
+  <button class="gf-btn" data-g="WOMEN">♀ WOMEN</button>
+  <button class="gf-btn" data-g="MEN">♂ MEN</button>
+  <button class="gf-btn" data-g="UNISEX">UNISEX</button>
+</div>
+  <div class="grid"><div class="card" data-gender="UNISEX">
+  <a href="/products/t_972614669295.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN016mCSPN2GTqPYoHIlK_!!2218547169017-0-cib.jpg" alt="新作 アメリカン Mertra Splicing Embroider 裏起毛 ハイ ストリート ルーズ メンズ レディース ペア 袖 フード付き スウェット" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">パーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_972614669295.html">新作 アメリカン Mertra Splicing Embroider 裏起毛 ハイ ストリート ルーズ メンズ レディース ペア 袖 フード付き スウェット</a></div>
+    <div class="card-price">¥1,149<span class="card-price-cny">/ 49元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F972614669295.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_972614669295?spuNo=972614669295&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="MEN">
+  <a href="/products/t_971266313553.html"><img class="card-img" src="https://file.uufinds.com/product/2026/07/31/2083039565494427649/major/2c9280849fb2e8f9019fb652e0565f51.webp" alt="Mertra メンズ ソフト Shell ジャケット" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">ジャケット</span>
+      <span class="tag tag-men">♂ Men</span>
+    </div>
+    <div class="card-title"><a href="/products/t_971266313553.html">Mertra メンズ ソフト Shell ジャケット</a></div>
+    <div class="card-price">¥3,199<span class="card-price-cny">/ 137元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F971266313553.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_971266313553?spuNo=971266313553&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_1015789722865.html"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i1/1602154797/O1CN01Wbskhc1lJ5307L4MM_!!1602154797.jpg" alt="Mertra Collaboration 刺繍 ロゴ 裏起毛 フード付き スウェット ルーズ カジュアル ストレート パンツ セット メンズ レディース" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">パーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1015789722865.html">Mertra Collaboration 刺繍 ロゴ 裏起毛 フード付き スウェット ルーズ カジュアル ストレート パンツ セット メンズ レディース</a></div>
+    <div class="card-price">¥2,745<span class="card-price-cny">/ 117元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D1015789722865&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1015789722865?spuNo=1015789722865&amp;channel=taobao" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/223052032.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_223052032.jpg" alt="M*rtra Warm Up Tracksuit grey" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">スウェット</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/223052032.html">M*rtra Warm Up Tracksuit grey</a></div>
+    <div class="card-price">¥7,067<span class="card-price-cny">/ 302元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fft%3Dt%26id%3D1012760186913&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://firerep.x.yupoo.com/albums/223052032?uid=1&amp;isSubCate=false&amp;referrercate=4690816" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/223051955.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_223051955.jpg" alt="M*rtra Warm Up Tracksuit black" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">スウェット</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/223051955.html">M*rtra Warm Up Tracksuit black</a></div>
+    <div class="card-price">¥7,182<span class="card-price-cny">/ 307元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fft%3Dt%26id%3D1012759270346&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://firerep.x.yupoo.com/albums/223051955?uid=1&amp;isSubCate=false&amp;referrercate=4690816" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/182489214.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_182489214.png" alt="Me*tra black tracksuit" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">スウェット</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/182489214.html">Me*tra black tracksuit</a></div>
+    <div class="card-price">¥4,891<span class="card-price-cny">/ 210元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7594183143&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://firerep.x.yupoo.com/albums/182489214?uid=1&amp;isSubCate=false&amp;referrercate=4690816" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/205221435.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_205221435.jpg" alt="Me*tra tracksuit -Grey/Black" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">スウェット</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/205221435.html">Me*tra tracksuit -Grey/Black</a></div>
+    <div class="card-price">¥5,125<span class="card-price-cny">/ 219元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fft%3Dt%26id%3D1013875923770&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://firerep.x.yupoo.com/albums/205221435?uid=1&amp;isSubCate=false&amp;referrercate=4690816" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/202791035.html"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_202791035.jpg" alt="Me*tra Jacket Blue" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">ジャケット</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/202791035.html">Me*tra Jacket Blue</a></div>
+    <div class="card-price">¥2,329<span class="card-price-cny">/ 100元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7594195185&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://firerep.x.yupoo.com/albums/202791035?uid=1&amp;isSubCate=false&amp;referrercate=4690816" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_992557361713.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01LweKHL2HTfuBI0Vd8_!!2219394769152-0-cib.jpg" alt="Mertra ヘビーウェイト ストリート ヒップホップ スウェットパンツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">パンツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_992557361713.html">Mertra ヘビーウェイト ストリート ヒップホップ スウェットパンツ</a></div>
+    <div class="card-price">¥1,379<span class="card-price-cny">/ 59元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F992557361713.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_992557361713?spuNo=992557361713&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_972542318003.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01ZVfoKo1y3acoFV2Tg_!!4058886523-0-cib.jpg" alt="Mertra ヘビーウェイト スウェットパンツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">パンツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_972542318003.html">Mertra ヘビーウェイト スウェットパンツ</a></div>
+    <div class="card-price">¥1,105<span class="card-price-cny">/ 47元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F972542318003.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_972542318003?spuNo=972542318003&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_989934555849.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01dTWVri1kSPTu6v352_!!2220250514682-0-cib.jpg" alt="Mertra フリース パーカー パンツ セット" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">パーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_989934555849.html">Mertra フリース パーカー パンツ セット</a></div>
+    <div class="card-price">¥1,152<span class="card-price-cny">/ 49元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F989934555849.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_989934555849?spuNo=989934555849&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_1005028924225.html"><img class="card-img" src="https://file.uufinds.com/product/2025/12/21/2002521633586237441/major/2c9280869b3b0058019b3e184be10fad.webp" alt="Mertra パッチワーク パーカー" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">パーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1005028924225.html">Mertra パッチワーク パーカー</a></div>
+    <div class="card-price">¥3,406<span class="card-price-cny">/ 146元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D1005028924225&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1005028924225?spuNo=1005028924225&amp;channel=taobao" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_991456033760.html"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i4/2026307501/O1CN014g7AsE25HVzVlemQe_!!2026307501.jpg" alt="Mertra Softshell リフレクティブ ジャケット" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">ジャケット</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_991456033760.html">Mertra Softshell リフレクティブ ジャケット</a></div>
+    <div class="card-price">¥4,038<span class="card-price-cny">/ 173元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D991456033760&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_991456033760?spuNo=991456033760&amp;channel=taobao" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_1045687292561.html"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i2/2973405225/O1CN01nKo1641oT6ZvU7OYU_!!2973405225.jpg" alt="Mertra アメリカン ストリート キャラクター ロゴ プリント Tシャツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1045687292561.html">Mertra アメリカン ストリート キャラクター ロゴ プリント Tシャツ</a></div>
+    <div class="card-price">¥964<span class="card-price-cny">/ 41元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D1045687292561&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1045687292561?spuNo=1045687292561&amp;channel=taobao" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_1005162353169.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01KZbrgZ1PNjW6e0OES_!!2220745221829-0-cib.jpg" alt="Mertra 刺繍 パーカー スウェット" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">パーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1005162353169.html">Mertra 刺繍 パーカー スウェット</a></div>
+    <div class="card-price">¥1,102<span class="card-price-cny">/ 47元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1005162353169.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1005162353169?spuNo=1005162353169&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_1028619556407.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN010oRgvQ1M0svLPFf0k_!!2221021721373-0-cib.jpg" alt="Mertra 刺繍 スウェットパンツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">パンツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1028619556407.html">Mertra 刺繍 スウェットパンツ</a></div>
+    <div class="card-price">¥1,565<span class="card-price-cny">/ 67元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1028619556407.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1028619556407?spuNo=1028619556407&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_980306811369.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01ndz87x1fg5E1JyVlk_!!2211898564035-0-cib.jpg" alt="Mertra トレンド 冬 ニット ハット" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">スウェット</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_980306811369.html">Mertra トレンド 冬 ニット ハット</a></div>
+    <div class="card-price">¥2,189<span class="card-price-cny">/ 93元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F980306811369.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_980306811369?spuNo=980306811369&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_1020457909527.html"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i2/325687706/O1CN01cohLN926nPCgCKt1K~crop,132,132,792,1056~_!!325687706.jpg" alt="Mertra ジップアップ ジャケット セット ヒップホップ カジュアル" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">ジャケット</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1020457909527.html">Mertra ジップアップ ジャケット セット ヒップホップ カジュアル</a></div>
+    <div class="card-price">¥5,437<span class="card-price-cny">/ 233元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D1020457909527&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1020457909527?spuNo=1020457909527&amp;channel=taobao" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_977495336664.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01YDxNxT1fg5DR3fQif_!!2211898564035-0-cib.jpg" alt="Mertra Brand ロゴ ベルト" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">ベルト</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_977495336664.html">Mertra Brand ロゴ ベルト</a></div>
+    <div class="card-price">¥5,871<span class="card-price-cny">/ 251元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F977495336664.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_977495336664?spuNo=977495336664&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_1077443771653.html"><img class="card-img" src="https://file.uufinds.com/product/2026/09/14/fca93ab7716840acacd8b0a1345523be/major/2c928083a08e38d601a09c1eadaf20a3.webp" alt="Mertra パッチワーク プリント フリース フード付き ジャケット" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">パーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1077443771653.html">Mertra パッチワーク プリント フリース フード付き ジャケット</a></div>
+    <div class="card-price">¥1,251<span class="card-price-cny">/ 53元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1077443771653.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1077443771653?spuNo=1077443771653&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_1006283283061.html"><img class="card-img" src="https://file.uufinds.com/product/2026/07/05/2073681270547750913/major/2c9280849f11644f019f318085674860.webp" alt="Mertra キャラクター ロゴ プリント Tシャツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1006283283061.html">Mertra キャラクター ロゴ プリント Tシャツ</a></div>
+    <div class="card-price">¥1,215<span class="card-price-cny">/ 52元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.tmall.com%2Fitem.htm%3Fid%3D1006283283061&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1006283283061?spuNo=1006283283061&amp;channel=tmall" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_1049926532669.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01lYg1zb1Vze1O4J3ym_!!2220347112724-0-cib.jpg" alt="Mertra 刺繍 ロゴ Tシャツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">Tシャツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1049926532669.html">Mertra 刺繍 ロゴ Tシャツ</a></div>
+    <div class="card-price">¥435<span class="card-price-cny">/ 18元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1049926532669.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1049926532669?spuNo=1049926532669&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_959674219439.html"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i3/1602154797/O1CN01LopRgg1lJ50TeIJZf_!!1602154797.jpg" alt="Mertra 刺繍 ロゴ Drawstring スウェットパンツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">パンツ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_959674219439.html">Mertra 刺繍 ロゴ Drawstring スウェットパンツ</a></div>
+    <div class="card-price">¥2,266<span class="card-price-cny">/ 97元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.tmall.com%2Fitem.htm%3Fid%3D959674219439&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_959674219439?spuNo=959674219439&amp;channel=tmall" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a href="/products/t_1026236625842.html"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i3/2973405225/O1CN01gT5zvE1oT6ZIydMXV_!!2973405225.jpg" alt="Mertra ジーンズ アメリカン ヴィンテージ ハイ ストリート Niche Wash ルーズ Straight デニム" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Mertra</span>
+      <span class="tag tag-type">ジーンズ</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1026236625842.html">Mertra ジーンズ アメリカン ヴィンテージ ハイ ストリート Niche Wash ルーズ Straight デニム</a></div>
+    <div class="card-price">¥3,017<span class="card-price-cny">/ 129元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.tmall.com%2Fitem.htm%3Fid%3D1026236625842&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1026236625842?spuNo=1026236625842&amp;channel=tmall" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div></div>
+  <a class="more-link" href="/catalog.html?brand=Mertra">Mertraをすべて見る（セラー別に絞込可） &rarr;</a>
+  <a class="more-link" href="/catalog.html" style="margin-left:8px">全カタログへ</a>
+</div>
+<footer>PANDORA &nbsp;·&nbsp; <a href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy で購入</a></footer>
+<script src="/click-tracker.js" defer></script>
+<script>
+(function(){
+  var btns = document.querySelectorAll('.gf-btn');
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      btns.forEach(function(b){b.classList.remove('active')});
+      this.classList.add('active');
+      var g = this.dataset.g;
+      document.querySelectorAll('.card').forEach(function(card){
+        var cg = card.dataset.gender || '';
+        var hide = false;
+        if(g === 'all') hide = false;
+        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
+        else hide = (cg !== g);
+        card.classList.toggle('g-hidden', hide);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

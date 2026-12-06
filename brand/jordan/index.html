@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jordan レプリカ | PANDORA</title>
+<meta name="description" content="Jordan のレプリカアイテム一覧。PANDORAが厳選したセラーから99点を掲載。">
+<link rel="canonical" href="https://pandora-doj.pages.dev/brand/jordan/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f1f4;--s1:#ffffff;--s2:#f5f6f9;--s3:#e8eaed;--border:rgba(0,0,0,.09);
+--border2:rgba(0,0,0,.18);--text:#111111;--muted:#888;--muted2:#555;
+--accent:#c8f03c;--accent2:#9fc02a;--accent-dark:#4a7a00;--qc:#0284c7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:200;background:rgba(255,255,255,.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;height:58px;display:flex;align-items:center;gap:16px;overflow-x:auto;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:4px;color:var(--accent-dark);flex-shrink:0}
+.nav-link{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted2);padding:6px 12px;border-radius:6px;border:1px solid var(--border);flex-shrink:0;white-space:nowrap}
+.nav-link:hover{color:var(--accent-dark);border-color:rgba(74,122,0,.25)}
+.nav-luxury{color:#d4af37!important;border-color:rgba(212,175,55,.35)!important}
+.nav-luxury:hover{color:#f0cc5a!important;border-color:rgba(212,175,55,.6)!important}
+.wrap{max-width:1200px;margin:0 auto;padding:32px 24px 60px}
+footer{text-align:center;padding:24px;font-size:11px;color:var(--muted);letter-spacing:1px}
+footer a{color:var(--muted2)}
+@media(max-width:600px){
+  .nav-inner{gap:6px;padding:0 12px;height:54px}
+  .nav-logo{font-size:20px;letter-spacing:3px}
+  .nav-link{font-size:10px;padding:5px 9px;letter-spacing:1px}
+}
+
+.gender-bar{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.gf-btn{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+  padding:5px 14px;border-radius:999px;border:1px solid var(--border);
+  background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
+.gf-btn:hover{background:var(--s2)}
+.gf-btn.active{background:var(--accent);color:#111;border-color:var(--accent2)}
+.card.g-hidden{display:none}
+.tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
+.tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
+
+a{color:inherit;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:20px}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .18s,transform .18s,box-shadow .18s;box-shadow:0 1px 4px rgba(0,0,0,.07),0 2px 10px rgba(0,0,0,.04)}
+.card:hover{border-color:var(--border2);transform:translateY(-3px);box-shadow:0 6px 24px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06)}
+.card-img{width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--s2);display:block}
+.card-noimag{width:100%;aspect-ratio:1/1;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.card-body{padding:12px;flex:1;display:flex;flex-direction:column;gap:7px}
+.card-tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
+.tag-brand{background:rgba(74,122,0,.08);color:var(--accent-dark);border-color:rgba(74,122,0,.2)}
+.tag-type{background:rgba(0,0,0,.05);color:var(--muted2);border-color:rgba(0,0,0,.09)}
+.card-title{font-size:13px;font-weight:600;color:var(--muted2);line-height:1.45;flex:1}
+.card-price{font-size:17px;font-weight:800;color:var(--accent-dark);letter-spacing:.3px;display:flex;align-items:baseline;gap:5px}
+.card-price-cny{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
+.card-weight{font-size:11px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px}
+.card-weight svg{opacity:.55}
+.card-actions{display:flex;gap:5px;margin-top:2px}
+.btn-buy{flex:1;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:1.5px;color:#111;background:var(--accent);padding:9px 8px;border-radius:7px}
+.btn-buy:hover{background:var(--accent2)}
+.btn-qc{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--qc);background:rgba(2,132,199,.08);border:1px solid rgba(2,132,199,.22);padding:9px 11px;border-radius:7px}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}.btn-buy{font-size:13px;padding:8px 6px}.btn-qc{padding:8px 9px}}
+
+h1{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin-bottom:6px}
+.sub{font-size:13px;color:var(--muted2);margin-bottom:4px}
+.more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(74,122,0,.25);padding:8px 18px;border-radius:6px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/">PANDORA</a>
+    <a class="nav-link" href="/catalog.html">全商品</a>
+    <a class="nav-link" href="/popular/">人気</a>
+    <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
+    <a class="nav-link" href="/search.html">商品検索</a>
+    <a class="nav-link" href="/tools.html">ツール</a>
+    <a class="nav-link" href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy</a>
+  </div>
+</nav>
+<div class="wrap">
+  <h1>Jordan</h1>
+  <p class="sub">Jordan のレプリカアイテム一覧。PANDORAが厳選したセラーから99点を掲載。</p>
+  <div class="gender-bar">
+  <button class="gf-btn active" data-g="all">ALL</button>
+  <button class="gf-btn" data-g="WOMEN">♀ WOMEN</button>
+  <button class="gf-btn" data-g="MEN">♂ MEN</button>
+  <button class="gf-btn" data-g="UNISEX">UNISEX</button>
+</div>
+  <div class="grid"><div class="card" data-gender="UNISEX">
+  <a href="/products/t_919908304519.html"><img class="card-img" src="https://file.uufinds.com/product/2026/08/04/2084532710023438337/major/2c9280849fb2e8f9019fcb8ad8cc2087.webp" alt="Putian Shoe aj1 Lightning Barb Mocha Deep ブラウン ブラック Samurai Joe 1 Low-gang Male Female Campus ペア スニーカー" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_919908304519.html">Putian Shoe aj1 Lightning Barb Mocha Deep ブラウン ブラック Samurai Joe 1 Low-gang Male Female Campus ペア スニーカー</a></div>
+    <div class="card-price">¥2,715<span class="card-price-cny">/ 116元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F919908304519.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_919908304519?spuNo=919908304519&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="MEN">
+  <a href="/products/t_1045445875068.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01RmVVip1KlwOOnQLIX_!!2222228511205-0-cib.jpg" alt="Air 4 Jordan ブラック Cement" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      <span class="tag tag-men">♂ Men</span>
+    </div>
+    <div class="card-title"><a href="/products/t_1045445875068.html">Air 4 Jordan ブラック Cement</a></div>
+    <div class="card-price">¥2,530<span class="card-price-cny">/ 108元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1045445875068.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1045445875068?spuNo=1045445875068&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_909673931932.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01DCBJ1B2MpGary5we0_!!2219662469876-0-cib.jpg" alt="Aj4 ホワイト Sail Electric Thunder ブラック レッド ホワイト Cement Psg Air Cushion バスケ シューズ Jordan 4 滑り止め ユニセックス シューズ スポーツ シューズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_909673931932.html">Aj4 ホワイト Sail Electric Thunder ブラック レッド ホワイト Cement Psg Air Cushion バスケ シューズ Jordan 4 滑り止め ユニセックス シューズ スポーツ シューズ</a></div>
+    <div class="card-price">¥2,251<span class="card-price-cny">/ 96元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F909673931932.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_909673931932?spuNo=909673931932&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_1005041337877.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01AviFd91YAIRSS1uzf_!!2221347363018-0-cib.jpg" alt="Putian シューズ Aj5 メンズ シューズ Comfortable カジュアル Shock-Absorbing 滑り止め レディース シューズ ペア レトロ バスケ シューズ Sales" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1005041337877.html">Putian シューズ Aj5 メンズ シューズ Comfortable カジュアル Shock-Absorbing 滑り止め レディース シューズ ペア レトロ バスケ シューズ Sales</a></div>
+    <div class="card-price">¥2,854<span class="card-price-cny">/ 122元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1005041337877.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1005041337877?spuNo=1005041337877&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="MEN">
+  <a href="/products/t_924041175806.html"><img class="card-img" src="https://file.uufinds.com/product/2026/07/22/2079833257786023938/major/2c9280849f11644f019f88c292e379ef.webp" alt="Putian AJ5 Company-level Rukawa Maple レッド Oreo ブラック Cicada Wing ホワイト ブルー レッド パープル Mandarin Duck Joe 5 バスケ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      <span class="tag tag-men">♂ Men</span>
+    </div>
+    <div class="card-title"><a href="/products/t_924041175806.html">Putian AJ5 Company-level Rukawa Maple レッド Oreo ブラック Cicada Wing ホワイト ブルー レッド パープル Mandarin Duck Joe 5 バスケ</a></div>
+    <div class="card-price">¥2,963<span class="card-price-cny">/ 127元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F924041175806.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_924041175806?spuNo=924041175806&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="MEN">
+  <a href="/products/t_1059933628749.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01MAoacR22WDuKety91_!!2222107707127-0-cib.jpg" alt="Putian シューズ Jordan Aj3 ホワイト Cement Air-Cushioned ペア モデル 滑り止め バスケ スニーカー Comfortable 万能 カジュアル シューズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      <span class="tag tag-men">♂ Men</span>
+    </div>
+    <div class="card-title"><a href="/products/t_1059933628749.html">Putian シューズ Jordan Aj3 ホワイト Cement Air-Cushioned ペア モデル 滑り止め バスケ スニーカー Comfortable 万能 カジュアル シューズ</a></div>
+    <div class="card-price">¥2,879<span class="card-price-cny">/ 123元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1059933628749.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1059933628749?spuNo=1059933628749&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_893416551455.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN010nsO781EK6WzC1A6t_!!2219402340332-0-cib.jpg" alt="Putian Shoe Factory Direct Supply aj3 Fujiwara Hao ホワイト Cement ブラック Samurai ホワイト Cat Cardinals Joe 3 メンズ レディース バスケ シューズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_893416551455.html">Putian Shoe Factory Direct Supply aj3 Fujiwara Hao ホワイト Cement ブラック Samurai ホワイト Cat Cardinals Joe 3 メンズ レディース バスケ シューズ</a></div>
+    <div class="card-price">¥2,186<span class="card-price-cny">/ 93元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F893416551455.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_893416551455?spuNo=893416551455&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="MEN">
+  <a href="/products/t_951414057482.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN016ugRig2KWpRQRBaNX_!!2220150689565-0-cib.jpg" alt="Aj4 バスケ シューズ Jordan 4 ホワイト Sail ホワイト Cement" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      <span class="tag tag-men">♂ Men</span>
+    </div>
+    <div class="card-title"><a href="/products/t_951414057482.html">Aj4 バスケ シューズ Jordan 4 ホワイト Sail ホワイト Cement</a></div>
+    <div class="card-price">¥3,914<span class="card-price-cny">/ 167元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F951414057482.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_951414057482?spuNo=951414057482&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_817435095263.html"><img class="card-img" src="https://file.uufinds.com/product/2026/05/21/2057292120781299714/major/2c9280849e3f21fc019e486e2bb96729.webp" alt="Yutian シューズ Factory Direct Supply aj3 ホワイト Cement Fujiwara Hao ブラック Warrior ホワイト Cat レッド Bird Qiao 3 メンズ レディース バスケ シューズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_817435095263.html">Yutian シューズ Factory Direct Supply aj3 ホワイト Cement Fujiwara Hao ブラック Warrior ホワイト Cat レッド Bird Qiao 3 メンズ レディース バスケ シューズ</a></div>
+    <div class="card-price">¥2,301<span class="card-price-cny">/ 98元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F817435095263.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_817435095263?spuNo=817435095263&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_1062693341846.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01FpVpeY1wESrJX2jex_!!2222138306276-0-cib.jpg" alt="Putian シューズ Aj5 メンズ シューズ Comfortable カジュアル Shock-Absorbing 滑り止め レディース シューズ ペア レトロ バスケ シューズ Sales" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1062693341846.html">Putian シューズ Aj5 メンズ シューズ Comfortable カジュアル Shock-Absorbing 滑り止め レディース シューズ ペア レトロ バスケ シューズ Sales</a></div>
+    <div class="card-price">¥2,761<span class="card-price-cny">/ 118元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1062693341846.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1062693341846?spuNo=1062693341846&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_1085263796188.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01OXzaoqbcqjL3thOC_!!2222610391063-0-cib.jpg" alt="AJ1 Reverse Mocha ブラック ブラウン ユニセックス スニーカー" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1085263796188.html">AJ1 Reverse Mocha ブラック ブラウン ユニセックス スニーカー</a></div>
+    <div class="card-price">¥5,571<span class="card-price-cny">/ 238元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1085263796188.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1085263796188?spuNo=1085263796188&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_886694894974.html"><img class="card-img" src="https://file.uufinds.com/product/2026/07/30/2082660801673502722/major/2c9280849f8d19af019fb0f0e167781f.webp" alt="Putian シューズ Joe 8 playoffs ハイカット aj8 ブラック レッド all-star ペア leisure スポーツ メンズ レディース バスケ シューズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_886694894974.html">Putian シューズ Joe 8 playoffs ハイカット aj8 ブラック レッド all-star ペア leisure スポーツ メンズ レディース バスケ シューズ</a></div>
+    <div class="card-price">¥3,446<span class="card-price-cny">/ 147元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F886694894974.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_886694894974?spuNo=886694894974&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_1048019748198.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01EcbURz1DfnmCSGgTc_!!2222081200244-0-cib.jpg" alt="Jordan 1 レディース シューズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1048019748198.html">Jordan 1 レディース シューズ</a></div>
+    <div class="card-price">¥2,649<span class="card-price-cny">/ 113元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1048019748198.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1048019748198?spuNo=1048019748198&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="MEN">
+  <a href="/products/t_7452393585.html"><img class="card-img" src="https://si.geilicdn.com/open1857878373-1234478995-7b7600000196620f54730a22d249_1200_1200.jpg" alt="Jordan 5 ハイカット メンズ シューズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      <span class="tag tag-men">♂ Men</span>
+    </div>
+    <div class="card-title"><a href="/products/t_7452393585.html">Jordan 5 ハイカット メンズ シューズ</a></div>
+    <div class="card-price">¥6,631<span class="card-price-cny">/ 284元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7452393585&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_7452393585?spuNo=7452393585&amp;channel=weidian" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_998993734726.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01keLwLF1pA9mZQWV23_!!2219388195319-0-cib.jpg" alt="アメリカン バスケ パンツ Air Jordan ユニセックス Knee-Length ラージ メッシュ スポーツ カジュアル ルーズ 通気 トレーニング ショートパンツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_998993734726.html">アメリカン バスケ パンツ Air Jordan ユニセックス Knee-Length ラージ メッシュ スポーツ カジュアル ルーズ 通気 トレーニング ショートパンツ</a></div>
+    <div class="card-price">¥905<span class="card-price-cny">/ 38元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F998993734726.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_998993734726?spuNo=998993734726&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_1075729951335.html"><img class="card-img" src="https://file.uufinds.com/product/2026/09/06/8fe1146398d54997a0f88bf689c94aac/major/2c928083a0653a5501a075b56a773438.webp" alt="AJ5 レトロ バスケ シューズ ユニセックス Comfort Cushioning" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1075729951335.html">AJ5 レトロ バスケ シューズ ユニセックス Comfort Cushioning</a></div>
+    <div class="card-price">¥2,849<span class="card-price-cny">/ 122元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1075729951335.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1075729951335?spuNo=1075729951335&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="MEN">
+  <a href="/products/t_726613572374.html"><img class="card-img" src="https://file.uufinds.com/product/2026/02/25/2026507515229982721/major/2c9280869c2d5ccd019c92f5e60b63d6.webp" alt="Michael Jordan Office Ornament" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      <span class="tag tag-men">♂ Men</span>
+    </div>
+    <div class="card-title"><a href="/products/t_726613572374.html">Michael Jordan Office Ornament</a></div>
+    <div class="card-price">¥1,018<span class="card-price-cny">/ 43元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F726613572374.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_726613572374?spuNo=726613572374&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_1074956535590.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01KuD7aqTmYlL1chua_!!2222138306276-0-cib.jpg" alt="AJ5 レトロ バスケ シューズ ユニセックス" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1074956535590.html">AJ5 レトロ バスケ シューズ ユニセックス</a></div>
+    <div class="card-price">¥2,785<span class="card-price-cny">/ 119元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1074956535590.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1074956535590?spuNo=1074956535590&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_1050840619512.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01qUDeav1dD6yrQnNW2_!!2222403673701-0-cib.jpg" alt="Aj3 メンズ シューズ Lychee Texture ホワイト Cement ブラック Cat Racing ブルー Jordan 3 レディース シューズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1050840619512.html">Aj3 メンズ シューズ Lychee Texture ホワイト Cement ブラック Cat Racing ブルー Jordan 3 レディース シューズ</a></div>
+    <div class="card-price">¥4,904<span class="card-price-cny">/ 210元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1050840619512.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1050840619512?spuNo=1050840619512&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_1061077167659.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01vnemW71jmH5n5aNpb_!!2222636074590-0-cib.jpg" alt="Putian シューズ Aj5 メンズ シューズ Comfortable カジュアル Shock-Absorbing 滑り止め レディース シューズ ペア レトロ バスケ シューズ Sales" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1061077167659.html">Putian シューズ Aj5 メンズ シューズ Comfortable カジュアル Shock-Absorbing 滑り止め レディース シューズ ペア レトロ バスケ シューズ Sales</a></div>
+    <div class="card-price">¥3,640<span class="card-price-cny">/ 156元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1061077167659.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1061077167659?spuNo=1061077167659&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="UNISEX">
+  <a href="/products/t_1055852274703.html"><img class="card-img" src="https://file.uufinds.com/product/2026/10/03/c34533a42e9847f6b592ba70573902f5/major/2c938083a0f0286f01a0fe4a24ae7c85.webp" alt="AJ4 Big パリ Jordan 4 スニーカー メンズ レディース" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      
+    </div>
+    <div class="card-title"><a href="/products/t_1055852274703.html">AJ4 Big パリ Jordan 4 スニーカー メンズ レディース</a></div>
+    <div class="card-price">¥2,481<span class="card-price-cny">/ 106元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1055852274703.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1055852274703?spuNo=1055852274703&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="MEN">
+  <a href="/products/t_19921438833763962292531.html"><img class="card-img" src="https://si.geilicdn.com/open1667372413-1234478995-41f500000197fbe954630a8133b0_1440_1440.jpg" alt="Air Jordan 3 ブラック Cat メンズ バスケ シューズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      <span class="tag tag-men">♂ Men</span>
+    </div>
+    <div class="card-title"><a href="/products/t_19921438833763962292531.html">Air Jordan 3 ブラック Cat メンズ バスケ シューズ</a></div>
+    <div class="card-price">¥4,169<span class="card-price-cny">/ 178元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D19921438833763962292531&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_19921438833763962292531?spuNo=19921438833763962292531&amp;channel=weidian" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="MEN">
+  <a href="/products/t_1079888833074.html"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01ohSeZOeoIcJ1chua_!!2220904165698-0-cib.jpg" alt="AJ4 メンズ バスケ シューズ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      <span class="tag tag-men">♂ Men</span>
+    </div>
+    <div class="card-title"><a href="/products/t_1079888833074.html">AJ4 メンズ バスケ シューズ</a></div>
+    <div class="card-price">¥3,473<span class="card-price-cny">/ 148元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1079888833074.html&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1079888833074?spuNo=1079888833074&amp;channel=alibaba" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div>
+<div class="card" data-gender="MEN">
+  <a href="/products/t_4371471433.html"><img class="card-img" src="https://si.geilicdn.com/open1377951492-1669108336-4fcd000001799d3093950a21a31a_800_800.jpg" alt="Jordan 23 Elephant プリント メンズ グラフィック Tシャツ" loading="lazy" referrerpolicy="no-referrer"></a>
+  <div class="card-body">
+    <div class="card-tags">
+      <span class="tag tag-brand">Jordan</span>
+      <span class="tag tag-type">スニーカー</span>
+      <span class="tag tag-men">♂ Men</span>
+    </div>
+    <div class="card-title"><a href="/products/t_4371471433.html">Jordan 23 Elephant プリント メンズ グラフィック Tシャツ</a></div>
+    <div class="card-price">¥1,812<span class="card-price-cny">/ 77元</span></div>
+    
+    <div class="card-actions">
+      <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D4371471433&amp;affcode=a235412" target="_blank" rel="noopener">Kakobuyで見る →</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_4371471433?spuNo=4371471433&amp;channel=weidian" target="_blank" rel="noopener">QC</a>
+    </div>
+  </div>
+</div></div>
+  <a class="more-link" href="/catalog.html?brand=Jordan">Jordanをすべて見る（セラー別に絞込可） &rarr;</a>
+  <a class="more-link" href="/catalog.html" style="margin-left:8px">全カタログへ</a>
+</div>
+<footer>PANDORA &nbsp;·&nbsp; <a href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy で購入</a></footer>
+<script src="/click-tracker.js" defer></script>
+<script>
+(function(){
+  var btns = document.querySelectorAll('.gf-btn');
+  btns.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      btns.forEach(function(b){b.classList.remove('active')});
+      this.classList.add('active');
+      var g = this.dataset.g;
+      document.querySelectorAll('.card').forEach(function(card){
+        var cg = card.dataset.gender || '';
+        var hide = false;
+        if(g === 'all') hide = false;
+        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
+        else hide = (cg !== g);
+        card.classList.toggle('g-hidden', hide);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
