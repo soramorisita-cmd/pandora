@@ -452,6 +452,29 @@ def build_product_pages(products, out_dir):
     return made
 
 # ── 2. カテゴリページ ────────────────────────────────────────────────
+def pick_featured(items, n=24):
+    """カテゴリ/ブランドページの注目枠を選ぶ。品質モードとコスパモードを混ぜる。
+
+    以前は gender の有無を第一キーに並べていた。しかし gender は
+    Yupoo 36% / uufinds 13% しか持たないため、gender 付きの Yupoo 商品が
+    24枠を埋め尽くし、uufinds（コスパモード）の商品が一切出なかった。
+    カテゴリページの静的部分＝Googleが見る部分に、安価な選択肢が出ない状態。
+
+    qc_photos で並べ替えるのも駄目で、これは uufinds にしか無い
+    （Yupoo 0% / uufinds 100%）ので、逆に uufinds だけになる。
+
+    どちらの指標も公平に使えないので、両モードから明示的に取る。
+    枠の割り当てを変えたいときは下の n // 4 を変える。
+    """
+    ok = [q for q in items if q.get("image") and q["image"] != "null"] or list(items)
+    ok.sort(key=lambda q: 0 if q.get("price_jpy") else 1)   # 価格のあるものを先に
+    quality = [q for q in ok if q.get("source") != "uufinds"]
+    budget  = [q for q in ok if q.get("source") == "uufinds"]
+    take_b  = min(len(budget), n // 4)        # 24枠なら最大6枠をコスパモードに
+    out = quality[: n - take_b] + budget[:take_b]
+    return (out or ok)[:n]
+
+
 def build_category_pages(products, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     from collections import defaultdict
@@ -488,11 +511,7 @@ def build_category_pages(products, out_dir):
         cat_dir = out_dir / slug
         cat_dir.mkdir(parents=True, exist_ok=True)
         desc = CAT_DESC.get(cat, f"PANDORAのレプリカ {cat} コレクション。厳選セラーから仕入れた高品質アイテム。")
-        items_sorted = sorted(items, key=lambda p: (
-            0 if p.get("gender") else 1,
-            0 if p.get("price_jpy") else 1,
-        ))
-        featured = [p for p in items_sorted if p.get("image") and p["image"]!="null"][:24] or items_sorted[:24]
+        featured = pick_featured(items, 24)
         cards = "\n".join(make_card_html(p) for p in featured)
         has_gender = any(p.get("gender") for p in items)
         jsonld = json.dumps({
@@ -691,11 +710,7 @@ def build_brand_pages(products, out_dir):
         b_dir = out_dir / slug
         b_dir.mkdir(parents=True, exist_ok=True)
         desc = f"{brand} のレプリカアイテム一覧。PANDORAが厳選したセラーから{len(items)}点を掲載。"
-        items_sorted = sorted(items, key=lambda p: (
-            0 if p.get("gender") else 1,
-            0 if p.get("price_jpy") else 1,
-        ))
-        featured = [p for p in items_sorted if p.get("image") and p["image"]!="null"][:24] or items_sorted[:24]
+        featured = pick_featured(items, 24)
         cards = "\n".join(make_card_html(p) for p in featured)
         has_gender = any(p.get("gender") for p in items)
         html = f"""<!DOCTYPE html>
@@ -1139,28 +1154,34 @@ GEN_PATHS = ("products", "category", "brand", "luxury", "popular", "data/cat",
 
 
 def count_deploy_files():
-    """(合計, 追跡ファイル数, 生成ファイル数) を返す。gitが使えなければ (None, None, None)。"""
+    """(合計, 追跡ファイル数, 生成ファイル数) を返す。gitが使えなければ (None, None, None)。
+
+    生成物をコミットしている構成と、.gitignore して Pages 側でビルドする構成の
+    どちらでも正しく数える必要がある。追跡分と生成分は重なりうるので
+    （前者の構成では完全に重なる）、単純に足すと二重計上になる。集合の和で数える。
+    """
     import subprocess
     try:
-        # --others --exclude-standard も含める:
-        # まだ git add していない新規ファイルも、コミットすれば配信対象になる
-        r = subprocess.run(["git", "-c", "safe.directory=*", "ls-files",
+        # -z にするのは、git が非ASCIIのパスを "..." でクォートして返すのを避けるため
+        r = subprocess.run(["git", "-c", "safe.directory=*", "ls-files", "-z",
                             "--cached", "--others", "--exclude-standard"],
-                           cwd=str(ROOT), capture_output=True, text=True,
-                           timeout=120, check=True)
+                           cwd=str(ROOT), capture_output=True, timeout=120, check=True)
     except Exception:
         return None, None, None
-    tracked = {l.strip() for l in r.stdout.splitlines() if l.strip()}
-    n_gen = 0
+    tracked = {x.decode("utf-8", "replace") for x in r.stdout.split(bytes([0])) if x}
+
+    gen = set()
     for g in GEN_PATHS:
         path = ROOT / g
         if path.is_file():
-            n_gen += 1
+            gen.add(g)
         elif path.is_dir():
-            n_gen += sum(len(f) for _, _, f in os.walk(path))
-    # robots.txt と _headers は追跡もされ生成もされるので二重に数えない
-    dup = sum(1 for g in GEN_PATHS if g in tracked and (ROOT / g).is_file())
-    return len(tracked) + n_gen - dup, len(tracked), n_gen
+            for dirpath, _, filenames in os.walk(path):
+                rel = os.path.relpath(dirpath, ROOT).replace(os.sep, "/")
+                for fn in filenames:
+                    gen.add(f"{rel}/{fn}")
+
+    return len(tracked | gen), len(tracked), len(gen)
 
 
 def main():
