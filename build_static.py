@@ -906,22 +906,41 @@ def patch_index(products):
             by_cat[t].append(p)
     cats_sorted = [c for c in CAT_ORDER if c in by_cat] + [c for c in by_cat if c not in CAT_ORDER]
     featured = []
-    # 1周目: カテゴリごとに1件ずつ
+    used_brands = set()
+    seen_ids = set()
+
+    def take(cat, avoid_used_brands):
+        """そのカテゴリから1件選ぶ。既に出したブランドは避ける。
+
+        カテゴリだけで分散させても、products.json の先頭に並ぶセラーが
+        全カテゴリの1番目を占めてトップが1ブランドだらけになる
+        （実測: 12枠のうち10枠が Broken Planet だった）。
+        """
+        items = by_cat.get(cat, [])
+        pool = [p for p in items if p.get("price_jpy")] or items
+        for p in pool:
+            if id(p) in seen_ids:
+                continue
+            if avoid_used_brands and (p.get("brand") or "") in used_brands:
+                continue
+            return p
+        return None
+
+    # 1周目: カテゴリごとに1件ずつ、ブランドも重ねない
     for cat in cats_sorted:
-        items = by_cat[cat]
-        with_price = [p for p in items if p.get("price_jpy")]
-        pool = with_price or items
-        if pool:
-            featured.append(pool[0])
-    # 2周目: 足りない分をカテゴリから追加
+        p = take(cat, True)
+        if p:
+            featured.append(p)
+            seen_ids.add(id(p))
+            used_brands.add(p.get("brand") or "")
+    # 2周目: 枠が余っていればブランドの重複を許して埋める
     for cat in cats_sorted:
         if len(featured) >= 12:
             break
-        items = by_cat[cat]
-        with_price = [p for p in items if p.get("price_jpy")]
-        pool = (with_price or items)
-        if len(pool) > 1:
-            featured.append(pool[1])
+        p = take(cat, False)
+        if p:
+            featured.append(p)
+            seen_ids.add(id(p))
     featured = featured[:12]
     if not featured:
         print("  [index] 特集商品なし（スキップ）")
@@ -1114,13 +1133,21 @@ def patch_counts(products):
     """表示用の商品数を index.html / tools.html に注入して全ページで一致させる。"""
     count = len(products)
     cstr = f"{count:,}"
-    # index.html: "X,XXX アイテム掲載中"
-    ip = ROOT / "index.html"
-    if ip.exists():
-        c = ip.read_text(encoding="utf-8")
+    # 「N件超」は「それ以上ある」という言い方なので、千の位で切り捨てる。
+    # 実数をそのまま入れると「19,779件超」と、超えていない数を超えたと書くことになる。
+    over = f"{(count // 1000) * 1000:,}"
+    # index.html / catalog.html: "X,XXX アイテム掲載中" と "X,XXX件超"
+    #   「3,000件超」が meta description と og:description に残っていた。
+    #   検索結果に出る文言なので実数に合わせる。
+    for name in ("index.html", "catalog.html"):
+        fp = ROOT / name
+        if not fp.exists():
+            continue
+        c = fp.read_text(encoding="utf-8")
         c2 = re.sub(r"[\d,]+\s*アイテム掲載中", f"{cstr} アイテム掲載中", c)
+        c2 = re.sub(r"[\d,]+\s*件超", f"{over}件超", c2)
         if c2 != c:
-            ip.write_text(c2, encoding="utf-8")
+            fp.write_text(c2, encoding="utf-8")
     # tools.html: 商品数 + カタログ誘導サムネイル
     tp = ROOT / "tools.html"
     if tp.exists():

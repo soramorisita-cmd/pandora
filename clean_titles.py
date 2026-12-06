@@ -117,6 +117,25 @@ def deobfuscate(s):
     return " ".join(out)
 
 
+# 中国語の衣料語。中国語の塊を落とす規則は2文字以上しか見ないので、
+# 「T恤」「POLO衫」のように1文字で残るものはここで日本語に置き換える。
+CN_WORDS = (
+    (re.compile(r"[Tt]\s*恤"), "Tシャツ"),
+    (re.compile(r"(?:POLO|polo|Polo)\s*衫"), "ポロシャツ"),
+    (re.compile(r"衬\s*衫"), "シャツ"),
+    (re.compile(r"卫\s*衣"), "スウェット"),
+    (re.compile(r"外\s*套"), "ジャケット"),
+    (re.compile(r"裤\s*子|长\s*裤"), "パンツ"),
+    (re.compile(r"短\s*裤"), "ショートパンツ"),
+    (re.compile(r"挎\s*包|双\s*肩\s*包"), "バッグ"),
+    (re.compile(r"钱\s*包"), "財布"),
+    (re.compile(r"[毛针]\s*织"), "ニット"),
+)
+# 自前で足した種類名のうち、かなを含まないもの（漢字だけ）。
+# これが入っている題名は「中国語が残っている」ではなく「日本語化済み」
+TYPE_KANJI = re.compile(r"財布|帽子")
+
+
 def strip_noise(t):
     """価格・マーカー・煽り・装飾・着用メモを取り除く。商品名は残す。"""
     s = t or ""
@@ -131,9 +150,15 @@ def strip_noise(t):
     s = EMOJI.sub(" ", s)         # 残った単独の絵文字
     s = re.sub(r"[()（）\[\]{}]", " ", s)
     s = re.sub(r"[\s/|_,;:·・]+", " ", s)
-    # かなが無いタイトルの中国語は落とす（build_static.py の clean_title と同じ方針）
-    if not JA.search(s):
-        s = re.sub(r"[一-鿿]{2,}[^\x00-\x7f]*", " ", s)
+    # 残った中国語の衣料語は日本語にする。「T恤」は中国語のTシャツ。
+    # 下の除去規則は2文字以上しか見ないので、1文字で残るものを先に片付ける
+    for pat, rep in CN_WORDS:
+        s = pat.sub(rep, s)
+    # かなが無いタイトルの中国語は落とす（build_static.py の clean_title と同じ方針）。
+    # ただし自前で足した種類名（財布・帽子）は漢字だけでかなを含まないので、
+    # かなの有無だけで判定すると再実行時に自分の出力を中国語として消してしまう。
+    if not JA.search(s) and not TYPE_KANJI.search(s):
+        s = re.sub(r"[一-鿿]+[^\x00-\x7f]*", " ", s)
         s = re.sub(r"\s{2,}", " ", s)
     return s.strip(" -–—.,")
 
