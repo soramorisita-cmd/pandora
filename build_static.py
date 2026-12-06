@@ -58,11 +58,11 @@ NAV_HTML = """\
 <nav>
   <div class="nav-inner">
     <a class="nav-logo" href="/">PANDORA</a>
-    <a class="nav-link" href="/catalog.html">全商品</a>
+    <a class="nav-link" href="/catalog">全商品</a>
     <a class="nav-link" href="/popular/">人気</a>
     <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
-    <a class="nav-link" href="/search.html">商品検索</a>
-    <a class="nav-link" href="/tools.html">ツール</a>
+    <a class="nav-link" href="/search">商品検索</a>
+    <a class="nav-link" href="/tools">ツール</a>
     <a class="nav-link" href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy</a>
   </div>
 </nav>"""
@@ -431,7 +431,7 @@ def build_product_pages(products, out_dir):
     {f'<div class="product-price">{price}</div>' if price else ''}
     {f'<a class="btn-primary" href="{esc(buy)}" target="_blank" rel="noopener">Kakobuyで見る →</a>' if buy else ''}
     {f'<a class="btn-secondary" href="{esc(qc)}" target="_blank" rel="noopener">QC写真を見る ({qc_label})</a>' if qc else ''}
-    <a class="back-link" href="/catalog.html?cat={esc(ptype)}">&larr; {esc(ptype)} を全部見る</a>
+    <a class="back-link" href="/catalog?cat={esc(ptype)}">&larr; {esc(ptype)} を全部見る</a>
   </div>
 </div>
 {FOOTER_HTML}
@@ -549,7 +549,7 @@ h1{{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin
   <p class="sub">{len(items)}点のアイテム</p>
   {GENDER_FILTER_HTML if has_gender else ''}
   <div class="grid">{cards}</div>
-  <a class="more-link" href="/catalog.html?cat={esc(cat)}">全{len(items)}点を見る &rarr;</a>
+  <a class="more-link" href="/catalog?cat={esc(cat)}">全{len(items)}点を見る &rarr;</a>
 </div>
 {FOOTER_HTML}
 {GENDER_FILTER_JS if has_gender else ''}
@@ -736,8 +736,8 @@ h1{{font-family:'Bebas Neue',sans-serif;font-size:42px;letter-spacing:3px;margin
   <p class="sub">{esc(desc)}</p>
   {GENDER_FILTER_HTML if has_gender else ''}
   <div class="grid">{cards}</div>
-  <a class="more-link" href="/catalog.html?brand={quote(brand)}">{esc(brand)}をすべて見る（セラー別に絞込可） &rarr;</a>
-  <a class="more-link" href="/catalog.html" style="margin-left:8px">全カタログへ</a>
+  <a class="more-link" href="/catalog?brand={quote(brand)}">{esc(brand)}をすべて見る（セラー別に絞込可） &rarr;</a>
+  <a class="more-link" href="/catalog" style="margin-left:8px">全カタログへ</a>
 </div>
 {FOOTER_HTML}
 {GENDER_FILTER_JS if has_gender else ''}
@@ -841,7 +841,7 @@ def build_luxury_page(products, out_dir):
   <div class="section-title">FEATURED</div>
   <div class="grid">{cards_html}</div>
   <div style="text-align:center;margin-top:28px">
-    <a href="/catalog.html" style="font-size:12px;font-weight:700;color:var(--gold);border:1px solid var(--gold-border);padding:10px 24px;border-radius:6px;display:inline-block">全カタログを見る &rarr;</a>
+    <a href="/catalog" style="font-size:12px;font-weight:700;color:var(--gold);border:1px solid var(--gold-border);padding:10px 24px;border-radius:6px;display:inline-block">全カタログを見る &rarr;</a>
   </div>
 </div>
 {FOOTER_HTML}
@@ -855,7 +855,7 @@ def build_sitemap(products, out_path: Path, uids=None):
     today = time.strftime("%Y-%m-%d")
     urls = [
         f"  <url><loc>{DOMAIN}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
-        f"  <url><loc>{DOMAIN}/catalog.html</loc><changefreq>daily</changefreq><priority>0.9</priority></url>",
+        f"  <url><loc>{DOMAIN}/catalog</loc><changefreq>daily</changefreq><priority>0.9</priority></url>",
         f"  <url><loc>{DOMAIN}/luxury/</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>",
     ]
     # カテゴリ
@@ -939,7 +939,7 @@ def patch_index(products):
 <h2>注目商品</h2>
 <div class="grid">{cards}</div>
 <div style="text-align:center;margin-top:24px">
-  <a href="/catalog.html" style="font-size:12px;font-weight:700;color:var(--accent);border:1px solid rgba(200,240,60,.3);padding:10px 24px;border-radius:6px;display:inline-block">全カタログを見る &rarr;</a>
+  <a href="/catalog" style="font-size:12px;font-weight:700;color:var(--accent);border:1px solid rgba(200,240,60,.3);padding:10px 24px;border-radius:6px;display:inline-block">全カタログを見る &rarr;</a>
 </div>
 </section>
 <!-- /SSG -->
