@@ -135,8 +135,11 @@ python check_site.py
 | 7 | 内部リンクに `.html` が残っていないか | Pages が 308 する無駄な往復 |
 | 8 | 旧配色・webフォントが残っていないか | 商品ページ200件を無作為に見る |
 | 9 | データと生成物の整合（件数・日本語率・`data/cat/`・ファイル数） | |
-| 10 | 両ページの JS が構文エラーでないか | |
-| 11 | **両ページが同じ絞り込み結果を返すか** | 下記 |
+| 10 | 3つの JS が構文エラーでないか | |
+| 11 | **両ページが同じ絞り込み結果を返し、既知の件数と一致するか** | 下記 |
+
+項目5bは `/catalog-ui.js` と同じ名前をページ側で再定義していないかを見る。
+再定義するとそのページだけ挙動が変わり、1箇所にまとめた意味が無くなる。
 
 ### なぜ 1・2・11 があるか
 
@@ -154,12 +157,47 @@ python check_site.py
 一括置換も grep も片方しか当たらなかった。
 消えていたのは31種・延べ2,245件（財布1,766 / 刺繍66 / 腕時計63 / 帽子57 …）。
 
-`index.html` と `catalog.html` の絞り込み JS は今も約9割が同じ内容の別コピー。
-項目11は**両ページに同じ条件を与えて件数を比べる**ので、
-片方だけ直したらその場で落ちる。
+重複は 2026-12-07 に **`/catalog-ui.js` へ切り出して解消した**。
 
-> 本当は共有の `catalog-ui.js` に切り出すべき。
-> それをやるまでの歯止めがこの検査。
+```
+                      切り出し前   切り出し後
+index.html の JS          298行       53行
+catalog.html の JS        344行       88行
+catalog-ui.js（共有）         —       301行
+合計                      642行      442行
+```
+
+| ファイル | 中身 |
+|---|---|
+| `catalog-ui.js` | 共有27関数（整形・並び・カード・絞り込み・配線） |
+| `index.html` | `renderNewArrivals` `onHeroInput` `doHeroSearch` `resetPageExtras` `init` |
+| `catalog.html` | `fetchCat` `ensureFullData` `onCatalogSearchInput` `doCatalogSearch` `resetPageExtras` `init` |
+
+`resetPageExtras()` は任意のフック。共有の `resetFilters()` が
+あれば呼ぶ仕組みで、ページごとの後片付け（ヒーロー検索欄を消す、
+URLを `/catalog` に戻す）をそこに置く。
+
+読み込み順は **defer を付けない**こと。インライン `<script>` は
+defer されないので、共有側に defer を付けると後から実行されて壊れる。
+
+```html
+<script src="/catalog-ui.js"></script>
+<script> ... init() ... </script>
+```
+
+それでも init と resetPageExtras はページごとに別なので、
+項目11（両ページに同じ条件を与えて件数を比べる）と
+項目5b（共有関数の再定義を禁じる）は残してある。
+
+### 切り出しのときに見つかった食い違い3件
+
+件数は同じだったので項目11では落ちなかったもの。良い方を採った。
+
+| 関数 | 食い違い | 採った方 |
+|---|---|---|
+| `isShopLink` | catalog 側は URL 形式を2つしか見ていなかった | index 側（広い） |
+| `getFiltered` | catalog だけ「価格ありを前に寄せる」追加ソートを持つ | 両方に適用。`ensureFullData` が既に同じ並びを作っていたので実質変化なし |
+| `buildChips` | catalog は0件カテゴリに「 0」と出す | index 側（出さない） |
 
 ### 検査自体が効いているかの確認
 

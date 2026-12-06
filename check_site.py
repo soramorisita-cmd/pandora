@@ -63,7 +63,7 @@ KANJI_RANGE_SRC = ("一-鿿", "㐀-䶿", "豈-﫿", "぀-ヿ",
 def strips_kanji_run(frag):
     """漢字の範囲を含む文字クラスが入っていれば True。"""
     return any(k in frag for k in KANJI_RANGE_SRC)
-for p in ["build_static.py"] + SURFACES:
+for p in ["build_static.py", "catalog-ui.js"] + SURFACES:
     if not os.path.exists(p):
         continue
     s = read(p)
@@ -176,8 +176,12 @@ for p in ("index.html", "catalog.html"):
         ng("%s に <script> が無い" % p)
         continue
     js = m.group(1)
-    defined = set(re.findall(r"(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(", js))
-    defined |= set(re.findall(r"(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(", js))
+    # /catalog-ui.js を読み込むページは、そこで定義された関数も使える
+    js_all = js
+    if "catalog-ui.js" in s and os.path.exists("catalog-ui.js"):
+        js_all = read("catalog-ui.js") + "\n" + js
+    defined = set(re.findall(r"(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(", js_all))
+    defined |= set(re.findall(r"(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(", js_all))
     called = set(re.findall(r"(?<![.\w$])([a-z_$][\w$]*)\s*\(", js))
     # onclick= / oninput= など markup からの呼び出しも見る
     for ev in re.findall(r'on\w+="([^"]+)"', s):
@@ -186,7 +190,32 @@ for p in ("index.html", "catalog.html"):
     if missing:
         ng("%s が定義のない関数を呼ぶ: %s" % (p, missing))
     else:
-        ok("%s — 参照切れなし（定義 %d 個）" % (p, len(defined)))
+        ok("%s — 参照切れなし（使える関数 %d 個）" % (p, len(defined)))
+
+
+# ───────────────────────────────────────────────
+print("\n[5b] ページが共有関数を上書きしていないか")
+# ───────────────────────────────────────────────
+# /catalog-ui.js と同じ名前をページ側で再定義すると、そのページだけ
+# 挙動が変わる。重複を1箇所にまとめた意味が無くなるので止める
+if os.path.exists("catalog-ui.js"):
+    shared_fn = set(re.findall(r"^function ([A-Za-z_$][\w$]*)",
+                               read("catalog-ui.js"), re.M))
+    ok("catalog-ui.js — 共有する関数 %d 個" % len(shared_fn))
+    for p in ("index.html", "catalog.html"):
+        s = read(p)
+        m = re.search(r"<script>\n(.*?)\n</script>", s, re.S)
+        if not m:
+            continue
+        own = set(re.findall(r"^(?:async )?function ([A-Za-z_$][\w$]*)",
+                             m.group(1), re.M))
+        dup = sorted(own & shared_fn)
+        if dup:
+            ng("%s が共有関数を再定義している: %s" % (p, dup))
+        else:
+            ok("%s — 再定義なし（ページ固有 %d 個）" % (p, len(own)))
+        if 'src="/catalog-ui.js"' not in s:
+            ng("%s が /catalog-ui.js を読み込んでいない" % p)
 
 
 # ───────────────────────────────────────────────
@@ -325,6 +354,14 @@ print("\n[10] JS の構文（node があれば）")
 try:
     subprocess.run(["node", "--version"], capture_output=True, check=True)
     import tempfile
+    if os.path.exists("catalog-ui.js"):
+        r = subprocess.run(["node", "--check", "catalog-ui.js"],
+                           capture_output=True, text=True)
+        if r.returncode:
+            ng("catalog-ui.js の JS が構文エラー: %s"
+               % (r.stderr or "").strip().split("\n")[-1][:120])
+        else:
+            ok("catalog-ui.js — JS 構文OK")
     for p in ("index.html", "catalog.html"):
         s = read(p)
         m = re.search(r"<script>\n(.*?)\n</script>", s, re.S)
