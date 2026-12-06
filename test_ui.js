@@ -56,7 +56,7 @@ function makeDom() {
 }
 
 // ── ページの <script> を取り出して走らせる ───────────
-function loadPage(file, search) {
+function loadPage(file, search, seed) {
   const rd = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
   const html = rd(file);
   const m = html.match(/<script>\n([\s\S]*?)\n<\/script>/);
@@ -70,7 +70,7 @@ function loadPage(file, search) {
   global.location = { search: search || '' };
   global.history = { replaceState() {} };
   global.localStorage = {
-    _d: {}, getItem(k) { return this._d[k] || null; },
+    _d: Object.assign({}, seed), getItem(k) { return this._d[k] || null; },
     setItem(k, v) { this._d[k] = v; },
   };
   global.IntersectionObserver = class { observe() {} disconnect() {} };
@@ -85,6 +85,7 @@ function loadPage(file, search) {
 globalThis.__T = {
   cleanTitle, getFiltered, buildChips, buildBrandSel, buildSellerSel, applyFilters,
   selCats, selBrands, selSellers, resetFilters, init,
+  setMode, buildModeBar, MODES, getMode: () => uiMode,
   setALL: v => { ALL = v; },
   setCats: v => { allCats = v; },
   getALL: () => ALL, getCats: () => allCats,
@@ -97,6 +98,7 @@ globalThis.__T = {
 }
 
 // ── 判定 ──────────────────────────────────────
+const NL = String.fromCharCode(10);
 const pad = (s, n) => String(s) + ' '.repeat(Math.max(0, n - [...String(s)].length));
 const fails = [];
 function check(name, got, want) {
@@ -298,7 +300,77 @@ async function main() {
     check('件数が戻る', T.getFiltered().length, all);
   }
 
-  console.log('\n' + '='.repeat(58));
+  // ── 5. 並べ方のモード ──
+  // QC写真の枚数を持つのは全体の 9.5% しかないので、絞り込みではなく
+  // 並べ替えにだけ使う。どのモードでも件数が変わらないことが要点
+  console.log(NL + '=== 並べ方のモード（品質優先 / コスパ） ===');
+  {
+    const { dom, T } = loadPage('catalog.html', '');
+    await T.init();
+    const qc = p => Number(p.qc_photos) || 0;
+    const yen = p => Number(p.price_jpy) || 0;
+    const all = BASELINE['条件なし'];
+
+    check('モードは3つ', Object.keys(T.MODES).join('/'), 'std/quality/cospa');
+    check('初期は標準', T.getMode(), 'std');
+    check('ボタンが3つ描かれる',
+      (dom.els.modes.innerHTML.match(/class="mode/g) || []).length, 3);
+    // 標準のときは説明を出さない（既定の挙動の説明は邪魔）
+    check('標準では説明文を隠す', dom.els['mode-hint'].style.display, 'none');
+
+    T.setMode('quality');
+    const q = T.getFiltered();
+    check('品質優先でも件数は変わらない', q.length, all);
+    check('先頭が最多のQC枚数', qc(q[0]), Math.max(...q.map(qc)));
+    check('QC枚数が降順', qc(q[0]) >= qc(q[1]) && qc(q[1]) >= qc(q[2]), 'true');
+    check('QCなしは後ろ', qc(q[q.length - 1]), 0);
+    check('説明文が出る',
+      dom.els['mode-hint'].textContent.includes('QC写真が多い順'), 'true');
+    check('説明文が表示される', dom.els['mode-hint'].style.display, 'block');
+
+    T.setMode('cospa');
+    const c = T.getFiltered();
+    const score = p => (qc(p) && yen(p)) ? qc(p) / yen(p) : 0;
+    check('コスパでも件数は変わらない', c.length, all);
+    check('先頭が最高の枚数/円', score(c[0]).toFixed(3),
+      Math.max(...c.map(score)).toFixed(3));
+    check('枚数/円が降順',
+      score(c[0]) >= score(c[1]) && score(c[1]) >= score(c[2]), 'true');
+    check('品質優先とコスパで先頭が違う',
+      q[0] === c[0] ? 'same' : 'differ', 'differ');
+
+    // モードと「並び」は同時に効かない
+    T.setMode('quality');
+    check('モードを選ぶと並びが標準に戻る', dom.els.so.value, 'default');
+    dom.els.so.value = 'pa';
+    dom.els.so._h.change({ target: dom.els.so });
+    check('並びを触るとモードが解除される', T.getMode(), 'std');
+    const asc = T.getFiltered();
+    check('並びが効いている（価格の安い順）', yen(asc[0]) <= yen(asc[10]), 'true');
+
+    T.setMode('cospa');
+    T.resetFilters();
+    check('リセットでモードも標準に戻る', T.getMode(), 'std');
+    check('リセット後の件数', T.getFiltered().length, all);
+  }
+
+  // 前回選んだモードが次の訪問で復元されるか
+  console.log('  ── 前回のモードの復元');
+  {
+    const { dom, T } = loadPage('catalog.html', '', { pdra_mode: 'cospa' });
+    await T.init();
+    check('localStorage から復元される', T.getMode(), 'cospa');
+    check('ボタンに反映される',
+      /class="mode on" data-m="cospa"/.test(dom.els.modes.innerHTML), 'true');
+  }
+  {
+    // 変な値が入っていても標準に落とす
+    const { dom, T } = loadPage('catalog.html', '', { pdra_mode: 'nonsense' });
+    await T.init();
+    check('知らない値は標準に落とす', T.getMode(), 'std');
+  }
+
+  console.log(NL + '='.repeat(58));
   if (fails.length) {
     console.log('★ ' + fails.length + ' 件が壊れている');
     fails.forEach(f => console.log('   - ' + f));

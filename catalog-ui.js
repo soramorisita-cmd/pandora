@@ -38,8 +38,27 @@ let ALL=[],allCats=[],pageItems=[],pageGroups=[],renderedCount=0;
 let selCats=new Set(),selBrands=new Set(),selSellers=new Set();
 let selGender='all';           // 画面からは外したが getFiltered の互換のため残す
 let viewMode='groups';         // groups = モデル別にまとめる
+let uiMode='std';              // std | quality | cospa（MODES を見る）
 let loadedFull=false,NEW_MODE=false,scrollObs=null;
 const _chCache=new WeakMap();  // channelOf の結果を覚える
+
+/* ── 並べ方のモード ──
+   QC写真の枚数は、代行業者が実際に発注して検品したときに生まれる。
+   つまり枚数が多い＝それだけ注文が入り、現物が確認された商品。
+   このサイトで手に入る唯一の品質の手がかりがこれ。
+
+   ただし枚数が分かるのは 2,020件（全体の 9.5%）しかない。
+   そのため**絞り込みではなく並べ替えにだけ使う**。
+   枚数が分からない商品も消さず、後ろに回すだけにしてある
+   （絞り込みでいいなら「QC写真」の欄を使えばよい）。 */
+const MODES={
+  std:{label:'標準',
+       hint:'価格が分かるものを前に、同じブランドが続かないよう並べます'},
+  quality:{label:'品質優先',
+       hint:'QC写真が多い順。枚数は代行業者が実際に発注・検品した回数なので、多いほど注文が入って現物が確認された商品です'},
+  cospa:{label:'コスパ',
+       hint:'QC写真1枚あたりの価格が安い順。注文の実績があって、なおかつ安いものが上に来ます'},
+};
 
 /* ── 題名・価格・リンクの整形 ── */
 function cleanTitle(r){
@@ -223,6 +242,30 @@ function getFiltered(){
     if(q&&!(cleanTitle(p.title)+' '+p.type+' '+(p.brand||'')+' '+(p.seller||'')).toLowerCase().includes(q))return false;
     return true;
   });
+  /* モードが選ばれているときは「並び」より優先する。
+     どちらも効いていると何順なのか分からなくなるので、
+     片方を触ったらもう片方は解除する（setMode と wireUI を見る）。 */
+  if(uiMode==='quality'){
+    // 枚数が同じなら高い方を前に。素材が良いものほど値が付く傾向
+    return [...items].sort((a,b)=>{
+      const qa=Number(a.qc_photos)||0,qb=Number(b.qc_photos)||0;
+      if(qa!==qb)return qb-qa;
+      return (Number(b.price_jpy)||0)-(Number(a.price_jpy)||0);
+    });
+  }
+  if(uiMode==='cospa'){
+    // QC写真1枚あたりの価格が安い順。枚数か価格が分からないものは
+    // 0点にして後ろへ回し、その中では安い順にする
+    const sc=p=>{
+      const q=Number(p.qc_photos)||0,y=Number(p.price_jpy)||0;
+      return (q&&y)?q/y:0;
+    };
+    return [...items].sort((a,b)=>{
+      const sa=sc(a),sb=sc(b);
+      if(sa!==sb)return sb-sa;
+      return (Number(a.price_jpy)||1e12)-(Number(b.price_jpy)||1e12);
+    });
+  }
   const so=document.getElementById('so').value;
   if(so==='qc')items=[...items].sort((a,b)=>(Number(b.qc_photos)||0)-(Number(a.qc_photos)||0));
   else if(so==='pa')items=[...items].sort((a,b)=>(Number(a.price_jpy)||1e12)-(Number(b.price_jpy)||1e12));
@@ -257,12 +300,52 @@ function resetFilters(){
   document.getElementById('qc').value='0';
   document.getElementById('ch').value='';
   document.getElementById('so').value='default';
+  uiMode='std';
+  try{localStorage.setItem('pdra_mode','std');}catch(e){}
   if(typeof resetPageExtras==='function')resetPageExtras();
+  buildModeBar();
   buildChips();buildBrandSel();buildSellerSel();applyFilters();
 }
 
 /* ── 操作の配線 ── */
+/* ── 並べ方のモード ── */
+function buildModeBar(){
+  const el=document.getElementById('modes');
+  if(!el)return;
+  el.innerHTML=Object.keys(MODES).map(m=>
+    '<button type="button" class="mode'+(m===uiMode?' on':'')+'" data-m="'+m+'"'
+    +' title="'+esc(MODES[m].hint)+'"'
+    +' aria-pressed="'+(m===uiMode?'true':'false')+'">'
+    +esc(MODES[m].label)+'</button>').join('');
+  // 標準のときは説明を出さない（既定の挙動をわざわざ説明すると邪魔）
+  const h=document.getElementById('mode-hint');
+  if(h){
+    h.textContent=uiMode==='std'?'':MODES[uiMode].hint;
+    h.style.display=uiMode==='std'?'none':'block';
+  }
+}
+function setMode(m){
+  if(!MODES[m])return;
+  uiMode=m;
+  // モードと「並び」が同時に効いていると何順か分からなくなる
+  const so=document.getElementById('so');
+  if(so&&m!=='std')so.value='default';
+  try{localStorage.setItem('pdra_mode',m);}catch(e){}
+  buildModeBar();applyFilters();
+}
+function restoreMode(){
+  let m='std';
+  try{m=localStorage.getItem('pdra_mode')||'std';}catch(e){}
+  uiMode=MODES[m]?m:'std';
+  buildModeBar();
+}
+
 function wireUI(){
+  const mb=document.getElementById('modes');
+  if(mb)mb.addEventListener('click',e=>{
+    const el=e.target.closest('.mode');
+    if(el)setMode(el.dataset.m);
+  });
   document.getElementById('chips').addEventListener('click',e=>{
     const el=e.target.closest('.chip');if(!el)return;
     const c=el.dataset.c;
@@ -278,8 +361,16 @@ function wireUI(){
     selSellers.clear();if(e.target.value)selSellers.add(e.target.value);
     applyFilters();
   });
-  ['qc','ch','so','p1','p2'].forEach(id=>
+  ['qc','ch','p1','p2'].forEach(id=>
     document.getElementById(id).addEventListener('change',applyFilters));
+  // 「並び」を触ったらモードは解除する（上と同じ理由）
+  document.getElementById('so').addEventListener('change',()=>{
+    if(uiMode!=='std'){uiMode='std';
+      try{localStorage.setItem('pdra_mode','std');}catch(e){}
+      buildModeBar();}
+    applyFilters();
+  });
+  restoreMode();
 }
 
 /* バッジから絞り込む。絞り込みバーがある位置まで戻す */
