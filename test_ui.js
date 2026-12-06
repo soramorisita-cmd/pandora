@@ -28,8 +28,13 @@ const ROOT = __dirname;
 function makeDom() {
   const els = {};
   const mk = (id) => ({
-    id, value: '', textContent: '', innerHTML: '', title: '', className: '',
+    id, value: '', textContent: '', title: '', className: '',
     children: [], _h: {},
+    // innerHTML='' はブラウザでは子要素も消える。スタブが消さないと
+    // applyFilters が2回走ったときに children が二重に数えられる
+    _html: '',
+    get innerHTML() { return this._html; },
+    set innerHTML(v) { this._html = v; if (v === '') this.children.length = 0; },
     classList: {
       _s: new Set(),
       add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); },
@@ -85,7 +90,8 @@ function loadPage(file, search, seed) {
 globalThis.__T = {
   cleanTitle, getFiltered, buildChips, buildBrandSel, buildSellerSel, applyFilters,
   selCats, selBrands, selSellers, resetFilters, init,
-  setMode, buildModeBar, MODES, getMode: () => uiMode,
+  setMode, buildModeBar, MODES, DEFAULT_MODE, modePool, getMode: () => uiMode,
+  forceMode: m => { uiMode = m; },
   setALL: v => { ALL = v; },
   setCats: v => { allCats = v; },
   getALL: () => ALL, getCats: () => allCats,
@@ -149,6 +155,14 @@ function setBar(dom, o) {
   for (const k in d) dom.document.getElementById(k).value = d[k];
 }
 
+// BASELINE は「全 21,284件を母集合にしたときの件数」。既定のモードは
+// 品質優先＝uufinds の 2,020件だけなので、絞り込みそのものを測るときは
+// 母集合を絞らない cospa に寄せる（モード自体の検査は section 5）。
+function setBarAll(dom, T, o) {
+  T.forceMode('cospa');
+  setBar(dom, o);
+}
+
 async function main() {
   // ── 1. 両ページを同じ条件で走らせる ──────────────
   const results = {};
@@ -167,7 +181,7 @@ async function main() {
     const r = {};
     for (const [name, o] of CASES) {
       T.selCats.clear(); T.selBrands.clear(); T.selSellers.clear();
-      setBar(dom, o);
+      setBarAll(dom, T, o);
       r[name] = T.getFiltered().length;
     }
     results[file] = r;
@@ -227,7 +241,13 @@ async function main() {
     await T.init();
     check('全件を読む', T.getALL().length, BASELINE['条件なし']);
     check('カテゴリの数', T.getCats().length, 19);
-    check('件数表示', dom.els.count.textContent, '21,284');
+    // 既定のモードは品質優先なので、最初に出るのは uufinds の 2,020件。
+    // ALL（読み込んだ母集合）は全件のままであることは上で見ている
+    check('件数表示（既定=品質優先）', dom.els.count.textContent,
+      raw.filter(p => p.source === 'uufinds').length.toLocaleString());
+    T.setMode('cospa');
+    check('コスパに切り替えると全件', T.getFiltered().length, BASELINE['条件なし']);
+    T.setMode('quality');
     check('loading を隠す', dom.els.loading.style.display, 'none');
     check('app を出す', dom.els.app.style.display, 'block');
     check('1ページ分を描く', dom.els.grid.children.length, 48);
@@ -251,7 +271,11 @@ async function main() {
     await T.init();
     check('全件を読む', T.getALL().length, BASELINE['条件なし']);
     check('ブランドが選ばれている', [...T.selBrands][0], 'NIKE');
-    check('絞られている', T.getFiltered().length, BASELINE['検索「nike」']);
+    const nikeUU = raw.filter(p => p.brand === 'NIKE' && p.source === 'uufinds').length;
+    check('絞られている（既定=品質優先）', T.getFiltered().length, nikeUU);
+    T.setMode('cospa');
+    check('絞られている（コスパ=全件）', T.getFiltered().length, BASELINE['検索「nike」']);
+    T.setMode('quality');
     check('select に反映される', /value="NIKE" selected/.test(dom.els.br.innerHTML), 'true');
   }
 
@@ -268,6 +292,10 @@ async function main() {
   {
     const { dom, T } = loadPage('catalog.html', '');
     await T.init();
+    // 配線そのものを測るので、母集合を絞らない cospa に寄せる。
+    // 既定の品質優先だと財布が9件しかなく、数が配線の検査にならない
+    T.forceMode('cospa');
+    T.buildChips(); T.buildBrandSel(); T.buildSellerSel(); T.applyFilters();
     const all = T.getFiltered().length;
 
     // chips のクリック（本物は closest('.chip') で拾う）
@@ -297,41 +325,50 @@ async function main() {
     check('カテゴリが消える', T.selCats.size, 0);
     check('ブランドが消える', T.selBrands.size, 0);
     check('並びが標準に戻る', dom.els.so.value, 'default');
-    check('件数が戻る', T.getFiltered().length, all);
+    // リセットはモードも既定に戻すので、戻り先は uufinds の件数
+    check('リセットでモードも既定に戻る', T.getMode(), 'quality');
+    check('リセット後の件数', T.getFiltered().length,
+      raw.filter(p => p.source === 'uufinds').length);
+    T.forceMode('cospa');
+    check('コスパにすれば全件に戻る', T.getFiltered().length, all);
   }
 
-  // ── 5. 並べ方のモード ──
-  // QC写真の枚数を持つのは全体の 9.5% しかないので、絞り込みではなく
-  // 並べ替えにだけ使う。どのモードでも件数が変わらないことが要点
-  console.log(NL + '=== 並べ方のモード（品質優先 / コスパ） ===');
+  // ── 5. モード（品質優先 / コスパ） ──
+  // 品質優先は uufinds から取った商品だけを出す。QC写真の枚数を持つのは
+  // その 2,020件だけなので、「枚数の多い順」が意味を持つのもここだけ。
+  // コスパは全 21,284件が母集合。
+  console.log(NL + '=== モード（品質優先 / コスパ） ===');
   {
     const { dom, T } = loadPage('catalog.html', '');
     await T.init();
     const qc = p => Number(p.qc_photos) || 0;
     const yen = p => Number(p.price_jpy) || 0;
     const all = BASELINE['条件なし'];
+    const uuAll = raw.filter(p => p.source === 'uufinds').length;
 
-    check('モードは3つ', Object.keys(T.MODES).join('/'), 'std/quality/cospa');
-    check('初期は標準', T.getMode(), 'std');
-    check('ボタンが3つ描かれる',
-      (dom.els.modes.innerHTML.match(/class="mode/g) || []).length, 3);
-    // 標準のときは説明を出さない（既定の挙動の説明は邪魔）
-    check('標準では説明文を隠す', dom.els['mode-hint'].style.display, 'none');
+    check('モードは2つ', Object.keys(T.MODES).join('/'), 'quality/cospa');
+    check('既定は品質優先', T.DEFAULT_MODE, 'quality');
+    check('初期は品質優先', T.getMode(), 'quality');
+    check('ボタンが2つ描かれる',
+      (dom.els.modes.innerHTML.match(/class="mode/g) || []).length, 2);
+    check('説明文が常に出る', dom.els['mode-hint'].textContent.length > 10, 'true');
 
-    T.setMode('quality');
     const q = T.getFiltered();
-    check('品質優先でも件数は変わらない', q.length, all);
+    check('品質優先は uufinds の件数', q.length, uuAll);
+    check('品質優先は全件 uufinds 由来',
+      q.every(p => p.source === 'uufinds'), 'true');
+    check('品質優先に QC枚数0 が無い', q.every(p => qc(p) > 0), 'true');
     check('先頭が最多のQC枚数', qc(q[0]), Math.max(...q.map(qc)));
     check('QC枚数が降順', qc(q[0]) >= qc(q[1]) && qc(q[1]) >= qc(q[2]), 'true');
-    check('QCなしは後ろ', qc(q[q.length - 1]), 0);
-    check('説明文が出る',
-      dom.els['mode-hint'].textContent.includes('QC写真が多い順'), 'true');
-    check('説明文が表示される', dom.els['mode-hint'].style.display, 'block');
+    check('説明文が品質優先の内容',
+      dom.els['mode-hint'].textContent.includes('枚数の多い順'), 'true');
 
     T.setMode('cospa');
     const c = T.getFiltered();
     const score = p => (qc(p) && yen(p)) ? qc(p) / yen(p) : 0;
-    check('コスパでも件数は変わらない', c.length, all);
+    check('コスパは全件', c.length, all);
+    check('コスパは uufinds 以外も含む',
+      c.some(p => p.source !== 'uufinds'), 'true');
     check('先頭が最高の枚数/円', score(c[0]).toFixed(3),
       Math.max(...c.map(score)).toFixed(3));
     check('枚数/円が降順',
@@ -339,19 +376,48 @@ async function main() {
     check('品質優先とコスパで先頭が違う',
       q[0] === c[0] ? 'same' : 'differ', 'differ');
 
-    // モードと「並び」は同時に効かない
+    // 「並び」はモードと併用できる（モードは母集合、並びは順番）
     T.setMode('quality');
-    check('モードを選ぶと並びが標準に戻る', dom.els.so.value, 'default');
     dom.els.so.value = 'pa';
     dom.els.so._h.change({ target: dom.els.so });
-    check('並びを触るとモードが解除される', T.getMode(), 'std');
+    check('並びを触ってもモードは残る', T.getMode(), 'quality');
     const asc = T.getFiltered();
     check('並びが効いている（価格の安い順）', yen(asc[0]) <= yen(asc[10]), 'true');
+    check('並びを変えても母集合は品質優先のまま', asc.length, uuAll);
+    dom.els.so.value = 'default';
+
+    // chips とセレクトの件数がモードに追従する（出る数と食い違わせない）
+    T.setMode('quality');
+    check('modePool が uufinds だけ', T.modePool().length, uuAll);
+    T.buildBrandSel();
+    const nQ = (dom.els.br.innerHTML.match(/<option/g) || []).length;
+    T.setMode('cospa');
+    T.buildBrandSel();
+    const nC = (dom.els.br.innerHTML.match(/<option/g) || []).length;
+    check('品質優先のブランド数は少ない', nQ < nC, 'true');
+    check('コスパのブランド数は全ブランド',
+      nC - 1, new Set(raw.map(p => p.brand).filter(Boolean)).size);
+
+    // uufinds 商品を持たないブランドは品質優先で0件になる。
+    // 行き止まりにせず「コスパで見る」を出すこと
+    const uuBrands = new Set(raw.filter(p => p.source === 'uufinds').map(p => p.brand));
+    const emptyBrand = [...new Set(raw.map(p => p.brand).filter(Boolean))]
+      .find(b => !uuBrands.has(b));
+    check('uufinds 商品が無いブランドが実際にある', !!emptyBrand, 'true');
+    T.setMode('quality');
+    T.selBrands.clear(); T.selBrands.add(emptyBrand);
+    T.applyFilters();
+    check('そのブランドは品質優先で0件', T.getFiltered().length, 0);
+    check('0件でもコスパへの案内が出る',
+      dom.els.grid.innerHTML.includes("setMode('cospa')"), 'true');
+    check('案内に件数が入る',
+      /切り替えると [\d,]+ 件/.test(dom.els.grid.innerHTML), 'true');
+    T.selBrands.clear();
 
     T.setMode('cospa');
     T.resetFilters();
-    check('リセットでモードも標準に戻る', T.getMode(), 'std');
-    check('リセット後の件数', T.getFiltered().length, all);
+    check('リセットで品質優先に戻る', T.getMode(), 'quality');
+    check('リセット後の件数', T.getFiltered().length, uuAll);
   }
 
   // 前回選んだモードが次の訪問で復元されるか
@@ -364,10 +430,15 @@ async function main() {
       /class="mode on" data-m="cospa"/.test(dom.els.modes.innerHTML), 'true');
   }
   {
-    // 変な値が入っていても標準に落とす
+    // 知らない値（消した 'std' が残っている場合を含む）は既定に落とす
+    const { dom, T } = loadPage('catalog.html', '', { pdra_mode: 'std' });
+    await T.init();
+    check("消した 'std' が残っていても品質優先に落とす", T.getMode(), 'quality');
+  }
+  {
     const { dom, T } = loadPage('catalog.html', '', { pdra_mode: 'nonsense' });
     await T.init();
-    check('知らない値は標準に落とす', T.getMode(), 'std');
+    check('知らない値は品質優先に落とす', T.getMode(), 'quality');
   }
 
   console.log(NL + '='.repeat(58));

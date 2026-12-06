@@ -433,6 +433,73 @@ except (FileNotFoundError, subprocess.CalledProcessError):
 
 
 # ───────────────────────────────────────────────
+print("\n[12] モードの前提（品質優先 = uufinds のみ）")
+# ───────────────────────────────────────────────
+# 品質優先は「uufinds の商品だけ」を出す。壊れ方が4通りあって、
+# どれも件数の検査では見つからないのでここで構造を見る。
+ui = read("catalog-ui.js")
+flat = ui.replace(" ", "")
+
+# (a) モードの定義そのもの
+bad = []
+if "std:{label:" in flat:
+    bad.append("消したはずの std モードが残っている")
+if "DEFAULT_MODE='quality'" not in flat:
+    bad.append("DEFAULT_MODE が quality でない")
+if "uufindsOnly:true" not in flat:
+    bad.append("quality に uufindsOnly が無い")
+if "p.source!=='uufinds'" not in flat:
+    bad.append("source==='uufinds' で絞っていない")
+if bad:
+    ng("catalog-ui.js のモード定義: %s" % "・".join(bad))
+else:
+    ok("catalog-ui.js — 品質優先が uufinds だけを出す定義になっている")
+
+# (b) chips とセレクトが modePool() を通っているか。
+#     素の ALL を使うと chips に「財布 1,766」と出して9件しか出ない嘘になる
+bad = []
+for fn in ("buildChips", "buildBrandSel", "buildSellerSel"):
+    m = re.search(r"^function " + fn + r"\(\)\{(.*?)^\}", ui, re.M | re.S)
+    if not m:
+        bad.append("%s が無い" % fn)
+        continue
+    body = m.group(1)
+    if "modePool()" not in body:
+        bad.append("%s が modePool() を通っていない" % fn)
+    if re.search(r"\bALL\b", body):
+        bad.append("%s が素の ALL を見ている" % fn)
+if bad:
+    ng("件数の母集合: %s" % "・".join(bad))
+else:
+    ok("chips・ブランド・セラーの件数が modePool() を通っている")
+
+# (c) 品質優先で0件になるブランド（116 中 27）の行き止まり対策
+# JS の文字列の中なので setMode(\'cospa\') とエスケープされている
+if re.search(r"setMode\(\\?'cospa", ui) and "uufindsOnly" in ui:
+    ok("0件のときコスパへ逃がす案内がある")
+else:
+    ng("品質優先で0件のとき行き止まりになる（コスパへの案内が無い）")
+
+# (d) データ側に marker が本当にあるか
+try:
+    _pr = json.load(io.open("products.json", encoding="utf-8"))["products"]
+    uu = [p for p in _pr if p.get("source") == "uufinds"]
+    noqc = [p for p in uu if not p.get("qc_photos")]
+    others = [p for p in _pr if p.get("source") != "uufinds" and p.get("qc_photos")]
+    if not uu:
+        ng("products.json に source=='uufinds' の商品が無い（品質優先が0件になる）")
+    elif noqc:
+        ng("uufinds の商品 %d 件に qc_photos が無い" % len(noqc))
+    elif others:
+        ng("uufinds 以外に qc_photos を持つ商品が %d 件ある（品質優先が取りこぼす）"
+           % len(others))
+    else:
+        ok("uufinds %d 件 = qc_photos を持つ商品の全体（取りこぼし無し）" % len(uu))
+except Exception as e:
+    ng("products.json を読めない: %s" % e)
+
+
+# ───────────────────────────────────────────────
 print("\n" + "=" * 58)
 if NG:
     print("★ %d 件が壊れている（OK %d 件）" % (len(NG), OK))

@@ -38,27 +38,32 @@ let ALL=[],allCats=[],pageItems=[],pageGroups=[],renderedCount=0;
 let selCats=new Set(),selBrands=new Set(),selSellers=new Set();
 let selGender='all';           // 画面からは外したが getFiltered の互換のため残す
 let viewMode='groups';         // groups = モデル別にまとめる
-let uiMode='std';              // std | quality | cospa（MODES を見る）
+let uiMode='quality';          // quality | cospa（下の MODES / DEFAULT_MODE を見る）
 let loadedFull=false,NEW_MODE=false,scrollObs=null;
 const _chCache=new WeakMap();  // channelOf の結果を覚える
 
-/* ── 並べ方のモード ──
-   QC写真の枚数は、代行業者が実際に発注して検品したときに生まれる。
-   つまり枚数が多い＝それだけ注文が入り、現物が確認された商品。
-   このサイトで手に入る唯一の品質の手がかりがこれ。
+/* ── モード ──
+   「どの商品を出すか」と「並びが『モードの順』のときの順番」を決める。
+   「並び」を明示したときはそちらが優先する。
 
-   ただし枚数が分かるのは 2,020件（全体の 9.5%）しかない。
-   そのため**絞り込みではなく並べ替えにだけ使う**。
-   枚数が分からない商品も消さず、後ろに回すだけにしてある
-   （絞り込みでいいなら「QC写真」の欄を使えばよい）。 */
+   品質優先（既定）
+     uufinds から取った商品だけ。source==='uufinds' の 2,020件で、
+     この 2,020件は全件が QC写真の枚数を持つ（逆に、枚数を持つのは
+     この 2,020件だけ）。QC写真は代行業者が実際に発注して検品した
+     ときに生まれるので、枚数が多い＝それだけ注文が入り、現物が
+     確認された商品。レビュー数の代わりになる。
+     Yupoo 由来の 19,264件は枚数を持たないのでここには出ない。
+
+   コスパ
+     全 21,284件が対象。QC写真1枚あたりの価格が安い順。
+     枚数か価格が分からないものは後ろに回る。 */
 const MODES={
-  std:{label:'標準',
-       hint:'価格が分かるものを前に、同じブランドが続かないよう並べます'},
-  quality:{label:'品質優先',
-       hint:'QC写真が多い順。枚数は代行業者が実際に発注・検品した回数なので、多いほど注文が入って現物が確認された商品です'},
+  quality:{label:'品質優先', uufindsOnly:true,
+       hint:'QC写真の枚数が確認できる商品だけを、枚数の多い順に出します。枚数は代行業者が実際に発注・検品した回数なので、多いほど注文が入って現物が確認された商品です'},
   cospa:{label:'コスパ',
-       hint:'QC写真1枚あたりの価格が安い順。注文の実績があって、なおかつ安いものが上に来ます'},
+       hint:'全商品から、QC写真1枚あたりの価格が安い順に出します。注文の実績があって、なおかつ安いものが上に来ます'},
 };
+const DEFAULT_MODE='quality';
 
 /* ── 題名・価格・リンクの整形 ── */
 function cleanTitle(r){
@@ -195,17 +200,24 @@ function loadMoreItems(){appendPage(document.getElementById('grid'));}
 
 /* ── 絞り込みUIの組み立て ── */
 /* 0件のカテゴリに「 0」と出さない（index.html 側の版） */
+/* モードで絞った母集合。chips やセレクトに出す件数が、実際に並ぶ数と
+   食い違わないようにこれを使う（品質優先だと財布は 1,766 ではなく 9 件） */
+function modePool(){
+  return MODES[uiMode].uufindsOnly?ALL.filter(p=>p.source==='uufinds'):ALL;
+}
 function buildChips(){
   const el=document.getElementById('chips');
+  const POOL=modePool();
   const cur=selCats.size?[...selCats][0]:'';
   const counts={};
-  ALL.forEach(p=>{if(p.type)counts[p.type]=(counts[p.type]||0)+1;});
+  POOL.forEach(p=>{if(p.type)counts[p.type]=(counts[p.type]||0)+1;});
   el.innerHTML='<button type="button" class="chip'+(cur?'':' on')+'" data-c="">\u3059\u3079\u3066</button>'
     +allCats.map(c=>'<button type="button" class="chip'+(c===cur?' on':'')+'" data-c="'+esc(c)+'">'
       +esc(CAT_JA[c]||c)+(counts[c]?' '+counts[c]:'')+'</button>').join('');
 }
 function buildBrandSel(){
-  const src=selCats.size?ALL.filter(p=>selCats.has(p.type)):ALL;
+  const POOL=modePool();
+  const src=selCats.size?POOL.filter(p=>selCats.has(p.type)):POOL;
   const n={};src.forEach(p=>{const b=p.brand||'';if(b)n[b]=(n[b]||0)+1;});
   const cur=selBrands.size?[...selBrands][0]:'';
   const el=document.getElementById('br');
@@ -214,7 +226,8 @@ function buildBrandSel(){
       +'>'+esc(b)+'\uff08'+n[b]+'\uff09</option>').join('');
 }
 function buildSellerSel(){
-  let src=selCats.size?ALL.filter(p=>selCats.has(p.type)):ALL;
+  const POOL=modePool();
+  let src=selCats.size?POOL.filter(p=>selCats.has(p.type)):POOL;
   if(selBrands.size)src=src.filter(p=>selBrands.has(p.brand||''));
   const n={};src.forEach(p=>{const s=p.seller||'';if(s)n[s]=(n[s]||0)+1;});
   const cur=selSellers.size?[...selSellers][0]:'';
@@ -231,6 +244,8 @@ function getFiltered(){
   const qcMin=Number(document.getElementById('qc').value)||0;
   const ch=document.getElementById('ch').value;
   let items=ALL.filter(p=>{
+    // 品質優先は uufinds から取った商品だけ（QC写真の枚数を持つのはこれだけ）
+    if(MODES[uiMode].uufindsOnly&&p.source!=='uufinds')return false;
     if(selCats.size&&!selCats.has(p.type))return false;
     if(selBrands.size&&!selBrands.has(p.brand||''))return false;
     if(selSellers.size&&!selSellers.has(p.seller||''))return false;
@@ -242,38 +257,35 @@ function getFiltered(){
     if(q&&!(cleanTitle(p.title)+' '+p.type+' '+(p.brand||'')+' '+(p.seller||'')).toLowerCase().includes(q))return false;
     return true;
   });
-  /* モードが選ばれているときは「並び」より優先する。
-     どちらも効いていると何順なのか分からなくなるので、
-     片方を触ったらもう片方は解除する（setMode と wireUI を見る）。 */
+  /* 並び。「並び」を明示したらそれが優先し、
+     『モードの順』のときはモードごとの順番にする。 */
+  const so=document.getElementById('so').value;
+  if(so==='qc')return [...items].sort((a,b)=>(Number(b.qc_photos)||0)-(Number(a.qc_photos)||0));
+  if(so==='pa')return [...items].sort((a,b)=>(Number(a.price_jpy)||1e12)-(Number(b.price_jpy)||1e12));
+  if(so==='pd')return [...items].sort((a,b)=>(Number(b.price_jpy)||0)-(Number(a.price_jpy)||0));
+  if(so==='nw')return [...items].sort((a,b)=>(b._i||0)-(a._i||0));
+  if(so==='rd')return shuffle(items);
+  if(NEW_MODE)return items;
   if(uiMode==='quality'){
-    // 枚数が同じなら高い方を前に。素材が良いものほど値が付く傾向
+    // QC写真の枚数が多い順。枚数が同じなら高い方を前に
+    // （素材が良いものほど値が付く傾向）
     return [...items].sort((a,b)=>{
       const qa=Number(a.qc_photos)||0,qb=Number(b.qc_photos)||0;
       if(qa!==qb)return qb-qa;
       return (Number(b.price_jpy)||0)-(Number(a.price_jpy)||0);
     });
   }
-  if(uiMode==='cospa'){
-    // QC写真1枚あたりの価格が安い順。枚数か価格が分からないものは
-    // 0点にして後ろへ回し、その中では安い順にする
-    const sc=p=>{
-      const q=Number(p.qc_photos)||0,y=Number(p.price_jpy)||0;
-      return (q&&y)?q/y:0;
-    };
-    return [...items].sort((a,b)=>{
-      const sa=sc(a),sb=sc(b);
-      if(sa!==sb)return sb-sa;
-      return (Number(a.price_jpy)||1e12)-(Number(b.price_jpy)||1e12);
-    });
-  }
-  const so=document.getElementById('so').value;
-  if(so==='qc')items=[...items].sort((a,b)=>(Number(b.qc_photos)||0)-(Number(a.qc_photos)||0));
-  else if(so==='pa')items=[...items].sort((a,b)=>(Number(a.price_jpy)||1e12)-(Number(b.price_jpy)||1e12));
-  else if(so==='pd')items=[...items].sort((a,b)=>(Number(b.price_jpy)||0)-(Number(a.price_jpy)||0));
-  else if(so==='nw')items=[...items].sort((a,b)=>(b._i||0)-(a._i||0));
-  else if(so==='rd')items=shuffle(items);
-  else if(!NEW_MODE)items=[...items].sort((a,b)=>(b.price_jpy?1:0)-(a.price_jpy?1:0));
-  return items;
+  // コスパ: QC写真1枚あたりの価格が安い順。枚数か価格が分からないものは
+  // 0点にして後ろへ回し、その中では安い順にする
+  const sc=p=>{
+    const q=Number(p.qc_photos)||0,y=Number(p.price_jpy)||0;
+    return (q&&y)?q/y:0;
+  };
+  return [...items].sort((a,b)=>{
+    const sa=sc(a),sb=sc(b);
+    if(sa!==sb)return sb-sa;
+    return (Number(a.price_jpy)||1e12)-(Number(b.price_jpy)||1e12);
+  });
 }
 function applyFilters(){
   pageItems=getFiltered();
@@ -283,9 +295,23 @@ function applyFilters(){
   document.getElementById('count').textContent=pageItems.length.toLocaleString();
   const grid=document.getElementById('grid');grid.innerHTML='';
   if(!pageItems.length){
+    // \u54c1\u8cea\u512a\u5148\u306f uufinds \u306e\u5546\u54c1\u3060\u3051\u306a\u306e\u3067\u3001\u30d6\u30e9\u30f3\u30c9\u3084\u30ab\u30c6\u30b4\u30ea\u306b\u3088\u3063\u3066\u306f
+    // 0\u4ef6\u306b\u306a\u308b\uff08116\u30d6\u30e9\u30f3\u30c9\u306e\u3046\u306127\u30d6\u30e9\u30f3\u30c9\u306f uufinds \u5546\u54c1\u3092\u6301\u305f\u306a\u3044\uff09\u3002
+    // \u884c\u304d\u6b62\u307e\u308a\u306b\u305b\u305a\u3001\u30b3\u30b9\u30d1\u306a\u3089\u4f55\u4ef6\u3042\u308b\u304b\u3092\u51fa\u3057\u3066\u8a98\u5c0e\u3059\u308b
+    let sub='<p class="sub">\u691c\u7d22\u8a9e\u3092\u77ed\u304f\u3059\u308b\u304b\u3001\u6761\u4ef6\u3092\u7de9\u3081\u3066\u307f\u3066\u304f\u3060\u3055\u3044</p>';
+    let btn='';
+    if(MODES[uiMode].uufindsOnly){
+      const save=uiMode;uiMode='cospa';
+      const n=getFiltered().length;uiMode=save;
+      if(n){
+        sub='<p class="sub">\u3053\u306e\u6761\u4ef6\u306b\u306f\u3001QC\u5199\u771f\u306e\u679a\u6570\u304c\u78ba\u8a8d\u3067\u304d\u308b\u5546\u54c1\u304c\u3042\u308a\u307e\u305b\u3093\u3002'
+          +'\u300c\u30b3\u30b9\u30d1\u300d\u306b\u5207\u308a\u66ff\u3048\u308b\u3068 '+n.toLocaleString()+' \u4ef6\u3042\u308a\u307e\u3059</p>';
+        btn='<button onclick="setMode(\'cospa\')" style="margin-right:8px">\u30b3\u30b9\u30d1\u3067\u898b\u308b</button>';
+      }
+    }
     grid.innerHTML='<div class="none"><p class="big">\ud83d\udd0d</p>'
       +'<p class="ttl">\u6761\u4ef6\u306b\u4e00\u81f4\u3059\u308b\u5546\u54c1\u304c\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f</p>'
-      +'<p class="sub">\u691c\u7d22\u8a9e\u3092\u77ed\u304f\u3059\u308b\u304b\u3001\u6761\u4ef6\u3092\u7de9\u3081\u3066\u307f\u3066\u304f\u3060\u3055\u3044</p>'
+      +sub+btn
       +'<button onclick="resetFilters()">\u6761\u4ef6\u3092\u30ea\u30bb\u30c3\u30c8</button></div>';
     return;
   }
@@ -300,8 +326,8 @@ function resetFilters(){
   document.getElementById('qc').value='0';
   document.getElementById('ch').value='';
   document.getElementById('so').value='default';
-  uiMode='std';
-  try{localStorage.setItem('pdra_mode','std');}catch(e){}
+  uiMode=DEFAULT_MODE;
+  try{localStorage.setItem('pdra_mode',DEFAULT_MODE);}catch(e){}
   if(typeof resetPageExtras==='function')resetPageExtras();
   buildModeBar();
   buildChips();buildBrandSel();buildSellerSel();applyFilters();
@@ -317,26 +343,21 @@ function buildModeBar(){
     +' title="'+esc(MODES[m].hint)+'"'
     +' aria-pressed="'+(m===uiMode?'true':'false')+'">'
     +esc(MODES[m].label)+'</button>').join('');
-  // 標準のときは説明を出さない（既定の挙動をわざわざ説明すると邪魔）
   const h=document.getElementById('mode-hint');
-  if(h){
-    h.textContent=uiMode==='std'?'':MODES[uiMode].hint;
-    h.style.display=uiMode==='std'?'none':'block';
-  }
+  if(h)h.textContent=MODES[uiMode].hint;
 }
 function setMode(m){
-  if(!MODES[m])return;
+  if(!MODES[m]||m===uiMode)return;
   uiMode=m;
-  // モードと「並び」が同時に効いていると何順か分からなくなる
-  const so=document.getElementById('so');
-  if(so&&m!=='std')so.value='default';
   try{localStorage.setItem('pdra_mode',m);}catch(e){}
-  buildModeBar();applyFilters();
+  // 品質優先は出す商品を絞るので、chips やセレクトの中身も変わる
+  buildModeBar();buildChips();buildBrandSel();buildSellerSel();applyFilters();
 }
 function restoreMode(){
-  let m='std';
-  try{m=localStorage.getItem('pdra_mode')||'std';}catch(e){}
-  uiMode=MODES[m]?m:'std';
+  let m=DEFAULT_MODE;
+  try{m=localStorage.getItem('pdra_mode')||DEFAULT_MODE;}catch(e){}
+  // 以前の 'std' が残っていても既定に落とす
+  uiMode=MODES[m]?m:DEFAULT_MODE;
   buildModeBar();
 }
 
@@ -361,15 +382,8 @@ function wireUI(){
     selSellers.clear();if(e.target.value)selSellers.add(e.target.value);
     applyFilters();
   });
-  ['qc','ch','p1','p2'].forEach(id=>
+  ['qc','ch','so','p1','p2'].forEach(id=>
     document.getElementById(id).addEventListener('change',applyFilters));
-  // 「並び」を触ったらモードは解除する（上と同じ理由）
-  document.getElementById('so').addEventListener('change',()=>{
-    if(uiMode!=='std'){uiMode='std';
-      try{localStorage.setItem('pdra_mode','std');}catch(e){}
-      buildModeBar();}
-    applyFilters();
-  });
   restoreMode();
 }
 
