@@ -2,6 +2,19 @@
 """
 fetch_prices.py — products.json に price_cny / price_jpy を付与する
 
+⚠ これは **価格が無い商品を埋めるだけ** のスクリプトで、既存の価格は更新しない。
+   対象は `price_cny is None` の商品のみ（run() を見ること）。
+   一度価格が付いた商品は二度と再取得されない。
+
+   そのため .github/workflows/daily_price_update.yml は名前に反して
+   「毎日の価格更新」をしていない。2026-07-09 以降コミットが止まったのは
+   埋められる商品が尽き、残り436件が取得に失敗し続けていたため。
+   差分が出ないので GitHub が 60日無活動でワークフローを自動停止した
+   （state=disabled_inactivity）。再有効化しても同じ436件を毎日失敗するだけ。
+
+   既存価格を実勢に合わせたい場合は、別途そのための仕組みが必要
+   （リポジトリ内に既存価格を更新するコードは存在しない）。
+
 戦略（優先順）:
   1. タイトル中の【Nyuan】パターン → 即時（16% / 547件）
   2. Weidian ページ Playwright → 53% / ~1784件
@@ -13,6 +26,10 @@ fetch_prices.py — products.json に price_cny / price_jpy を付与する
   python fetch_prices.py --limit 30   # 先頭N件でテスト
   python fetch_prices.py --dry-run    # 保存なし
   python fetch_prices.py --sync       # data/*.json にも反映
+  python fetch_prices.py --rate 24.09 # 為替APIが落ちているときにレートを明示
+
+取得できた価格には price_updated（UTCの日付）が入る。
+既存の価格には入っていない（いつ取ったか分からないため遡って入れない）。
 """
 
 import sys, io
@@ -26,23 +43,30 @@ from urllib.parse import urlparse, parse_qs, unquote
 import requests
 from playwright.async_api import async_playwright, Browser
 
+from fx_rate import fetch_cny_rates
+
 PRODUCTS_JSON = Path(__file__).parent / "products.json"
 DATA_DIR      = Path(__file__).parent / "data"
 SAVE_EVERY    = 100
 WORKERS       = 3
-CNY_TO_JPY    = 21.5
 
 # ── 為替 ─────────────────────────────────────────────────────────────
-def fetch_rates() -> float:
-    global CNY_TO_JPY
-    try:
-        r = requests.get("https://api.exchangerate-api.com/v4/latest/CNY", timeout=5)
-        rate = r.json()["rates"].get("JPY", CNY_TO_JPY)
-        CNY_TO_JPY = rate
-        print(f"[rate] 1 CNY = {rate:.2f} JPY")
-    except Exception:
-        print(f"[rate] fallback {CNY_TO_JPY} JPY")
-    return CNY_TO_JPY
+# レートの取得は fx_rate.py に集約した。取れなければ中止する。
+# 以前ここに CNY_TO_JPY = 21.5 のフォールバックがあり、API 障害中に走ると
+# 円価格が一斉に1割下がる形だった。経緯は fx_rate.py の docstring を見ること。
+def fetch_rates(override: float | None = None) -> float:
+    rate = fetch_cny_rates(override)["JPY"]
+    src  = "--rate で指定" if override is not None else "API"
+    print(f"[rate] 1 CNY = {rate:.2f} JPY （{src}）")
+    return rate
+
+def price_stamp() -> str:
+    """価格を取得した日（UTC, YYYY-MM-DD）。price_updated に入れる。
+
+    以前はどの価格がいつのものか追跡できなかった。既存の価格には入らない
+    （いつ取ったか分からないため）。これ以降に取得したぶんだけ記録される。
+    """
+    return time.strftime("%Y-%m-%d", time.gmtime())
 
 # ── URL ヘルパー ─────────────────────────────────────────────────────
 def platform(url: str) -> str:
@@ -221,8 +245,9 @@ async def fetch_kakobuy(kakobuy_url: str, browser: Browser) -> float | None:
         await ctx.close()
 
 # ── メインループ ─────────────────────────────────────────────────────
-async def run(products: list[dict], limit: int | None, dry_run: bool):
-    rate = fetch_rates()
+async def run(products: list[dict], limit: int | None, dry_run: bool,
+              rate_override: float | None = None):
+    rate = fetch_rates(rate_override)
 
     # Pass1対象: price_cny が null の全商品（purchase の有無問わずタイトルから試みる）
     title_targets = [
@@ -252,6 +277,7 @@ async def run(products: list[dict], limit: int | None, dry_run: bool):
             if not dry_run:
                 products[i]["price_cny"] = round(price, 2)
                 products[i]["price_jpy"] = round(price * rate)
+                products[i]["price_updated"] = price_stamp()
             title_hit += 1
             priced_by_title.add(i)
         else:
@@ -331,6 +357,7 @@ async def run(products: list[dict], limit: int | None, dry_run: bool):
                 if not dry_run:
                     products[i]["price_cny"] = round(price, 2)
                     products[i]["price_jpy"] = round(price * rate)
+                    products[i]["price_updated"] = price_stamp()
                 pw_success += 1
             else:
                 pw_fail += 1
@@ -389,11 +416,13 @@ def main():
     parser.add_argument("--limit",   type=int,         help="件数上限（テスト用）")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--sync",    action="store_true", help="data/*.json にも反映")
+    parser.add_argument("--rate",    type=float,
+                        help="CNY→JPY レートを明示（API障害時。例: --rate 24.09）")
     args = parser.parse_args()
 
     data     = json.load(open(PRODUCTS_JSON, encoding="utf-8"))
     products = data["products"]
-    asyncio.run(run(products, args.limit, args.dry_run))
+    asyncio.run(run(products, args.limit, args.dry_run, args.rate))
 
     if args.sync and not args.dry_run:
         print("\n[sync] data/ を更新中...")

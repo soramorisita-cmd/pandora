@@ -4,7 +4,7 @@ taobao直接スクレイプが失敗するセラー(unionkingdom等)向け。Kak
 import asyncio, re, json, argparse
 from pathlib import Path
 from playwright.async_api import async_playwright
-from fetch_prices import fetch_rates
+from fetch_prices import fetch_rates, price_stamp
 
 ROOT = Path(__file__).parent
 PRODUCTS = ROOT / "products.json"
@@ -62,6 +62,7 @@ async def main():
             if cny:
                 p["price_cny"] = round(cny, 2)
                 p["price_jpy"] = round(cny * rate)
+                p["price_updated"] = price_stamp()
                 stats["ok"] += 1
                 print(f"[{stats['n']}/{len(targets)}] OK ¥cny{cny} -> ¥{p['price_jpy']} {p.get('title','')[:34]}")
             else:

@@ -644,6 +644,106 @@ else:
     ok("生成ページ %d 枚すべてに配色の切り替えがある" % len(pages))
 
 
+# ───────────────────────────────────────────────
+print("\n[14] 為替レートの扱い（価格を黙って書き換えないか）")
+
+# なぜこれがあるか:
+#   fetch_prices.py と add_product.py が同じ fetch_rates() を別々に持っていて、
+#   どちらも「API が失敗したら定数 21.5 を使う」実装だった。21.5 は 2026-12-07 の
+#   実レート 24.09 に対して 10.8% 低い。price_jpy を書き換えるコードなので、
+#   API 障害中に走ると 19,000件以上の円価格が一斉に1割下がる。
+#   しかも旧実装は rates.get("JPY", 21.5) だったため、JPY が欠けた応答でも
+#   例外にならず「1 CNY = 21.50 JPY」と成功したように表示していた。
+#   取得は fx_rate.py に一本化し、取れなければ中止する形にした。
+
+SELF = "check_site.py"          # 自分の中の正規表現を拾わないため走査から外す
+PY = [f for f in sorted(glob.glob("*.py")) if f != SELF]
+
+
+def code_only(p):
+    """# のコメントと三重引用符の中身を外したソース。
+
+    直した経緯を説明するために「昔の悪いコード」をコメントや docstring に
+    引用してあるので、そのままだと検査が自分の説明文に反応して落ちる
+    （実際に落ちた）。取りこぼす側に転ぶのは構わないが、誤検知は困る。
+    """
+    s = read(p)
+    s = re.sub(r'"""[\s\S]*?"""', "", s)
+    s = re.sub(r"'''[\s\S]*?'''", "", s)
+    return re.sub(r"(?m)#.*$", "", s)
+
+if not os.path.exists("fx_rate.py"):
+    ng("fx_rate.py が無い（レート取得の一本化が消えている）")
+else:
+    ok("fx_rate.py がある")
+    try:
+        sys.path.insert(0, ROOT)
+        import importlib
+        import fx_rate
+        importlib.reload(fx_rate)
+    except Exception as e:
+        fx_rate = None
+        ng("fx_rate.py を読み込めない: %s" % e)
+
+    if fx_rate:
+        # override 経路なので通信しない
+        passed = []
+        for v in (0, 1.0, 14.9, 35.1, 2409.0, "abc", float("nan")):
+            try:
+                fx_rate.fetch_cny_rates(v)
+                passed.append(v)
+            except SystemExit:
+                pass
+        if passed:
+            ng("妥当でないレートを受け取ってしまう: %s" % (passed,))
+        else:
+            ok("範囲外・非数値・NaN のレートは中止する")
+
+        try:
+            got = fx_rate.fetch_cny_rates(24.09)["JPY"]
+            if got == 24.09:
+                ok("--rate で渡したレートはそのまま使う（通信しない）")
+            else:
+                ng("--rate のレートが変わった: %r" % got)
+        except SystemExit as e:
+            ng("妥当なレートまで中止した: %s" % e)
+
+# 各スクリプトが自前のフォールバック定数を持ち直していないこと
+for f in ("fetch_prices.py", "add_product.py"):
+    s = code_only(f)
+    if "from fx_rate import" not in s:
+        ng("%s が fx_rate を使っていない（レート取得が写し直されている）" % f)
+        continue
+    m = re.search(r"CNY_TO_JPY\s*=\s*([0-9]+(?:\.[0-9]+)?)", s)
+    if m:
+        ng("%s にレートの既定値 %s がある（API 失敗時に価格が狂う）" % (f, m.group(1)))
+    else:
+        ok("%s はレートの既定値を持たない" % f)
+
+# JPY が欠けた応答を黙って既定値で埋める形が無いこと
+silent = [f for f in PY if re.search(r"\.get\(\s*[\"']JPY[\"']\s*,", code_only(f))]
+if silent:
+    ng("JPY を既定値で埋めている（黙って壊れる）: %s" % "・".join(silent))
+else:
+    ok("JPY が無い応答を既定値で埋めている箇所は無い")
+
+# 価格を作る側は取得日（price_updated）を残すこと
+# 値を取って None かどうかを見る。`=\s*(?!None)` は \s* が0文字へ後戻りして
+# `= None` にも一致してしまう（実際に誤検知した）。
+WRITES = re.compile(r"\[[\"']price_jpy[\"']\]\s*=[ \t]*(\S+)")
+need = ["add_product.py"]
+for f in PY:
+    vals = WRITES.findall(code_only(f))
+    if any(v.rstrip(",)") != "None" for v in vals):
+        need.append(f)
+missing = sorted({f for f in need if "price_updated" not in code_only(f)})
+if missing:
+    ng("価格を入れているのに price_updated を残していない: %s" % "・".join(missing))
+else:
+    ok("価格を入れるスクリプトは price_updated を残す（%d 本）"
+       % len(sorted(set(need))))
+
+
 print("\n" + "=" * 58)
 if NG:
     print("★ %d 件が壊れている（OK %d 件）" % (len(NG), OK))

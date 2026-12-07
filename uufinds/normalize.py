@@ -17,7 +17,14 @@ sys.stdout.reconfigure(encoding="utf-8")
 BASE = "C:/Users/soram/uufinds"
 
 # ---- 設定 ----
-RATE    = 23.32    # CNY→JPY。実レートに合わせて変更すること
+# CNY→JPY。**3つ目のレート源**で、ここだけ手で書き換える運用になっている。
+# merge_uufinds.py が price_jpy を作るときに使う（あちらでは N.RATE）。
+# サイト本体は fx_rate.py が実レートを取る（取れなければ中止する）。ここは取らない。
+# この値を変えると次の merge で uufinds 商品の円価格が動くので、
+# 値上げ・値下げの判断を伴う。独断で変えないこと。
+# 2026-12-08 時点: ここは 23.32 / 実レートは 24.09。
+# 既存の全商品（yupoo 側も含む）の含意レート中央値も 23.32 で揃っている。
+RATE    = 23.32
 AFFCODE = "a235412"      # kakobuy のアフィリエイトコード。空ならリンクに付けない
 MIN_QC  = 0       # QC枚数の下限。品質重視なら 10 や 100 に上げる
 OUT_CSV = BASE + "/uufinds_sheet.csv"

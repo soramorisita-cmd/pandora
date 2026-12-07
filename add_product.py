@@ -1,4 +1,4 @@
-dir # -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 add_product.py
 ──────────────
@@ -23,12 +23,14 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
+from fx_rate import fetch_cny_rates
+
 # ─────────────────── 設定 ───────────────────
 DATA_DIR      = Path(__file__).parent / "data"
 PRODUCTS_JSON = Path(__file__).parent / "products.json"
 AFFCODE       = "a235412"
 KAKOBUY_BASE  = "https://www.kakobuy.com/item/details"
-CNY_TO_JPY    = 21.5
+CNY_TO_JPY    = None     # fetch_rates() が入れる。未取得のまま使うと require_rate() が止める
 CNY_TO_USD    = 0.138
 
 DATA_DIR.mkdir(exist_ok=True)
@@ -117,16 +119,31 @@ def classify(title: str) -> str:
     return "Other"
 
 # ─────────────────── 為替レート ───────────────────
+# 取得は fx_rate.py に集約した。取れなければ中止する（既定値へ落ちない）。
+# 以前は except で定数 21.5 を使っていたため、API 障害中に商品を追加すると
+# その商品だけ円価格が約1割安く入り、しかも警告1行しか出なかった。
+# 同じ実装が fetch_prices.py にも写してあったので1本にまとめた。
+# 経緯は fx_rate.py の docstring を見ること。
 def fetch_rates():
     global CNY_TO_JPY, CNY_TO_USD
-    try:
-        r = requests.get("https://api.exchangerate-api.com/v4/latest/CNY", timeout=5)
-        rates = r.json().get("rates", {})
-        CNY_TO_JPY = rates.get("JPY", CNY_TO_JPY)
-        CNY_TO_USD = rates.get("USD", CNY_TO_USD)
-        print(f"💱 為替: 1CNY = {CNY_TO_JPY:.1f}円 / {CNY_TO_USD:.4f}USD")
-    except:
-        print(f"⚠ 為替取得失敗 → デフォルト値使用")
+    rates = fetch_cny_rates()
+    CNY_TO_JPY = rates["JPY"]
+    if rates["USD"]:
+        CNY_TO_USD = rates["USD"]
+    print(f"💱 為替: 1CNY = {CNY_TO_JPY:.1f}円 / {CNY_TO_USD:.4f}USD")
+
+def require_rate() -> float:
+    """price_jpy を作る直前に呼ぶ。レート未取得なら書かずに止める。"""
+    if CNY_TO_JPY is None:
+        raise SystemExit(
+            "[ABORT] 為替レートを取得しないまま price_jpy を作ろうとしました。"
+            " fetch_rates() を先に呼ぶこと。"
+        )
+    return CNY_TO_JPY
+
+def price_stamp() -> str:
+    """価格を取得した日（UTC, YYYY-MM-DD）。fetch_prices.py と同じ形式。"""
+    return time.strftime("%Y-%m-%d", time.gmtime())
 
 # ─────────────────── URL処理 ───────────────────
 def extract_purchase_url(url: str) -> str:
@@ -921,7 +938,7 @@ def cmd_url():
 
         title     = title or f"{brand} {item_id}"
         ptype     = classify(title)
-        price_jpy = int(price_cny * CNY_TO_JPY) if price_cny else None
+        price_jpy = int(price_cny * require_rate()) if price_cny else None
 
         new_products.append({
             "seller":    seller,
@@ -937,6 +954,7 @@ def cmd_url():
             "image":     image or "",
             "price_cny": price_cny,
             "price_jpy": price_jpy,
+            "price_updated": price_stamp() if price_cny else None,
             "model":     None,
             "batch":     None,
         })
