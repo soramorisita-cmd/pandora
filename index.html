@@ -432,15 +432,6 @@ footer a{color:var(--accent-dark);text-decoration:none}
 </section>
 <div id="loading"><div class="spinner"></div><p>読み込み中...</p></div>
 <div id="app" style="display:none">
-  <!-- 新着商品セクション -->
-  <style>@media(max-width:768px){#new-arrivals-grid .card:nth-child(n+7){display:none}}</style>
-  <section id="new-arrivals" style="max-width:1430px;margin:0 auto;padding:20px 14px 4px">
-    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px">
-      <h2 style="font-size:20px;font-weight:800;letter-spacing:-.01em;color:var(--muted2);margin:0;display:flex;align-items:center;gap:8px">🆕 新着商品 <span style="font-size:11px;font-weight:700;color:#fff;background:var(--accent);padding:3px 10px;border-radius:999px;line-height:1">NEW</span></h2>
-      <a href="/catalog?new=1" style="font-size:12px;font-weight:700;color:var(--accent-dark);white-space:nowrap">全て見る →</a>
-    </div>
-    <div class="grid" id="new-arrivals-grid"></div>
-  </section>
   <!-- カテゴリタブバー (uufinds style) -->
   <!-- 絞り込み（uufinds と同じ chips + 1行バー） -->
   <div class="browse">
@@ -724,14 +715,22 @@ a{color:inherit;text-decoration:none}
 <script src="/catalog-ui.js"></script>
 <script>
 /* トップページ 固有の処理。絞り込みUIの共有部分は /catalog-ui.js */
-function renderNewArrivals(all){
-  const grid=document.getElementById('new-arrivals-grid');const sec=document.getElementById('new-arrivals');
-  if(!grid)return;
-  // products.json 末尾＝最新追加。画像ありのものを新しい順に最大12件
-  const newest=all.slice().reverse().filter(p=>p.image&&p.image!=='null'&&p.image.length>4).slice(0,12);
-  if(!newest.length){if(sec)sec.style.display='none';return;}
-  grid.innerHTML='';
-  newest.forEach((p,i)=>grid.appendChild(makeCard(p,i)));
+/* 一覧の先頭に固定する商品。/catalog-ui.js の pinFirst() から呼ばれる。
+   「新着商品」セクションを 2026-12-08 に畳み、出していた12件をここへ移した。
+   新しい順＝_i（products.json での位置）の大きい順。画像のあるものを12件。
+
+   **配列の順番に頼らないこと。** 旧 renderNewArrivals(prods) は引数がファイル順の
+   配列だったので .reverse() で最新が取れたが、ここに来る ALL は buildPageOrder()
+   がランダムに並べ替えた後の配列で、.reverse() しても最新にはならない。
+   実際それで一度、無関係な Yupoo 商品12件を「新着」として先頭に出していた。
+
+   数えるのは1回だけ（getFiltered は絞り込みごとに走る）。 */
+let _pins=null;
+function pinnedFirst(all){
+  if(_pins)return _pins;
+  _pins=all.filter(p=>p.image&&p.image!=='null'&&p.image.length>4)
+    .sort((a,b)=>(b._i||0)-(a._i||0)).slice(0,12);
+  return _pins;
 }
 function onHeroInput(val){
   const hint=document.getElementById('hero-hint');
@@ -766,7 +765,6 @@ async function init(){
     const types=new Set(ALL.map(p=>p.type).filter(Boolean));
     allCats=[...CAT_ORDER.filter(c=>types.has(c)),
              ...[...types].filter(c=>!CAT_ORDER.includes(c)).sort()];
-    renderNewArrivals(prods);
     buildChips();buildBrandSel();buildSellerSel();wireUI();applyFilters();
     document.getElementById('loading').style.display='none';
     document.getElementById('app').style.display='block';

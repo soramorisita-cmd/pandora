@@ -102,6 +102,8 @@ globalThis.__T = {
   getALL: () => ALL, getCats: () => allCats,
   order: buildPageOrder,
   CAT_ORDER,
+  pinFirst,
+  pinnedFirst: typeof pinnedFirst === 'function' ? pinnedFirst : null,
 };`;
   // init() の自動実行は外す（こちらから呼ぶ）
   eval(shared + '\n' + m[1].replace(/\ninit\(\);\s*$/, '\n') + EXPORT);
@@ -479,7 +481,84 @@ async function main() {
     check('知らない値は品質優先に落とす', T.getMode(), 'quality');
   }
 
-  // ── 6. 配色の切り替え（明/暗） ──
+  // ── 6. 先頭固定（旧「新着商品」セクション） ──
+  // 2026-12-08、トップの「新着商品」セクションを畳んで、出していた12件を
+  // 一覧の先頭へ移した。後ろの商品は下へ押しのけられる。
+  //
+  // 壊れ方が3通りあって、どれも件数だけでは見つからない:
+  //   1. ALL は buildPageOrder() で並べ替えられた後の配列なので、
+  //      .reverse() では最新が取れない（実際にやって、無関係な Yupoo 商品12件を
+  //      「新着」として先頭に出した）。_i の降順で取ること
+  //   2. 固定分はモードの絞り込みより後ろで足すので、重複除去を忘れると
+  //      コスパで同じ商品が2回出る
+  //   3. 絞っている間も固定してしまうと、検索語と無関係な12件が居座る
+  console.log(NL + '=== 先頭固定（旧「新着商品」） ===');
+  {
+    const { dom, T } = loadPage('index.html', '');
+    await T.init();
+    const ALL = T.getALL();
+    const pins = T.pinnedFirst(ALL);
+
+    check('固定するのは12件', pins.length, 12);
+    check('画像があるものだけ',
+      pins.every(p => p.image && p.image !== 'null' && p.image.length > 4), 'true');
+    // 新着は全部 uufinds 側。ここが false になったら _i の降順で取れていない
+    check('products.json の新しい方から取っている',
+      pins.every(p => !p.yupoo), 'true');
+    check('  並べ替え後の配列でも最新が取れる',
+      pins[0]._i === Math.max(...ALL.filter(
+        p => p.image && p.image !== 'null' && p.image.length > 4).map(p => p._i || 0)),
+      'true');
+
+    // 既定（品質優先 = Yupoo のみ）でも固定分は出る。
+    // セクションだった頃もモードのバーより上で常に出ていたので、そこは変えない
+    check('既定は品質優先', T.getMode(), 'quality');
+    let r = T.getFiltered();
+    check('先頭12件が固定の12件',
+      r.slice(0, 12).every((p, i) => p === pins[i]), 'true');
+    check('13件目以降は Yupoo だけ（モードは効いている）',
+      r.slice(12).every(p => p.yupoo), 'true');
+    check('件数は Yupoo件数 + 12',
+      r.length, ALL.filter(p => p.yupoo).length + 12);
+
+    // コスパは母集合に新着が元から居るので、重複除去が効いていないと増える
+    T.forceMode('cospa');
+    r = T.getFiltered();
+    check('コスパでも先頭12件が固定の12件',
+      r.slice(0, 12).every((p, i) => p === pins[i]), 'true');
+    check('コスパで重複しない（件数 = 全件）', r.length, ALL.length);
+    check('  同じ商品が2回出ていない', new Set(r).size, r.length);
+
+    // 絞っている間・並びを明示した間は固定しない
+    const noPin = (label, set) => {
+      set();
+      const q = T.getFiltered();
+      check(label, q.slice(0, 12).some(p => pins.includes(p)), 'false');
+    };
+    noPin('検索中は固定しない', () => { dom.els.search.value = 'nike'; });
+    noPin('QC枚数で絞っている間は固定しない', () => {
+      dom.els.search.value = ''; dom.els.qc.value = '10';
+    });
+    noPin('価格で絞っている間は固定しない', () => {
+      dom.els.qc.value = '0'; dom.els.p2.value = '5000';
+    });
+    noPin('並びを明示したら固定しない', () => {
+      dom.els.p2.value = ''; dom.els.so.value = 'pa';
+    });
+    dom.els.so.value = 'default';
+    check('条件を戻すと固定が復活する', T.getFiltered()[0] === pins[0], 'true');
+
+    // セクションの残骸が無いこと
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    check('new-arrivals の残骸が無い', /new-arrivals/.test(html), 'false');
+    // 語そのものは経緯の説明コメントに出てくるので、定義と呼び出しだけ見る
+    check('renderNewArrivals の定義が無い',
+      /function\s+renderNewArrivals/.test(html), 'false');
+    check('renderNewArrivals の呼び出しが無い',
+      /^\s*renderNewArrivals\(/m.test(html), 'false');
+  }
+
+  // ── 7. 配色の切り替え（明/暗） ──
   // CSS と head の script が噛み合っているかを、ファイルの中身で見る。
   // 実際の見た目は見られないので、崩れる条件を構造で押さえる。
   console.log(NL + '=== 配色の切り替え（明/暗） ===');

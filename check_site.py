@@ -212,7 +212,12 @@ for p in ("index.html", "catalog.html"):
         js_all = read("catalog-ui.js") + "\n" + js
     defined = set(re.findall(r"(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(", js_all))
     defined |= set(re.findall(r"(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(", js_all))
-    called = set(re.findall(r"(?<![.\w$])([a-z_$][\w$]*)\s*\(", js))
+    # コメントは呼び出しではない。経緯の説明で消した関数名に触れただけで
+    # 「定義のない関数を呼ぶ」と誤検知していた（2026-12-08、renderNewArrivals）。
+    # 文字列リテラルは残す（onclick="..." を組み立てている箇所があるため）。
+    js_code = re.sub(r"/\*[\s\S]*?\*/", " ", js)
+    js_code = re.sub(r"(?m)^\s*//.*$", "", js_code)
+    called = set(re.findall(r"(?<![.\w$])([a-z_$][\w$]*)\s*\(", js_code))
     # onclick= / oninput= など markup からの呼び出しも見る
     for ev in re.findall(r'on\w+="([^"]+)"', s):
         called |= set(re.findall(r"(?<![.\w$])([a-z_$][\w$]*)\s*\(", ev))

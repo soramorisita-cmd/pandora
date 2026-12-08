@@ -257,11 +257,13 @@ function getFiltered(){
   if(so==='pd')return [...items].sort((a,b)=>(Number(b.price_jpy)||0)-(Number(a.price_jpy)||0));
   if(so==='nw')return [...items].sort((a,b)=>(b._i||0)-(a._i||0));
   if(so==='rd')return shuffle(items);
-  if(NEW_MODE)return items;
+  // 以降は「モードの順」。ページが先頭固定を持っていればここで差し込む。
+  // 並びを明示したとき（上の5つ）には効かせない
+  if(NEW_MODE)return pinFirst(items);
   if(MODES[uiMode].randomOrder){
     // ランダム。ただし _r は読み込み時に固定した鍵なので、
     // 絞り込みを変えても残った商品の相対順は変わらない
-    return [...items].sort((a,b)=>(a._r||0)-(b._r||0));
+    return pinFirst([...items].sort((a,b)=>(a._r||0)-(b._r||0)));
   }
   // コスパ: QC写真1枚あたりの価格が安い順。枚数か価格が分からないものは
   // 0点にして後ろへ回し、その中では安い順にする
@@ -269,11 +271,38 @@ function getFiltered(){
     const q=Number(p.qc_photos)||0,y=Number(p.price_jpy)||0;
     return (q&&y)?q/y:0;
   };
-  return [...items].sort((a,b)=>{
+  return pinFirst([...items].sort((a,b)=>{
     const sa=sc(a),sb=sc(b);
     if(sa!==sb)return sb-sa;
     return (Number(a.price_jpy)||1e12)-(Number(b.price_jpy)||1e12);
-  });
+  }));
+}
+
+/* ── 先頭に固定する商品 ──
+   ページ側が pinnedFirst(ALL) を定義していたら、その商品を一覧の先頭へ置き、
+   後ろの商品を下へ押しのける。トップページの「新着商品」セクションを
+   2026-12-08 に畳んで、出していた12件をここに移した。
+
+   モードの絞り込みより後ろで足しているのは意図的。新着は全部 uufinds 側で、
+   既定の「品質優先」は Yupoo の商品だけなので、絞りに任せると消える。
+   セクションだった頃もモードのバーより上にあって常に出ていたので、
+   「そのまま移す」とはモードに関係なく出し続けることを指す。
+
+   何かで絞っているときは効かせない。検索語を入れたのに無関係な新着が
+   先頭に居座ると邪魔になるだけ。
+   重複は参照の同一性で落とす（items は ALL から filter/sort で作られるので
+   同じオブジェクトが入っている）。_i での照合は _i が無い商品で崩れる。 */
+function pinFirst(items){
+  if(typeof pinnedFirst!=='function')return items;
+  if(selCats.size||selBrands.size||selSellers.size)return items;
+  if((document.getElementById('search').value||'').trim())return items;
+  if(numVal('p1')!==null||numVal('p2')!==null)return items;
+  if(Number(document.getElementById('qc').value)||0)return items;
+  if(document.getElementById('ch').value)return items;
+  const pins=pinnedFirst(ALL)||[];
+  if(!pins.length)return items;
+  const seen=new Set(pins);
+  return pins.concat(items.filter(p=>!seen.has(p)));
 }
 function applyFilters(){
   pageItems=getFiltered();
