@@ -104,12 +104,15 @@ footer a{color:var(--accent);text-decoration:none}
 <footer>
   <div>PANDORA</div>
   <div style="margin-top:10px;color:var(--muted)">これはレプリカの購入を推奨するものではありません</div>
-  <div style="margin-top:6px">Powered by <a href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy</a></div>
+  <div style="margin-top:6px">Powered by <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy</a></div>
 </footer>
 
+<script src="/oopbuy-link.js"></script>
 <script>
 const AGENTS=[
-  {name:"Kakobuy",color:"#4ade80",build:(url,aff)=>`https://www.kakobuy.com/item/details?url=${enc(url)}&affcode=${aff}`},
+  // Oopbuy は ?url= で元URLを包む形式を持たないので、商品IDを取り出して組み立てる
+  // （/oopbuy-link.js）。招待コードもそこにあるため aff は渡さない。
+  {name:"Oopbuy",color:"#4ade80",build:(url)=>toOopbuyLink(url)},
   {name:"Superbuy",color:"#60a5fa",build:(url)=>`https://www.superbuy.com/en/page/buy/?url=${enc(url)}`},
   {name:"Wegobuy",color:"#f472b6",build:(url)=>`https://www.wegobuy.com/en/page/buy/?url=${enc(url)}`},
   {name:"Sugargoo",color:"#fb923c",build:(url)=>`https://www.sugargoo.com/#/home/productDetail?productLink=${enc(url)}`},
@@ -131,7 +134,9 @@ function badgeClass(p){return{taobao:"badge-taobao",weidian:"badge-weidian","168
 async function copyText(text,btn){try{await navigator.clipboard.writeText(text);btn.textContent="コピー済 ✓";btn.classList.add("copied");setTimeout(()=>{btn.textContent="コピー";btn.classList.remove("copied")},1800)}catch{btn.textContent="Error"}}
 function convert(){
   const raw=document.getElementById("inp").value;
-  const aff="a235412";
+  // Kakobuy 時代のアフィリエイトコード。Oopbuy の招待コードは
+  // /oopbuy-link.js が持っているのでここでは渡さない。他社向けに残してある。
+  const aff="";
   const err=document.getElementById("err");
   if(!raw.trim()){err.textContent="URLを入力してください";return}
   err.textContent="";
@@ -147,6 +152,8 @@ function convert(){
   container.innerHTML="";container.style.display="flex";
   AGENTS.forEach(agent=>{
     const link=agent.build(original,aff);
+    // Oopbuy は商品IDが読めないURLで '' を返す。空のカードを並べない。
+    if(!link)return;
     const card=document.createElement("div");card.className="agent-card";
     card.innerHTML=`<div class="agent-dot" style="background:${agent.color}"></div><span class="agent-name">${agent.name}</span><span class="agent-url">${link}</span><div class="card-actions"><button class="btn-sm" onclick="window.open('${link}','_blank')">開く</button><button class="btn-sm" onclick="copyText('${link.replace(/'/g,"\\'")}',this)">コピー</button></div>`;
     container.appendChild(card);

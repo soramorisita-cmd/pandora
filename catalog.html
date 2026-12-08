@@ -230,7 +230,7 @@ a{color:inherit;text-decoration:none}
       <button class="theme-btn" id="theme-btn" type="button" onclick="toggleTheme()" aria-label="配色を切り替える">🌙</button>
       </nav>
     </div>
-    <div class="hint" id="catalog-search-hint">購入リンクを検出しました。Enter で Kakobuy の商品ページを開きます</div>
+    <div class="hint" id="catalog-search-hint">購入リンクを検出しました。Enter で Oopbuy の商品ページを開きます</div>
     <div class="chips" id="chips"></div>
     <div class="bar">
       <div class="modes" id="modes" role="group" aria-label="並べ方のモード"></div>
@@ -260,6 +260,7 @@ a{color:inherit;text-decoration:none}
   <div class="grid" id="grid"></div>
   <div class="note" id="note"></div>
 </div>
+<script src="/oopbuy-link.js"></script>
 <script src="/catalog-ui.js"></script>
 <script>
 /* /catalog 固有の処理。絞り込みUIの共有部分は /catalog-ui.js */
@@ -290,7 +291,8 @@ function onCatalogSearchInput(val){
 function doCatalogSearch(){
   const val=(document.getElementById('catalog-search').value||'').trim();
   if(!val)return;
-  if(isShopLink(val)){window.open(toKakobuyLink(val),'_blank','noopener');return}
+  /* 商品IDが読めない形では toOopbuyLink が '' を返す。貼られたURLをそのまま開く。 */
+  if(isShopLink(val)){const u=toOopbuyLink(val);window.open(u||val,'_blank','noopener');return}
   document.getElementById('search').value=val;
   applyFilters();
 }
@@ -339,7 +341,7 @@ async function init(){
       '\u5168 '+ALL.length.toLocaleString()+' \u4ef6 \u30fb \u4fa1\u683c\u306f 1 CNY = 21 \u5186 \u3067\u6563\u7b97\uff08\u53c2\u8003\u5024\uff09\u3002'
       +'QC\u5199\u771f\u306e\u679a\u6570\u306f\u4ee3\u884c\u696d\u8005\u304c\u5b9f\u969b\u306b\u767a\u6ce8\u51e6\u7406\u3057\u305f\u969b\u306b\u751f\u6210\u3055\u308c\u308b\u305f\u3081\u3001'
       +'\u591a\u3044\u307b\u3069\u5b9f\u969b\u306b\u58f2\u308c\u3066\u3044\u308b\u5546\u54c1\u3067\u3059\uff08\u679a\u6570\u304c\u5206\u304b\u308b\u306e\u306f\u4e00\u90e8\u306e\u5546\u54c1\u306e\u307f\uff09\u3002<br>'
-      +'\u8cfc\u5165\u30ea\u30f3\u30af\u306f <a href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy</a> \u7d4c\u7531\u3067\u3059\u3002'
+      +'\u8cfc\u5165\u30ea\u30f3\u30af\u306f <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy</a> \u7d4c\u7531\u3067\u3059\u3002'
       +' \u30fb <a href="/">\u30c8\u30c3\u30d7</a> \u30fb <a href="/popular/">\u4eba\u6c17</a> \u30fb <a href="/luxury/">LUXURY</a>'
       +' \u30fb <a href="/search">\u5546\u54c1\u691c\u7d22</a> \u30fb <a href="/tools">\u30c4\u30fc\u30eb</a>';
     document.getElementById('loading').style.display='none';

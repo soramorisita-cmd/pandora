@@ -21,11 +21,16 @@ build_static.py — PR1 SSG ビルドスクリプト
 
 import json, re, sys, io, os, argparse, time
 from pathlib import Path
-from urllib.parse import urlparse, parse_qs, quote
+from urllib.parse import urlparse, quote
 
 # 配色・比例拡縮・px→unit 変換は 1 箇所（fluid_css.py）に持つ。
 # catalog.html / index.html も同じものを使う。写してはいけない（§32.3）。
 from fluid_css import UI_UNIT_CSS, TOKENS_CSS, fluidize, fluidize_html
+
+# 購入リンクも 1 箇所（oopbuy.py）に持つ。2026-12-08 に Kakobuy から
+# Oopbuy へ総入れ替えした。招待コードとクエリ文字列の出どころはそこだけ。
+import oopbuy
+from oopbuy import OOPBUY_HOME
 
 # スクリプトとして走るときだけ stdout を差し替える。
 # import されたときにやると、呼んだ側のラッパーが参照を失って回収され、
@@ -74,7 +79,7 @@ footer a{color:var(--accent)}
 
 SHARED_CSS = "\n" + UI_UNIT_CSS + TOKENS_CSS + fluidize(_SHARED_CSS_RAW)
 
-NAV_HTML = """\
+NAV_HTML = f"""\
 <nav>
   <div class="nav-inner">
     <a class="nav-logo" href="/">PANDORA<span>REPS</span></a>
@@ -83,12 +88,12 @@ NAV_HTML = """\
     <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
     <a class="nav-link" href="/search">商品検索</a>
     <a class="nav-link" href="/tools">ツール</a>
-    <a class="nav-link" href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy</a>
+    <a class="nav-link" href="{OOPBUY_HOME}" target="_blank" rel="noopener">Oopbuy</a>
     <button class="theme-btn" id="theme-btn" type="button" onclick="toggleTheme()" aria-label="配色を切り替える">🌙</button>
   </div>
 </nav>"""
 
-FOOTER_HTML = '<footer>PANDORA &nbsp;·&nbsp; <a href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy で購入</a></footer>\n<script src="/click-tracker.js" defer></script>'
+FOOTER_HTML = f'<footer>PANDORA &nbsp;·&nbsp; <a href="{OOPBUY_HOME}" target="_blank" rel="noopener">Oopbuy で購入</a></footer>\n<script src="/click-tracker.js" defer></script>'
 
 CAT_JA = {
     "Other": "その他",
@@ -365,7 +370,7 @@ def make_card_html(p, link_to_product=True):
     title  = clean_title(p.get("title",""))
     price  = fmt_price(p)
     cny    = fmt_cny(p)
-    buy    = esc(p.get("kakobuy") or p.get("purchase") or "#")
+    buy    = esc(oopbuy.buy_link(p) or "#")
     qc_url = qc_link(p)
     qc     = esc(qc_url)
     brand  = esc(p.get("brand",""))
@@ -503,7 +508,7 @@ def build_product_pages(products, out_dir):
         brand  = p.get("brand","")
         ptype  = p.get("type","")
         price  = fmt_price(p)
-        buy    = p.get("kakobuy") or p.get("purchase") or ""
+        buy    = oopbuy.buy_link(p)
         qc     = qc_link(p)
         qc_label = "Yupoo" if (p.get("yupoo") or "").strip() else "UUFinds"
         img    = abs_img(p.get("image",""))
@@ -611,7 +616,7 @@ def build_product_pages(products, out_dir):
     </div>
     <h1 class="product-title">{esc(title)}</h1>
     {f'<div class="product-price">{price}</div>' if price else ''}
-    {f'<a class="btn-primary" href="{esc(buy)}" target="_blank" rel="noopener">Kakobuyで見る →</a>' if buy else ''}
+    {f'<a class="btn-primary" href="{esc(buy)}" target="_blank" rel="noopener">Oopbuyで見る →</a>' if buy else ''}
     {f'<a class="btn-secondary" href="{esc(qc)}" target="_blank" rel="noopener">QC写真を見る ({qc_label})</a>' if qc else ''}
     <a class="back-link" href="/catalog?cat={esc(ptype)}">&larr; {esc(ptype)} を全部見る</a>
   </div>
@@ -878,7 +883,7 @@ async function renderPopular(period){{
 
     if(!pop.items || pop.items.length === 0){{
       const noData = period === 'all' ? 'まだクリックデータがありません' : 'この期間のクリックデータがまだありません';
-      grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><h2>' + noData + '</h2><p>カタログから商品を見て、Kakobuy・QCリンクをクリックするとランキングに反映されます。</p></div>';
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><h2>' + noData + '</h2><p>カタログから商品を見て、購入・QCリンクをクリックするとランキングに反映されます。</p></div>';
       status.textContent = '';
       return;
     }}
@@ -1061,7 +1066,10 @@ def build_luxury_page(products, out_dir):
     FEATURED_MAX = 96
     pools = {}
     for brand, items in by_brand.items():
-        pool = [p for p in items if p.get("image") and p["image"] != "null" and p.get("kakobuy")]
+        # Oopbuy に変換できたものだけを注目商品にする。元URLへ落ちた商品
+        # （商品IDが読めなかった約3%）をトップに出しても報酬にならないため。
+        pool = [p for p in items
+                if p.get("image") and p["image"] != "null" and oopbuy.to_oopbuy(oopbuy.source_url(p))]
         if pool:
             pools[brand] = pool
     order = sorted(pools, key=lambda b: -len(pools[b]))  # 件数の多いブランド順
@@ -1214,7 +1222,7 @@ def patch_index(products):
     by_cat = defaultdict(list)
     for p in products:
         t = p.get("type","")
-        if p.get("image") and p["image"] != "null" and p.get("kakobuy") and t:
+        if p.get("image") and p["image"] != "null" and t and oopbuy.to_oopbuy(oopbuy.source_url(p)):
             by_cat[t].append(p)
     cats_sorted = [c for c in CAT_ORDER if c in by_cat] + [c for c in by_cat if c not in CAT_ORDER]
     featured = []
@@ -1298,18 +1306,30 @@ def split_products_json(products, updated):
     """
     data/cat/{type_slug}.json を生成する。
     catalog.html が ?cat=TYPE の時だけこれをフェッチ → 初回転送量を大幅削減。
-    - purchase フィールドは kakobuy と重複するため除外（-9% サイズ）
+    - purchase / kakobuy は除外し、代わりに oopbuy（購入リンク）を入れる
     - price_cny も除外（price_jpy に変換済み）
+
+    kakobuy を外して oopbuy を入れる理由（2026-12-08）:
+      以前は purchase を外して kakobuy を残していた（-9% サイズ）。kakobuy は
+      元URLを ?url= に包んでいたので、catalog-ui.js の channelOf() はそこから
+      元URLを取り出して仕入先（Weidian/Taobao/Tmall/1688）を判定できた。
+      Oopbuy のリンクは元URLを含まないので同じ手が使えない。そこで仕入先は
+      ビルド時に 1 文字（c）に畳んでここで渡す。purchase を戻す（+9%）より軽い。
+      c を落とすと仕入先の絞り込みが黙って全部「該当なし」になる。
     """
     from collections import defaultdict
     cat_dir = ROOT / "data" / "cat"
     cat_dir.mkdir(parents=True, exist_ok=True)
 
-    EXCLUDE = {"purchase", "price_cny"}
+    EXCLUDE = {"purchase", "price_cny", "kakobuy"}
     by_cat = defaultdict(list)
     for p in sorted(products, key=lambda p: 0 if p.get("price_jpy") else 1):
         cat = p.get("type") or "other"
         slim = {k: v for k, v in p.items() if k not in EXCLUDE}
+        slim["oopbuy"] = oopbuy.buy_link(p)
+        letter = oopbuy.channel_letter(p)
+        if letter:
+            slim["c"] = letter
         by_cat[cat].append(slim)
 
     sizes = []
@@ -1405,29 +1425,27 @@ def generate_lookup_json(products: list):
             p.get("price_jpy") or "",
             p.get("weight_g") or "",
             p.get("volume_cm") or "",
-            p.get("kakobuy") or "",
-            p.get("purchase") or "",
+            oopbuy.buy_link(p),
+            oopbuy.source_url(p),
         ]
         yupoo = p.get("yupoo", "")
         if yupoo:
             m = re.search(r'/albums?/(\d+)', yupoo)
             if m:
                 by_album[m.group(1)] = row
+        # 商品ID索引。weidian/taobao/tmall/1688 の読み取りは oopbuy.source_of に
+        # まとめた（Oopbuy のリンクを作るのに同じ解析が要るので、2 つ持たない）。
+        # purchase が空で kakobuy だけの商品 1,334 件もこれで索引に入る。
+        got = oopbuy.source_of(oopbuy.source_url(p))
+        if got:
+            by_item[got[1]] = row
+
         purchase = p.get("purchase", "")
         if purchase:
             try:
                 parsed = urlparse(purchase)
-                qs     = parse_qs(parsed.query)
                 netloc = parsed.netloc.lower()
-                if "weidian.com" in netloc:
-                    item_id = (qs.get("itemID") or qs.get("id") or [None])[0]
-                    if item_id:
-                        by_item[item_id] = row
-                elif "taobao.com" in netloc or "tmall.com" in netloc:
-                    item_id = qs.get("id", [None])[0]
-                    if item_id:
-                        by_item[item_id] = row
-                elif "jadeship.com" in netloc:
+                if "jadeship.com" in netloc:
                     # jadeship universal link: /item/{weidian|taobao|1688}/{id}
                     m = re.search(r'/item/(?:weidian|taobao|1688)/(\w+)', parsed.path)
                     if m:
@@ -1450,7 +1468,7 @@ def generate_lookup_json(products: list):
             "b": p.get("brand","") or "",
             "i": p.get("image","") or "",
             "p": p.get("price_jpy"),
-            "k": p.get("kakobuy","") or "",
+            "k": oopbuy.buy_link(p),
             "y": yupoo,
         }
     (ROOT / "data" / "popular-lookup.json").write_text(

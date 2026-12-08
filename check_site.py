@@ -232,10 +232,14 @@ for p in ("index.html", "catalog.html"):
         ng("%s に <script> が無い" % p)
         continue
     js = m.group(1)
-    # /catalog-ui.js を読み込むページは、そこで定義された関数も使える
+    # <script src="/xxx.js"> で読み込んでいるファイルの関数も使える。
+    # 以前は catalog-ui.js だけを名指ししていたが、2026-12-08 に
+    # oopbuy-link.js を足したとき取りこぼした（この検査が実際に落ちた）。
+    # 名指しをやめて、ページが読み込んでいるものを全部見る。
     js_all = js
-    if "catalog-ui.js" in s and os.path.exists("catalog-ui.js"):
-        js_all = read("catalog-ui.js") + "\n" + js
+    for src in re.findall(r'<script[^>]+src="/([^"?]+\.js)"', s):
+        if os.path.exists(src):
+            js_all = read(src) + "\n" + js_all
     defined = set(re.findall(r"(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(", js_all))
     defined |= set(re.findall(r"(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(", js_all))
     # コメントは呼び出しではない。経緯の説明で消した関数名に触れただけで
@@ -1057,6 +1061,188 @@ else:
             ok("生成ページ %d 件すべてに拡縮の定義がある" % len(smp))
 
 
+
+
+# ── 16. 購入リンク（Oopbuy 移行、2026-12-08） ────────────────────────
+print("\n[16] 購入リンクが Oopbuy になっているか")
+
+# Oopbuy の商品リンクの形。oopbuy.py / oopbuy-link.js の両方がこれを作る。
+OOP_SHAPE = re.compile(
+    r"^https://oopbuy\.com/product/(WEIDIAN|TAOBAO|1688)/(\d+)"
+    r"\?&inviteCode=([A-Z0-9]+)&goodsInviteCode=\3&sourceChannel=41&idp=1$")
+
+# (a) 招待コードとクエリ文字列が Python と JS で一字も違わないか。
+#     ここがずれると片方のページだけ報酬が付かない。気づけない種類の事故。
+try:
+    pys = read("oopbuy.py")
+    jss = read("oopbuy-link.js")
+    m_py = re.search(r'INVITE_CODE\s*=\s*"([^"]+)"', pys)
+    m_js = re.search(r"OOPBUY_QUERY\s*=\s*'([^']+)'", jss)
+    m_pyq = re.search(r'OOPBUY_QUERY\s*=\s*\(\s*\n?\s*"([^"]+)"', pys)
+    if not (m_py and m_js and m_pyq):
+        ng("oopbuy.py / oopbuy-link.js から招待コードを読み取れない")
+    else:
+        code = m_py.group(1)
+        py_q = m_pyq.group(1).replace("%s", code)
+        js_q = m_js.group(1)
+        if py_q != js_q:
+            ng("クエリ文字列が Python と JS でずれている:\n"
+               "       py=%s\n       js=%s" % (py_q, js_q))
+        elif "goodsInviteCode=" + code not in js_q:
+            # goodsInviteCode が無いとクリックが「リンク報酬」として
+            # 記録されない（Oopbuy の goods-details.js の実測）
+            ng("goodsInviteCode が招待コードと一致しない: %s" % js_q)
+        else:
+            ok("招待コードとクエリ文字列が Python と JS で一致（%s）" % code)
+except FileNotFoundError as e:
+    ng("購入リンクの正本が無い: %s" % e)
+
+# (b) どのページにも kakobuy の URL が残っていないか。
+#     コメントは落とす（経緯の説明で kakobuy.com に触れているため）。
+#     search.html は「古い Kakobuy リンクを貼られたら読む」互換があるので、
+#     判定は "kakobuy.com/" を href/建てている URL として持つかどうかで見る。
+bad = []
+for p in SURFACES + GENERATED + ["tools.html", "converter.html", "admin.html",
+                                 "catalog-ui.js", "oopbuy-link.js", "oopbuy.py",
+                                 "build_static.py"]:
+    if not os.path.exists(p):
+        continue
+    s = nocomment(read(p))
+    if p.endswith(".py"):
+        # Python の docstring も落とす。oopbuy.py は移行の経緯として
+        # 旧 Kakobuy の URL 形式そのものを書いているため、落とさないと
+        # 自分の説明文で落ちる（この型の誤検知は今日で3度目）。
+        s = re.sub(r'"""[\s\S]*?"""', " ", s)
+    for m in re.finditer(r'https?://(?:www\.)?kakobuy\.com[^"\'\s<>`]*', s):
+        bad.append("%s: %s" % (p, m.group(0)[:60]))
+if bad:
+    ng("kakobuy.com のリンクが残っている: %s" % "・".join(bad[:6]))
+else:
+    ok("どの面にも kakobuy.com のリンクは無い")
+
+# (c) toOopbuyLink などを呼ぶページは /oopbuy-link.js を読み込んでいるか。
+#     読み込み忘れると、商品URLを貼ったときに何も起きない（例外で止まる）。
+bad = []
+for p in ["index.html", "catalog.html", "search.html", "converter.html", "admin.html"]:
+    if not os.path.exists(p):
+        continue
+    s = read(p)
+    uses = re.search(r"\b(toOopbuyLink|oopbuyParse|oopbuySourceUrl|oopbuyChannelLetter)\s*\(", s)
+    loads = 'src="/oopbuy-link.js"' in s
+    if uses and not loads:
+        bad.append("%s が %s を使うのに /oopbuy-link.js を読んでいない" % (p, uses.group(1)))
+if bad:
+    ng("・".join(bad))
+else:
+    ok("変換を使うページはすべて /oopbuy-link.js を読み込む")
+
+# (d) 生成物の購入リンクが全部この形か。形が崩れても見た目は変わらないので
+#     機械で見るしかない。19,217 枚を全部読むと遅いので抜き取りにしてある。
+#     捕まえたいのは「生成側の書式がずれた」という全ページに出る壊れ方で、
+#     それなら抜き取りで必ず当たる（oopbuy.py の書式を実際に崩して確認した）。
+#     1 枚だけ壊れている場合は当たらないが、全ページ同じ経路で作るので
+#     そういう壊れ方はしない。
+pats = glob.glob("products/*.html")
+if pats:
+    random.seed(16)
+    smp = random.sample(pats, min(120, len(pats)))
+    bad, n_link = [], 0
+    for p in smp:
+        s = read(p)
+        for m in re.finditer(r'class="btn-(?:buy|primary)" href="([^"]+)"', s):
+            u = m.group(1).replace("&amp;", "&")
+            if "oopbuy.com" not in u:
+                continue  # 変換できず元URLに落ちた商品（約0.4%）
+            n_link += 1
+            if not OOP_SHAPE.match(u):
+                bad.append("%s: %s" % (os.path.basename(p), u[:90]))
+    if bad:
+        ng("生成ページの購入リンクの形が違う: %s" % "・".join(bad[:3]))
+    else:
+        ok("生成ページの購入リンク %d 本すべてが Oopbuy の形（%d 枚を抜き取り）"
+           % (n_link, len(smp)))
+
+# (e) catalog.html が読む data/cat/*.json に oopbuy と c があるか。
+#     oopbuy が無いと購入ボタンのリンク先が消え、c が無いと仕入先の
+#     絞り込みが黙って全件0になる（どちらも画面を見ただけでは気づかない）。
+cats = glob.glob("data/cat/*.json")
+if not cats:
+    ng("data/cat/*.json が無い（ビルドしていない）")
+else:
+    tot = n_oop = n_c = 0
+    kk = 0
+    no_letter = []
+    for f in cats:
+        for it in json.loads(read(f))["products"]:
+            tot += 1
+            # oopbuy は「変換できなければ元URLを入れる」ので、空でないことは
+            # Oopbuy のリンクである証拠にならない。ホストで見る。
+            is_oop = (it.get("oopbuy") or "").startswith("https://oopbuy.com/")
+            if is_oop:
+                n_oop += 1
+                if it.get("c"):
+                    n_c += 1
+                else:
+                    no_letter.append(it.get("oopbuy", "")[:70])
+            if "kakobuy" in it:
+                kk += 1
+    if kk:
+        ng("data/cat に kakobuy 項目が %d 件残っている（容量の無駄）" % kk)
+    elif tot == 0:
+        ng("data/cat に商品が無い")
+    else:
+        rate = 100.0 * n_oop / tot
+        # Oopbuy は商品IDを要求するので 100% にはならない。
+        # 2026-12-08 の実測は 99.60%。これを大きく下回ったら
+        # URL の読み取りが壊れている。
+        if rate < 99.0:
+            ng("購入リンクが付いた商品が %.2f%% しかない（%d/%d）。"
+               "URL の読み取りが壊れていないか確かめること" % (rate, n_oop, tot))
+        elif no_letter:
+            ng("Oopbuy のリンクがあるのに仕入先の文字（c）が無い商品が %d 件: %s"
+               % (len(no_letter), no_letter[0]))
+        else:
+            ok("data/cat の購入リンク %.2f%%（%d/%d）・仕入先の文字も全件"
+               % (rate, n_oop, tot))
+
+# (f) 短縮リンクの展開表が全部の短縮リンクを覆っているか。
+#     足りないぶんは購入リンクが作れず元URLに落ちる（報酬が付かない）。
+if os.path.exists("products.json") and os.path.exists("shortlinks.json"):
+    try:
+        import oopbuy as _oop
+        prods = json.loads(read("products.json"))["products"]
+        table = json.loads(read("shortlinks.json"))
+        missing = set()
+        for p in prods:
+            for u in (p.get("purchase", ""), _oop.inner_url(p.get("kakobuy", ""))):
+                if u and "k.youshop10.com" in u and not table.get(u):
+                    missing.add(u)
+        if missing:
+            ng("短縮リンク %d 件が shortlinks.json に無い。"
+               "python resolve_shortlinks.py を走らせること" % len(missing))
+        else:
+            ok("短縮リンク %d 件すべて展開済み（shortlinks.json）" % len(table))
+    except Exception as e:
+        ng("短縮リンクの確認に失敗: %s" % e)
+
+# (g) 価格を取るスクリプトは kakobuy の項目を読み続けること。
+#     products.json の kakobuy は「購入リンク」ではなく
+#     「価格を読みに行くページ」として使っている。消すと毎日の
+#     価格更新が静かに止まる。
+bad = []
+for p in ("fetch_prices.py", "fetch_kb_prices.py"):
+    if os.path.exists(p) and 'kakobuy' not in read(p):
+        bad.append(p)
+if bad:
+    ng("価格取得が kakobuy を見なくなっている: %s"
+       "（products.json の kakobuy は価格スクレイプ用。消さない）" % "・".join(bad))
+else:
+    ok("価格取得は kakobuy のページを読み続けている（価格の出どころ）")
+
+
+# 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が
+# 報告されないまま sys.exit(1) で打ち切られ、落ちていないときは
+# 終了コードも 0 になる。項目16 を追記したとき実際にそうなった。
 print("\n" + "=" * 58)
 if NG:
     print("★ %d 件が壊れている（OK %d 件）" % (len(NG), OK))

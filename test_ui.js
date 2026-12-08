@@ -71,8 +71,14 @@ function loadPage(file, search, seed) {
     if (c[1].includes('function init(')) { m = c; break; }
   }
   if (!m) throw new Error(file + ' に init() を持つ <script> が無い');
-  // ブラウザと同じ順で読む: 共有ファイル → ページ固有のインライン
-  const shared = /catalog-ui\.js/.test(html) ? rd('catalog-ui.js') : '';
+  // ブラウザと同じ順で読む: 共有ファイル → ページ固有のインライン。
+  // ファイル名を名指しせず、ページの <script src="/xxx.js"> を順番どおりに
+  // 読む（2026-12-08 に oopbuy-link.js が増えたとき名指しだと取りこぼした）。
+  const shared = [...html.matchAll(/<script[^>]+src="\/([^"?]+\.js)"/g)]
+    .map((c) => c[1])
+    .filter((f) => f !== 'click-tracker.js' && fs.existsSync(path.join(ROOT, f)))
+    .map(rd)
+    .join('\n');
 
   const dom = makeDom();
   global.document = dom.document;
@@ -104,11 +110,38 @@ globalThis.__T = {
   CAT_ORDER,
   pinFirst,
   pinnedFirst: typeof pinnedFirst === 'function' ? pinnedFirst : null,
-};`;
+  prepData,
+};
+
+// build_static.py の split_products_json が data/cat/*.json を書くときに
+// 足している項目（oopbuy・c）を、products.json から同じ手順で作る。
+// ブラウザは必ずこの形で受け取るので、これを作らずに数えると
+// 本番に無い経路を測ることになる（短縮リンク 479 件分ずれる）。
+// 短縮リンクの展開表は Python 側（oopbuy.py）しか読まない。
+// ブラウザは c が入った状態で受け取るので読む必要がないため。
+function prepData(items, short) {
+  for (const p of items) {
+    let src = String(p.purchase || '');
+    if (!/^https?:/i.test(src)) {
+      const m = String(p.kakobuy || '').match(/[?&]url=([^&]+)/);
+      src = m ? decodeURIComponent(m[1]) : '';
+    }
+    const u = short[src] || src;
+    p.oopbuy = toOopbuyLink(u);
+    const c = oopbuyChannelLetter(u);
+    if (c) p.c = c;
+  }
+}`;
   // init() の自動実行は外す（こちらから呼ぶ）
   eval(shared + '\n' + m[1].replace(/\ninit\(\);\s*$/, '\n') + EXPORT);
+  // 1 回だけ。21,284件×2ページ×全ケース分やると目に見えて遅くなる。
+  if (!_prepped && globalThis.__T.prepData) {
+    globalThis.__T.prepData(raw, SHORTLINKS);
+    _prepped = true;
+  }
   return { dom, T: globalThis.__T };
 }
+let _prepped = false;
 
 // ── 判定 ──────────────────────────────────────
 const NL = String.fromCharCode(10);
@@ -127,6 +160,11 @@ if (!fs.existsSync(DATA)) {
 }
 const raw = JSON.parse(fs.readFileSync(DATA, 'utf8')).products;
 raw.forEach((p, i) => { p._i = i; });
+
+// 短縮リンク（k.youshop10.com/xxxx）の展開表。resolve_shortlinks.py が作る。
+// prepData が使う。無くても落ちない（その分 Weidian の件数が減る）。
+const SL = path.join(ROOT, 'shortlinks.json');
+const SHORTLINKS = fs.existsSync(SL) ? JSON.parse(fs.readFileSync(SL, 'utf8')) : {};
 
 const JA_WORDS = ['財布', '腕時計', '帽子', '刺繍'];
 
@@ -151,9 +189,19 @@ const CASES = [
 // 消した絞り込みの件数も記録として残す。戻すときはこの値に戻るはず。
 //   QC写真1枚以上 2020 / QC写真10枚以上 1418 /
 //   価格5,000円以下 8134 / 価格1万〜3万 3799
+// 仕入先 Weidian は 2026-12-08 の Oopbuy 移行で 13925 → 14092 に増えた。
+// 内訳を全部数えて確かめてある（商品は 1 件も増減していない）:
+//   +169  mulebuy.com/product?id=...&platform=WEIDIAN が読めるようになった。
+//         旧判定はホスト名の部分一致だけで、他社エージェントのリンクは
+//         weidian.com を含まないので取りこぼしていた。
+//   +2    `https://https://weidian.com/...` のスキーム2重を直した
+//         （oopbuy.py / oopbuy-link.js の normalize）。
+//   -2    `d.weidian.com/weidian-pc/...item/edit` を外した。
+//         これは Weidian の出品者管理画面で、商品ページではない。
+//         旧判定は weidian.com を含むだけで w に数えていた。
 const BASELINE = {
   '条件なし': 21284, '検索「財布」': 1766, '検索「腕時計」': 55, '検索「nike」': 2096,
-  '仕入先 Weidian': 13925, '仕入先 Taobao': 6207, '仕入先 1688': 715,
+  '仕入先 Weidian': 14092, '仕入先 Taobao': 6207, '仕入先 1688': 715,
 };
 
 function setBar(dom, o) {

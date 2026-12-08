@@ -11,7 +11,7 @@
 ### 1. コミット前に検査を走らせる
 
 ```
-python check_site.py     # 85項目。中で node test_ui.js（152項目）も呼ぶ
+python check_site.py     # 92項目。中で node test_ui.js（152項目）も呼ぶ
 ```
 
 落ちたら直すまでコミットしない。同じ正規表現が3ファイルに写してあって
@@ -29,6 +29,7 @@ python check_site.py     # 85項目。中で node test_ui.js（152項目）も�
 | `index.html` の件数 | `patch_counts()` / `patch_index()` |
 | `products/` `category/` `brand/` `luxury/` `popular/` | `build_static.py` |
 | `catalog.html` / `index.html` / `search.html` の配色とカードCSS | `sync_shared_css()` |
+| 購入リンク（全ページ・`data/cat/*.json`・`product-lookup.json`） | `oopbuy.py` → `build_static.py` |
 
 CSS やテンプレートを触ったら `python build_static.py` で再生成する。
 
@@ -126,6 +127,32 @@ qc_photos は uufinds の 2,020件にしか無い。
   行送りと枠高には下限が無いため。uufinds 自身も同じ挙動。直すなら
   `card_css()` の `.card-title` の `line-height` と `height` にも `max()` を足す
 
+## 購入リンク（2026-12-08 に Kakobuy から Oopbuy へ総入れ替え）
+
+- **正本は `oopbuy.py`（Python）と `oopbuy-link.js`（ブラウザ）の2つだけ。**
+  招待コード `LAWWFQBZ7` とクエリ文字列を他の場所に書かない。
+  検査項目16(a) が両方を読んで突き合わせる。片方だけ直すと
+  **報酬が付かないのに画面は正常に見える**
+- 形は
+  `https://oopbuy.com/product/<WEIDIAN|TAOBAO|1688>/<商品ID>?&inviteCode=…&goodsInviteCode=…&sourceChannel=41&idp=1`。
+  `?` の直後の `&` は見本どおり。**整えない**
+- `goodsInviteCode` を落とさないこと。これが無いとクリックが
+  「リンク報酬の共有」として記録されない（Oopbuy の商品ページの実測）
+- Kakobuy のように `?url=` で包む入口は Oopbuy に**無い**。商品IDが必要。
+  **読めないものを推測で埋めない。** 元の商品URLに落とす（34件）
+- `/foundry/OFFICIAL/<ID>` は Oopbuy 自社在庫の形。PANDORA の商品には使えない
+- **`products.json` の `kakobuy` 項目を消さないこと。** これは購入リンクではなく
+  「価格を読みに行くページ」。消すと毎日の価格更新が静かに止まる（検査項目16(g)）
+- `data/cat/*.json` の **`c`（仕入先1文字）を落とさないこと。**
+  落とすと仕入先の絞り込みが黙って全件0になる（検査項目16(e)）。
+  Oopbuy のリンクには元URLが入っていないので、ビルド時に畳むしかない
+- `shopify_export.py` の `get_item_id()` は `oopbuy.source_of` に**統合しない**。
+  `make_handle()` が使っていて、ハンドルが変わると Shopify で商品が重複する
+- 短縮リンク `k.youshop10.com` は `shortlinks.json`（`resolve_shortlinks.py` が作る）。
+  `products.json` の `purchase` は書き換えない — 再スクレイプで黙って失われる
+- `toOopbuyLink` などを使うページは `<script src="/oopbuy-link.js">` を読むこと
+  （検査項目16(c)）
+
 ## 触ってはいけないもの
 
 - `D:\pandora` — 16コミット古い別の複製。こちらの `D:\pandora-main` を使う
@@ -142,4 +169,7 @@ qc_photos は uufinds の 2,020件にしか無い。
   SyntaxError
 - `<head>` に `<script>` を足すと「最初の script を取る」実装が全部壊れる。
   `function init(` を持つ方だと明示して探す
-- デプロイのファイル数は 19,474 / 20,000（無料枠の上限）
+- `check_site.py` の要約（`すべて通った` を出すところ）は**必ずファイルの最後**。
+  途中に置くと、それより下の検査の NG が報告されず終了コードも 0 になる。
+  項目16 を追記したとき実際にそうなった
+- デプロイのファイル数は 19,478 / 20,000（無料枠の上限）

@@ -259,6 +259,170 @@ STALE は「この色が残っていたら駄目」という後ろ向きの検�
 `--bg` `--s2` `--s3` `--border` `--border2` `--pill` が無彩色（RGB の幅 2 未満）
 または色相 236〜258° の外に出たら落とす。`--s1` と文字色は白・無彩色のままなので対象外。
 
+## 購入リンク — Kakobuy から Oopbuy へ（2026-12-08）
+
+正本は **`oopbuy.py`（Python）と `oopbuy-link.js`（ブラウザ）の2つだけ**。
+招待コードとクエリ文字列はこの2つにしか書かない。検査項目16(a) が両方を読んで
+突き合わせている（片方だけ直すと報酬が付かないのに画面は正常に見える）。
+
+### 形
+
+```
+https://oopbuy.com/product/<WEIDIAN|TAOBAO|1688>/<商品ID>?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1
+```
+
+`?` の直後の `&` は**わざと**残してある。利用者が示した見本どおりの並び。
+Oopbuy 側は名前でパラメータを読む（`getQueryString`）ので消しても動くはずだが、
+報酬がかかっているので一字も変えない。
+
+`goodsInviteCode` は `inviteCode` と同じ値を入れる。これが無いとクリックが
+「リンク報酬の共有」として記録されない。Oopbuy の商品ページの実測:
+
+```js
+is_link_commission_shareuser: d("goodsInviteCode") ? "是" : "否"
+```
+
+### Kakobuy と何が違うのか
+
+Kakobuy は元URLを丸ごと包むだけだった:
+
+```
+https://www.kakobuy.com/item/details?url=<元URLをURLエンコード>&affcode=a235412
+```
+
+元URLの形を一切気にせず機械的に変換でき、短縮リンクでも通った（Kakobuy 側が
+開いて解決していた）。**Oopbuy にその入口は無い。** 商品IDが必要。
+`oopbuy.com` の配信JS（`DRviewNH.index.*.js`）のルーター実測:
+
+```js
+{path:"product", children:[{path:":channel/:spuNo", name:"goods-details-seo-friends"}]}
+{path:"foundry", children:[{path:":channel/:spuNo", name:"foundry-details-seo-friends"}]}
+```
+
+商品ページ（`BL-X7QFp.goods-details.*.js`）:
+
+```js
+init(){ this.detailQuery.spuNo   = this.$route.params.spuNo;
+        this.detailQuery.channel = E[this.$route.params.channel] || this.$route.params.channel; }
+```
+
+`E` は同じ束にある対応表で、両方向ある:
+
+| URL の値 | API の値 |
+|---|---|
+| `0` | `1688` |
+| `1` | `TAOBAO` |
+| `2` | `WEIDIAN` |
+| `3` | `JD` |
+
+`E[...] || params.channel` なので `/product/2/<ID>` でも `/product/WEIDIAN/<ID>` でも
+同じページに着く。**名前の方**を採った（見本が名前形で、名前は API の列挙値そのもの）。
+数字に変えるなら `oopbuy.py` の `OOPBUY_ITEM` と `oopbuy-link.js` の `toOopbuyLink`
+の2行だけ。
+
+### `/foundry/OFFICIAL/...` は使えない
+
+利用者が示した見本は `https://oopbuy.com/foundry/OFFICIAL/261208296698?...` だった。
+これは **Oopbuy 自社在庫**の商品で、channel が `OFFICIAL` / `VIPS` / `OUTLETS`、
+ID は Oopbuy が自分で振った `spuNo`（ルーターでは `/aikucun/:channel/:spuNo` と
+同じ部品）。PANDORA が持っているのは Weidian / Taobao / 1688 の商品URLなので、
+そこから `OFFICIAL` の `spuNo` は**導けない**。
+見本の**クエリ文字列はそのまま使い、パスだけ `/product/<プラットフォーム>/` にした**。
+
+### 変換できた率
+
+| | 件数 |
+|---|---|
+| data/cat の商品 | 19,779 |
+| Oopbuy のリンクが付いた | **19,701（99.61%）** |
+| 元URLへ落ちた（商品IDが読めない） | 34 |
+| リンク自体が無い | 44 |
+
+落ちたものは**元の商品URLをそのまま出す**。報酬は付かないが商品は合っている。
+間違った商品に飛ばすより良い。推測で商品IDを作らない。
+検査項目16(e) が 99% を下回ったら落ちる（URLの読み取りが壊れた合図）。
+
+### 短縮リンク `k.youshop10.com`（479件）
+
+Weidian の短縮リンクには商品IDが入っていない。Kakobuy は包むだけだったので
+通っていたが、Oopbuy では変換できない。`resolve_shortlinks.py` で1回だけ
+リダイレクトを追って `shortlinks.json` に入れ、commit してある（479/479 成功）。
+
+**`products.json` の `purchase` は書き換えない。** Yupoo の再スクレイプ
+（`add_seller.py` / `merge_data.py`）が元の短縮リンクを書き戻したとき、
+黙って失われるため。表を別に持てば再適用できる。
+検査項目16(f) が表の取りこぼしを見る。
+
+### `products.json` の `kakobuy` 項目は消していない
+
+これは**購入リンクではなく「価格を読みに行くページ」**として使っている
+（`fetch_prices.py` / `fetch_kb_prices.py` が `kakobuy_auth.json` の
+セッションで開く）。消すと毎日の価格更新が静かに止まる。
+検査項目16(g) がこれを縛る。`purchase` が空で `kakobuy` だけ埋まっている商品が
+1,334件あり、そこからも元URLを取り出している。
+
+### `data/cat/*.json` の中身が変わった
+
+以前は「`purchase` を外して `kakobuy` を残す」で -9% サイズだった。
+`kakobuy` は元URLを `?url=` に包んでいたので、`catalog-ui.js` の `channelOf()` が
+そこから仕入先（Weidian / Taobao / Tmall / 1688）を判定できた。
+**Oopbuy のリンクは元URLを含まない**ので同じ手が使えない。そこで:
+
+- `kakobuy` を外し、`oopbuy`（購入リンク）を入れる — ほぼ同じ長さ
+- 仕入先をビルド時に1文字 `c`（`w`/`t`/`m`/`a`）に畳んで渡す
+
+`c` を落とすと**仕入先の絞り込みが黙って全部0件になる**。画面を見ただけでは
+気づかない。検査項目16(e) が `c` の欠落を見る。
+Tmall は Oopbuy では TAOBAO に畳まれるが、絞り込みの選択肢には残っているので
+`c` では別に持っている（192件）。
+
+### 仕入先 Weidian の件数が 13,925 → 14,092 に増えた理由
+
+商品は1件も増減していない。全部数えて確かめた内訳:
+
+| | 件数 | 何が起きたか |
+|---|---|---|
+| +169 | mulebuy | `mulebuy.com/product?id=...&platform=WEIDIAN` が読めるようになった。旧判定はホスト名の部分一致だけで、他社エージェントのリンクは `weidian.com` を含まないので取りこぼしていた |
+| +2 | スキーム2重 | `https://https://weidian.com/...` を直した（`normalize`）。そのままではブラウザでも開けない壊れたリンクだった |
+| -2 | 出品者管理画面 | `d.weidian.com/weidian-pc/...item/edit` を外した。商品ページではない。旧判定は `weidian.com` を含むだけで数えていた |
+
+`test_ui.js` の BASELINE にこの内訳を書いてある。
+
+### 他社エージェント（Superbuy / Wegobuy / Sugargoo）
+
+`search.html` / `converter.html` のエージェント一覧には残してある。これらは
+`?url=` で包む形なので元URLが必要で、Oopbuy のリンクからは
+`oopbuySourceUrl()` で元URLを組み直している。
+Oopbuy は商品IDが読めないと `''` を返すので、その行は出さない。
+
+### 古い Kakobuy のリンクは「入力として」受ける
+
+`search.html` は利用者が古い Kakobuy のURLを貼ったときも商品IDを読む
+（`oopbuyParse` が `?url=` の中をもう一度見る）。これは互換のための
+**読み取り**で、こちらが出すリンクではない。検査項目16(b) は
+「kakobuy.com の URL を出していないか」を見ているので、これとは衝突しない。
+
+### Shopify 側はまだ古い
+
+`shopify_export.py` は直した（本文のリンクと、メタフィールドを
+`custom.kakobuy_url` → `custom.oopbuy_url`）。ただし:
+
+- Shopify 側に `custom.oopbuy_url` の定義を作る必要がある
+- テーマが `custom.kakobuy_url` を参照していたら直す必要がある
+- **すでに出品済みの商品のリンクは古いまま。** 書き戻しは `writeback_api.py`
+  （このリポジトリの外）
+
+`get_item_id()` は**直していない**。これは `make_handle()` が使う。
+ハンドルが変わるとすでに Shopify にある商品と別物になり、再インポートで
+重複する。親切に見えても `oopbuy.source_of` に統合してはいけない。
+
+### 確かめていないこと
+
+`/product/WEIDIAN/<ID>` が実際に商品ページを出すところまでは**見ていない**。
+Oopbuy は Vue の SPA で、HTML を取っても題名しか返らず、商品APIは署名を要求する。
+ブラウザ拡張がつながらなかったため、ルーターのコードから導いたところまで。
+リンクを1本クリックすれば分かる。
+
 ## Cloudflare Pages の設定
 
 Workers & Pages → pandora → Settings → Build
@@ -411,7 +575,7 @@ rate = r.json()["rates"].get("JPY", CNY_TO_JPY)   # ← 旧（危険）
 python check_site.py
 ```
 
-**85項目**（2026-12-08 時点）。壊れていたら終了コード1。中で `node test_ui.js`（152項目）も
+**92項目**（2026-12-08 時点）。壊れていたら終了コード1。中で `node test_ui.js`（152項目）も
 呼ぶ（node が無ければその項目だけ飛ばす）。
 
 検査する内容:
@@ -433,6 +597,7 @@ python check_site.py
 | 13 | 配色の切り替えが4つの面と生成ページに入っているか | 「配色の切り替え」の節 |
 | 14 | 為替レートを黙って既定値で埋めていないか・取得日を残すか | 「価格は誰も更新していない」の節 |
 | 15 | 比例拡縮の式・実測寸法・マーカーの同期・計測用クラス名 | 「uufinds の実測レイアウト」の節 |
+| 16 | 購入リンクが Oopbuy になっているか・招待コードが Python と JS で一致するか | 「購入リンク」の節。ずれると報酬が付かないのに画面は正常に見える |
 
 項目15の中身（9つ）:
 

@@ -16,6 +16,9 @@ products.json → Shopify 商品インポートCSV 変換
 import json, re, csv, argparse, sys, urllib.parse
 from pathlib import Path
 
+# 購入リンクの出どころ。2026-12-08 に Kakobuy から Oopbuy へ入れ替えた。
+import oopbuy
+
 ROOT = Path(__file__).parent
 PRICE_MARKUP = 2500  # 元値(JPY)への加算額
 
@@ -30,7 +33,7 @@ _PRODUCT_FIELDS = [
     "Title", "Body (HTML)", "Vendor", "Product Category", "Type", "Tags",
     "Published", "Status", "Image Src", "Image Position", "Image Alt Text",
     "Metafield: custom.weidian_url [single_line_text_field]",
-    "Metafield: custom.kakobuy_url [single_line_text_field]",
+    "Metafield: custom.oopbuy_url [single_line_text_field]",
     "Metafield: custom.yupoo_url [single_line_text_field]",
 ]
 
@@ -46,7 +49,7 @@ COLUMNS = [
     "Image Src", "Image Position", "Image Alt Text", "Variant Image",
     "Status",
     "Metafield: custom.weidian_url [single_line_text_field]",
-    "Metafield: custom.kakobuy_url [single_line_text_field]",
+    "Metafield: custom.oopbuy_url [single_line_text_field]",
     "Metafield: custom.yupoo_url [single_line_text_field]",
 ]
 
@@ -59,6 +62,10 @@ def slugify(s):
 
 def get_item_id(p):
     """itemID を purchase → kakobuy(URLデコード) の順に抽出。
+
+    **oopbuy.source_of に寄せないこと。** これは make_handle が使う。
+    ハンドルが変わると、すでに Shopify に出ている商品と別物になり、
+    再インポートで重複する。従って親切に見えても統合してはいけない。
 
     対応: weidian itemID= / /weidian/<id> / taobao・1688 の ?id=・&id=。
     weidian形式を優先し、無ければ taobao系 id= を拾う。
@@ -241,7 +248,8 @@ def build_body(p):
     typ    = esc_html(typ_raw)
     seller = esc_html(p.get("seller", ""))
     wd = esc_html(p.get("purchase", "") or "")
-    kb = esc_html(p.get("kakobuy", "") or "")
+    # 2026-12-08 までは kakobuy のリンクをそのまま載せていた
+    ob = esc_html(oopbuy.buy_link(p))
     yp = esc_html(p.get("yupoo", "") or "")
     emoji = TYPE_EMOJI.get(typ_raw.upper(), "🏷️")
     try:
@@ -252,8 +260,8 @@ def build_body(p):
 
     # CONTENTS の購入リンク行
     content_rows = ""
-    if kb:
-        content_rows += f"""<div class="pd-content-row"><span class="pd-content-icon">🔎</span><div><div><a href="{kb}" target="_blank" rel="nofollow noopener">Kakobuy参考リンク（価格比較用）</a></div><div class="pd-content-sub">単品だと送料割高 — 当店はセラー直仕入れで送料を圧縮</div></div></div>"""
+    if ob:
+        content_rows += f"""<div class="pd-content-row"><span class="pd-content-icon">🔎</span><div><div><a href="{ob}" target="_blank" rel="nofollow noopener">Oopbuy参考リンク（価格比較用）</a></div><div class="pd-content-sub">単品だと送料割高 — 当店はセラー直仕入れで送料を圧縮</div></div></div>"""
     if wd:
         content_rows += f"""<div class="pd-content-row"><span class="pd-content-icon">🔗</span><div><div><a href="{wd}" target="_blank" rel="nofollow noopener">工場直売リンク（Weidian）</a></div><div class="pd-content-sub">仕入れ元の商品ページ</div></div></div>"""
     content_rows += """<div class="pd-content-row"><span class="pd-content-icon">💬</span><div><div>限定Discordコミュニティ招待</div><div class="pd-content-sub">情報共有 · 質問対応 · 商品検索BOT提供</div></div></div>"""
@@ -392,7 +400,7 @@ def to_rows(p, insurance=False):
         r["Published"] = "TRUE"
         r["Status"] = "active"
         r["Metafield: custom.weidian_url [single_line_text_field]"] = p.get("purchase", "")
-        r["Metafield: custom.kakobuy_url [single_line_text_field]"] = p.get("kakobuy", "")
+        r["Metafield: custom.oopbuy_url [single_line_text_field]"] = oopbuy.buy_link(p)
         r["Metafield: custom.yupoo_url [single_line_text_field]"] = p.get("yupoo", "")
 
     skus = p.get("skus") or []

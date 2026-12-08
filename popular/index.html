@@ -160,7 +160,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
     <a class="nav-link" href="/search">商品検索</a>
     <a class="nav-link" href="/tools">ツール</a>
-    <a class="nav-link" href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy</a>
+    <a class="nav-link" href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy</a>
     <button class="theme-btn" id="theme-btn" type="button" onclick="toggleTheme()" aria-label="配色を切り替える">🌙</button>
   </div>
 </nav>
@@ -175,7 +175,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   <p class="sub" id="status">読み込み中...</p>
   <div class="grid" id="popular-grid"></div>
 </div>
-<footer>PANDORA &nbsp;·&nbsp; <a href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy で購入</a></footer>
+<footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/click-tracker.js" defer></script>
 <script>
 const POP_LOOKUP = { data: null };
@@ -200,7 +200,7 @@ async function renderPopular(period){
 
     if(!pop.items || pop.items.length === 0){
       const noData = period === 'all' ? 'まだクリックデータがありません' : 'この期間のクリックデータがまだありません';
-      grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><h2>' + noData + '</h2><p>カタログから商品を見て、Kakobuy・QCリンクをクリックするとランキングに反映されます。</p></div>';
+      grid.innerHTML = '<div class="empty" style="grid-column:1/-1"><h2>' + noData + '</h2><p>カタログから商品を見て、購入・QCリンクをクリックするとランキングに反映されます。</p></div>';
       status.textContent = '';
       return;
     }

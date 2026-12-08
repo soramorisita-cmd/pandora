@@ -82,7 +82,11 @@ function cleanTitle(r){
 function extractJPY(p){const j=p.price_jpy;if(j&&!['undefined','null',''].includes(String(j).trim())){const n=parseInt(String(j).replace(/[^0-9]/g,''));if(!isNaN(n))return'¥'+n.toLocaleString()}const m=String(p.title||'').match(/[¥￥]([\d,]+)\s*cny/i);if(m)return'¥'+Math.round(parseInt(m[1].replace(',',''))*21).toLocaleString();return''}
 function extractCNY(p){const c=p.price_cny;if(c&&!['undefined','null',''].includes(String(c).trim())){const n=parseFloat(String(c));if(!isNaN(n)&&n>0)return Math.round(n)+'元'}return''}
 function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
-function toKakobuyLink(raw){let u=raw.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;return'https://www.kakobuy.com/item/details?url='+encodeURIComponent(u)+'&affcode=a235412'}
+/* 貼り付けられた商品URLを Oopbuy のリンクに直す toOopbuyLink() は
+   /oopbuy-link.js にある。この変換を要るページが4枚（index / catalog /
+   search / converter）あり、Kakobuy 時代はそれぞれに写しがあったのを 1 枚に集めた。
+   このファイルを読むページは /oopbuy-link.js も先に読む必要がある
+   （check_site.py がそれを見ている）。 */
 /* URL 形式は index.html 側の広い版を採る（catalog 側は2形式しか見ていなかった） */
 function isShopLink(s){return/(weidian\.com|taobao\.com|1688\.com|jd\.com|shop\d+\.v\.weidian)/i.test(s)||/^https?:\/\/(weidian|item\.taobao|detail\.1688|shop\d+\.v\.weidian)/i.test(s)}
 
@@ -104,18 +108,20 @@ function buildPageOrder(all){
 /* ── 仕入先（データに項目が無いので purchase の URL から引く） ── */
 /* numVal(id) はここにあった。価格の絞り込み（#p1 / #p2）専用の読み取りで、
    2026-12-08 に価格と QC枚数の絞り込みを消したとき使う側が無くなった。 */
+/* 仕入先はビルド時に 1 文字（p.c）へ畳んである。2026-12-08 まではここで
+   p.kakobuy の ?url= を開いて元URLのホストを見ていたが、Oopbuy のリンクは
+   元URLを含まないので見えなくなった（/product/WEIDIAN/<ID> しか無い）。
+   Tmall を Taobao と分けて数えるにも元URLのホストが必要なので、
+   build_static.py の split_products_json が c を書き込んでいる。
+   p.c が落ちると仕入先の絞り込みが黙って全部ゼロ件になる。 */
 function channelOf(p){
   if(_chCache.has(p))return _chCache.get(p);
-  let u=String(p.purchase||'');
-  if(!/^https?:/i.test(u)){
-    const m=String(p.kakobuy||'').match(/[?&]url=([^&]+)/);
-    if(m){try{u=decodeURIComponent(m[1]);}catch(e){}}
-  }
-  let c='';
-  if(/weidian\.com|youshop\d*\.com/i.test(u))c='w';
-  else if(/tmall\.com/i.test(u))c='m';
-  else if(/taobao\.com/i.test(u))c='t';
-  else if(/1688\.com/i.test(u))c='a';
+  /* 古い data/cat/*.json を掴んでいる間、および products.json を直接
+     読む場合（test_ui.js）の保険。判定そのものは /oopbuy-link.js が持つ。 */
+  const c=String(p.c||'')
+    ||oopbuyChannelLetter(p.oopbuy||'')
+    ||oopbuyChannelLetter(p.purchase||'')
+    ||oopbuyChannelLetter(p.kakobuy||'');
   _chCache.set(p,c);
   return c;
 }
@@ -123,7 +129,7 @@ function channelOf(p){
 /* ── カード ── */
 function makeCard(p,i){
   const title=cleanTitle(p.title),price=extractJPY(p),cny=extractCNY(p);
-  const buyLink=p.kakobuy||p.purchase||'#',qcLink=p.yupoo||p.qc||'#';
+  const buyLink=p.oopbuy||p.kakobuy||p.purchase||'#',qcLink=p.yupoo||p.qc||'#';
   const brand=p.brand||'',type=p.type||'',qcn=Number(p.qc_photos)||0;
   const card=document.createElement('div');card.className='card';card.style.animationDelay=Math.min(i,24)*.018+'s';
   const imgHtml=p.image&&p.image!=='null'&&p.image.length>4

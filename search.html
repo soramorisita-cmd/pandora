@@ -178,7 +178,7 @@ footer{text-align:center;padding:calc(24 * var(--ui-unit,1px));font-size:max(11p
     <a class="nav-link" href="/catalog">全商品</a>
     <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
     <a class="nav-link active" href="/search">商品データ検索</a>
-    <a class="nav-link" href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuy</a>
+    <a class="nav-link" href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy</a>
   <button class="theme-btn" id="theme-btn" type="button" onclick="toggleTheme()" aria-label="配色を切り替える">🌙</button>
   </div>
 </nav>
@@ -189,7 +189,7 @@ footer{text-align:center;padding:calc(24 * var(--ui-unit,1px));font-size:max(11p
 
   <div class="search-box">
     <input class="search-input" id="url-input" type="url"
-      placeholder="Yupoo / Weidian / Taobao / Kakobuy の URL を貼り付けてください"
+      placeholder="Yupoo / Weidian / Taobao / Oopbuy の URL を貼り付けてください"
       autocomplete="off" spellcheck="false">
     <button class="search-btn" onclick="doSearch()">検索</button>
   </div>
@@ -198,14 +198,16 @@ footer{text-align:center;padding:calc(24 * var(--ui-unit,1px));font-size:max(11p
     Yupoo <code>yupoo.com/albums/...</code>、
     Weidian <code>weidian.com/item.html?itemID=...</code>、
     Taobao <code>item.taobao.com/item.htm?id=...</code>、
-    Kakobuy <code>kakobuy.com/products/item?itemId=...</code>
+    Oopbuy <code>oopbuy.com/product/WEIDIAN/...</code>、
+    Kakobuy <code>kakobuy.com/item/details?url=...</code>（古いリンクも読める）
   </div>
 
   <div id="result"></div>
 </div>
 
-<footer>PANDORA &nbsp;·&nbsp; <a href="https://www.kakobuy.com/?affcode=a235412" target="_blank" rel="noopener">Kakobuyで購入</a></footer>
+<footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuyで購入</a></footer>
 
+<script src="/oopbuy-link.js"></script>
 <script>
 const CAT_JA = {"Other":"その他",
   SNEAKERS:"スニーカー", CLOTHING:"ウェア", BAGS:"バッグ", BELTS:"ベルト",
@@ -213,11 +215,14 @@ const CAT_JA = {"Other":"その他",
   WATCHES:"ウォッチ", JEWELRY:"ジュエリー", OTHER:"その他"
 };
 
-// row: [title, brand, type, image, price_cny, price_jpy, weight_g, volume_cm, kakobuy, purchase]
-const T=0,B=1,C=2,IMG=3,PC=4,PJ=5,W=6,V=7,KK=8,PU=9;
+// row: [title, brand, type, image, price_cny, price_jpy, weight_g, volume_cm, oopbuy, purchase]
+// 8番目は 2026-12-08 まで kakobuy のリンクだった。build_static.py が書く。
+const T=0,B=1,C=2,IMG=3,PC=4,PJ=5,W=6,V=7,OB=8,PU=9;
 
 const AGENTS = [
-  { name:"Kakobuy",  color:"#4ade80", build:(u)=>`https://www.kakobuy.com/item/details?url=${enc(u)}&affcode=a235412` },
+  // Oopbuy は ?url= で元URLを包む形式を持たないので、商品IDを取り出して組み立てる
+  // （/oopbuy-link.js）。読めないURLでは '' が返るのでこの行は出さない。
+  { name:"Oopbuy",   color:"#4ade80", build:(u)=>toOopbuyLink(u) },
   { name:"Superbuy", color:"#60a5fa", build:(u)=>`https://www.superbuy.com/en/page/buy/?url=${enc(u)}` },
   { name:"Wegobuy",  color:"#f472b6", build:(u)=>`https://www.wegobuy.com/en/page/buy/?url=${enc(u)}` },
   { name:"Sugargoo", color:"#fb923c", build:(u)=>`https://www.sugargoo.com/#/home/productDetail?productLink=${enc(u)}` },
@@ -247,6 +252,8 @@ function extractId(raw){
     const u = new URL(url);
     const h = u.hostname.toLowerCase();
     const p = u.searchParams;
+    // Oopbuy / Kakobuy のリンクを貼られたときも商品IDを読む
+    const oop = oopbuyParse(url); if (oop) return { type:'i', id:oop[1] };
     if (h.includes('kakobuy.com')){ const id=p.get('itemId'); if(id) return{type:'i',id}; }
     if (h.includes('weidian.com')){ const id=p.get('itemID')||p.get('id'); if(id) return{type:'i',id}; }
     if (h.includes('taobao.com')||h.includes('tmall.com')){ const id=p.get('id'); if(id) return{type:'i',id}; }
@@ -263,6 +270,11 @@ function extractPurchaseUrl(raw){
     if (u.hostname.includes('kakobuy.com')){
       const inner = u.searchParams.get('url');
       if (inner) return decodeURIComponent(inner);
+    }
+    // Oopbuy のリンクからは元URLを組み直す（他社エージェントは ?url= を要る）
+    if (u.hostname.includes('oopbuy.com')){
+      const src = oopbuySourceUrl(r);
+      if (src) return src;
     }
     const h = u.hostname.toLowerCase();
     if (h.includes('weidian.com') || h.includes('taobao.com') || h.includes('tmall.com')) return r;
@@ -315,7 +327,7 @@ function renderProductCard(row){
         <rect x="3" y="6" width="18" height="15" rx="2"/>
       </svg>${esc(row[W])}g${vol}</div>`;
   } else {
-    const pu = row[PU] || row[KK];
+    const pu = row[PU] || oopbuySourceUrl(row[OB]);
     const acUrl = buildAcbuyUrl(pu);
     const acLink = acUrl
       ? ` <a href="${esc(acUrl)}" target="_blank" rel="noopener" style="color:var(--qc);text-decoration:underline;text-underline-offset:2px">ACbuyで確認</a>`
@@ -323,8 +335,8 @@ function renderProductCard(row){
     weightHtml = `<div class="weight-na">重量データは未取得です。${acLink}</div>`;
   }
 
-  const kakobuy = row[KK] || row[PU];
-  const buyBtn = kakobuy ? `<a class="btn-buy" href="${esc(kakobuy)}" target="_blank" rel="noopener">購入</a>` : '';
+  const buy = row[OB] || row[PU];
+  const buyBtn = buy ? `<a class="btn-buy" href="${esc(buy)}" target="_blank" rel="noopener">購入</a>` : '';
   const acUrl  = buildAcbuyUrl(row[PU]);
   const acBtn  = acUrl   ? `<a class="btn-acbuy" href="${esc(acUrl)}" target="_blank" rel="noopener">ACbuyで確認</a>` : '';
 
@@ -345,8 +357,11 @@ function renderProductCard(row){
 
 function renderAgentLinks(purchaseUrl){
   if (!purchaseUrl) return '';
+  // build が '' を返すエージェントは出さない。Oopbuy は商品IDが読めないURL
+  // （短縮リンクなど）で '' を返すため。空のリンクのカードを並べない。
   const rows = AGENTS.map(ag => {
     const link = ag.build(purchaseUrl);
+    if (!link) return '';
     return `<div class="agent-row">
       <div class="agent-dot" style="background:${ag.color}"></div>
       <span class="agent-name">${ag.name}</span>
@@ -374,7 +389,7 @@ async function doSearch(){
 
   const key = extractId(input);
   if (!key && !directPurchaseUrl){
-    out.innerHTML = `<div class="err">対応していないURLです。<br>Yupoo・Weidian・Taobao・KakobuyのURLを入力してください。</div>`;
+    out.innerHTML = `<div class="err">対応していないURLです。<br>Yupoo・Weidian・Taobao・OopbuyのURLを入力してください。</div>`;
     return;
   }
 

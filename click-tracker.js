@@ -1,5 +1,5 @@
 // PANDORA click tracker
-// 商品カードの「Kakobuyで見る」ボタンと「QC」ボタンをクリック時に /api/click を叩く
+// 商品カードの購入ボタン（.btn-buy）と「QC」ボタンをクリック時に /api/click を叩く
 // 連続クリックの抑止と localStorage 重複防止付き
 (function(){
   const LS_KEY = 'pdra_clicks_v1';
@@ -39,7 +39,7 @@
     const btn = e.target.closest('.btn-buy, .btn-qc');
     if(!btn) return;
     // QCボタンは yupoo URL（自分のサイトの album）
-    // 買うボタンは kakobuy URL（その中にyupoo情報なし）→ 同カードの QC リンクから取る
+    // 買うボタンは Oopbuy URL（その中にyupoo情報なし）→ 同カードの QC リンクから取る
     const card = btn.closest('.card');
     let yupooHref = '';
     if(card){

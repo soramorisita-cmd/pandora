@@ -652,6 +652,7 @@ tbody tr.selected-row { background: rgba(200,240,60,.04); }
 
 <div class="toast" id="toast"></div>
 
+<script src="/oopbuy-link.js"></script>
 <script>
 const TYPES = [
   "HOODIES","T-SHIRTS","SHORTS","PANTS",
@@ -945,7 +946,7 @@ function renderTable() {
       </td>
       <td style="display:flex;gap:5px;flex-wrap:wrap">
         ${p.yupoo   ?`<a class="link-btn" href="${esc(p.yupoo)}"   target="_blank">Yupoo</a>`:''}
-        ${p.kakobuy ?`<a class="link-btn" href="${esc(p.kakobuy)}" target="_blank">Kakobuy</a>`:''}
+        ${(()=>{const o=toOopbuyLink(p.purchase||p.kakobuy||'');return o?`<a class="link-btn" href="${esc(o)}" target="_blank">Oopbuy</a>`:''})()}
         ${p.purchase?`<a class="link-btn" href="${esc(p.purchase)}" target="_blank">購入先</a>`:''}
       </td>
       <td><button onclick="deleteProduct(${p._i})" style="background:none;border:none;cursor:pointer;color:var(--muted);font-size:15px;padding:4px 6px;border-radius:5px;transition:color .15s" onmouseover="this.style.color='var(--danger)'" onmouseout="this.style.color='var(--muted)'" title="削除">🗑</button></td>
