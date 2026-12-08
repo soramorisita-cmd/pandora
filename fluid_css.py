@@ -55,25 +55,54 @@ UI_UNIT_CSS = (
 
 #: 配色。
 #
-# 地・面・罫線・本文・補助・丸の地・角丸は uufinds の実測値。
-# アクセント系（--accent / --accent2 / --accent-dark / --accent-soft / --qc /
-# --on-accent）だけは PANDORA 固有の紫。2026-12-08 にいったん uufinds の青
-# #1260ff にしたが、利用者の指示で紫に戻した。値は §31 の世代そのまま。
-# つまり「寸法とレイアウトは uufinds、ブランド色は PANDORA」という構成。
+# 明度（どれだけ明るいか）は uufinds の実測値。色相（何色か）は PANDORA の紫。
+# 「寸法とレイアウトは uufinds、色は PANDORA」という構成。
 #
-# コントラスト（白地/暗地は uufinds の値、前景は紫）:
-#   白文字 / #4f39d9 ............ 7.19
-#   #4f39d9 / #ffffff ........... 7.19
-#   #4f39d9 / #fafafa（情報部）... 6.89
-#   #8b78ff / #191a1a（地・暗）... 5.17
-#   #8b78ff / #252626（面・暗）... 4.50  ← 最も厳しい。AA をぎりぎり満たす
-#   #14102e / #8b78ff（ボタン暗）. 5.45
-# カード面(暗)の 4.50 は余裕が無い。下げたくなったら #9385ff にすると 5.09。
+# 経緯:
+#   2026-12-08 朝 … uufinds を実測して、地・面・罫線まで実測値（無彩色の灰）に
+#                    し、アクセントも uufinds の青 #1260ff にした。
+#   2026-12-08 昼 … 利用者の指示でアクセントを紫 #4f39d9 に戻した。
+#   2026-12-08 夕 … 「背景のグレーを紫にしてほしい」。灰そのものを紫に寄せた。
+#                    見本は C:\\Users\\soram\\uufinds\\site\\index.html（調査中に
+#                    こちらで作った旧テンプレート。uufinds 本物ではない）で、
+#                    地が #f6f6f8。--bg はその値をそのまま採った。
+#
+# 灰の作り方（再現できるようにしておく。計算は scratchpad/work/tint.py）:
+#   色相 240°、彩度 12%、明度は実測値のまま。
+#   彩度 12% は見本の灰の実測値（#f6f6f8 は H240 S12.5 / #e6e6ec は H240 S13.6）。
+#   これ以上上げると灰ではなく藤色になる。下げると紫に見えない。
+#   色相は 240°。アクセント #4f39d9 の 248.25° に揃えたいところだが、
+#   明度 98% で彩度 12% だと RGB の幅が 2 しか無く、8bit に丸めた時点で
+#   色相が 270° に飛ぶ（実際に #faf9fb を書いて検査項目8 に落とされた）。
+#   240° なら HSL→RGB が必ず R==G を返すので、丸めても色相がずれない。
+#   見本の灰も R==G で、ちょうど 240° だった。
+#     --bg   #ffffff -> #f6f6f8    地。白をやめたので紫が乗る（白には色が乗らない）
+#     --s1   #ffffff ->  そのまま   カード面とヘッダ。見本も --card:#fff で白
+#     --s2   #fafafa -> #f9f9fb    カード情報部
+#     --s3   #f5f5f5 -> #f4f4f6
+#     --border  同上 -> #f4f4f6
+#     --border2 #dcdcdc -> #d8d8e0
+#     --pill #ebecec -> #e9e9ee    #ebecec は実は青緑寄り（H180）だった
+#   暗側も同じ色相・同じ彩度で、明度は実測値のまま。
+#
+# コントラスト（上の値で計算。前景は据え置き）:
+#   白文字 / #4f39d9 ............... 7.19
+#   #4f39d9 / #ffffff（カード面）... 7.19
+#   #4f39d9 / #f9f9fb（情報部）..... 6.84
+#   #4f39d9 / #f6f6f8（地）......... 6.66
+#   #333333 / #f6f6f8（本文/地）.... 11.71
+#   #666666 / #f9f9fb（補助/情報部）. 5.46
+#   #8b78ff / #16161d（地・暗）..... 5.34
+#   #8b78ff / #21212a（面・暗）..... 4.73  ← 最も厳しい
+#   #14102e / #8b78ff（ボタン暗）... 5.45
+# 面(暗)の 4.73 が最小。紫に寄せる前は 4.50 だった（AA ぎりぎり）。
+# 地を紫に寄せると緑成分が減って輝度が下がるので、ここは 0.22 ぶん楽になった。
+# それでも余裕は無い。下げたくなったら暗側アクセントを #9385ff にする。
 #
 # --gold 系は LUXURY ページが使うので残す。
 TOKENS_CSS = """\
-:root{color-scheme:light;--bg:#ffffff;--s1:#ffffff;--s2:#fafafa;--s3:#f5f5f5;--border:#f5f5f5;--border2:#dcdcdc;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--pill:#ebecec;--r:15px;--r2:10px;--on-accent:#ffffff}
-html[data-theme=dark]{color-scheme:dark;--bg:#191a1a;--s1:#252626;--s2:#202121;--s3:#2d2e2e;--border:#2d2e2e;--border2:#3a3b3b;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--pill:#343535;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
+:root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f9f9fb;--s3:#f4f4f6;--border:#f4f4f6;--border2:#d8d8e0;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--pill:#e9e9ee;--r:15px;--r2:10px;--on-accent:#ffffff}
+html[data-theme=dark]{color-scheme:dark;--bg:#16161d;--s1:#21212a;--s2:#1d1d24;--s3:#282833;--border:#282833;--border2:#333342;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--pill:#2e2e3b;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
 """
 
 # 太さを拡縮しないプロパティ。ヘアラインが 0.7px になって消えるのを防ぐ。
