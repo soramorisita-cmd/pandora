@@ -11,8 +11,12 @@
 ### 1. コミット前に検査を走らせる
 
 ```
-python check_site.py     # 92項目。中で node test_ui.js（152項目）も呼ぶ
+python check_site.py           # 95項目。中で node test_ui.js（152項目）も呼ぶ
+python check_site.py --live    # 98項目。push とデプロイのあとに、本番の配信も見る
 ```
+
+`--live` は push の後。push 前の検査は外に出ない（落ちた理由が自分の変更なのか
+まだデプロイされていないのか、区別できなくなるため）。
 
 落ちたら直すまでコミットしない。同じ正規表現が3ファイルに写してあって
 一部だけ直した結果、2,245件の商品名から日本語が静かに消えた事故があって
@@ -152,6 +156,9 @@ qc_photos は uufinds の 2,020件にしか無い。
   `products.json` の `purchase` は書き換えない — 再スクレイプで黙って失われる
 - `toOopbuyLink` などを使うページは `<script src="/oopbuy-link.js">` を読むこと
   （検査項目16(c)）
+- **ページが読む JS は必ず git に入れる**（検査項目17）。Cloudflare Pages は無いファイルに
+  404 ではなく 200 とトップページの HTML を返すので、上がり損ねると購入ボタンが黙って
+  全部死ぬ。デプロイ後は `python check_site.py --live` で本番の配信そのものを見る
 
 ## 触ってはいけないもの
 

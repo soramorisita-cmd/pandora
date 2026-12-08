@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """サイトの作りの検査。壊れていたら終了コード1。
 
-    python check_site.py
+    python check_site.py           ローカルだけを見る（push 前はこちら）
+    python check_site.py --live    本番の配信も見る（push とデプロイのあと）
 
 なぜこれが必要か:
   2026-12-06、題名から日本語が消えるという不具合を出した。原因は
@@ -28,6 +29,8 @@ os.chdir(ROOT)
 
 NG = []
 OK = 0
+LIVE = "--live" in sys.argv          # 本番を取りに行くのは明示したときだけ。
+SITE = "https://pandora-doj.pages.dev/"
 
 
 def ok(msg):
@@ -62,6 +65,28 @@ def page_script(s):
         if "function init(" in m.group(1):
             return m
     return None
+
+
+_JS_CACHE = []
+
+
+def page_js():
+    """ページが <script src="/x.js"> で読み込む JS を、出た順に集める。
+
+    **ファイル名を直書きしないこと。** 項目5（定義のない関数）と項目10（構文）が
+    どちらも `catalog-ui.js` を名指ししていたせいで、共有ファイル
+    /oopbuy-link.js を足したとき両方が取りこぼした（項目5 は誤検知で落ち、
+    項目10 は新しいファイルを一度も見なかった）。読み込み元から引くこと。
+    """
+    if _JS_CACHE:
+        return _JS_CACHE
+    for p in sorted(glob.glob("*.html")) + GENERATED:
+        if not os.path.exists(p):
+            continue
+        for src in re.findall(r'<script[^>]+src="/([^"?]+\.js)"', read(p)):
+            if src not in _JS_CACHE:
+                _JS_CACHE.append(src)
+    return _JS_CACHE
 
 # ───────────────────────────────────────────────
 print("\n[1] 題名から日本語を消す規則が残っていないか")
@@ -514,14 +539,18 @@ print("\n[10] JS の構文（node があれば）")
 try:
     subprocess.run(["node", "--version"], capture_output=True, check=True)
     import tempfile
-    if os.path.exists("catalog-ui.js"):
-        r = subprocess.run(["node", "--check", "catalog-ui.js"],
-                           capture_output=True, text=True)
+    # ページが読む JS を全部見る。名指しにすると新しい共有ファイルを
+    # 取りこぼす（/oopbuy-link.js を足したとき実際に取りこぼした）。
+    for js in page_js():
+        if not os.path.exists(js):
+            ng("ページが読み込む /%s がリポジトリに無い" % js)
+            continue
+        r = subprocess.run(["node", "--check", js], capture_output=True, text=True)
         if r.returncode:
-            ng("catalog-ui.js の JS が構文エラー: %s"
-               % (r.stderr or "").strip().split("\n")[-1][:120])
+            ng("%s の JS が構文エラー: %s"
+               % (js, (r.stderr or "").strip().split("\n")[-1][:120]))
         else:
-            ok("catalog-ui.js — JS 構文OK")
+            ok("%s — JS 構文OK" % js)
     for p in ("index.html", "catalog.html"):
         s = read(p)
         m = page_script(s)
@@ -1238,6 +1267,79 @@ if bad:
        "（products.json の kakobuy は価格スクレイプ用。消さない）" % "・".join(bad))
 else:
     ok("価格取得は kakobuy のページを読み続けている（価格の出どころ）")
+
+
+# ───────────────────────────────────────────────
+print("\n[17] ページが読む JS が本当に配信されるか")
+# ───────────────────────────────────────────────
+# Cloudflare Pages は**存在しないパスに 404 ではなく 200 とトップページの
+# HTML を返す**。だから /oopbuy-link.js が上がり損ねても 404 にはならない。
+# ブラウザは HTML を JS として読み、構文エラーになり、toOopbuyLink が
+# 未定義になり、カタログの購入ボタンが黙って全部死ぬ。表示は何も変わらない
+# ので気づけない。変換を共有ファイル1本に寄せたことで増えた唯一の壊れ方。
+
+JS_FILES = page_js()
+
+# (a) git に入っているか。入っていなければ Pages には上がらない。
+#     「手元にはあるがコミットされていない」が一番ありそうな落ち方。
+try:
+    _ls = subprocess.run(["git", "-c", "safe.directory=*", "ls-files"],
+                         capture_output=True, text=True, check=True)
+    tracked = set(_ls.stdout.replace("\r", "").split("\n"))
+except Exception as e:
+    tracked = None
+    print("  --   git が読めないので飛ばす（%s）" % e)
+if tracked is not None:
+    missing = [j for j in JS_FILES if j not in tracked]
+    if missing:
+        ng("ページが読む JS が git に入っていない: %s。Pages には上がらず、"
+           "404 ではなく 200 + HTML が返るので購入ボタンが黙って死ぬ"
+           % "・".join("/" + m for m in missing))
+    else:
+        ok("ページが読む JS %d 本すべて git に入っている（%s）"
+           % (len(JS_FILES), "・".join("/" + j for j in JS_FILES)))
+
+# (b) 本番が本当に JS を返しているか。--live のときだけ取りに行く。
+#     ローカルの検査は push 前に走らせるものなので、既定では見ない。
+if not LIVE:
+    print("  --   本番の配信は見ていない（見るには --live）")
+else:
+    import hashlib
+    import time
+    import urllib.request
+    for j in JS_FILES:
+        if not os.path.exists(j):
+            continue
+        # 比べる相手は**コミットされたバイト列**であって、作業ツリーの
+        # ファイルではない。Windows の作業ツリーは CRLF、git と Pages は
+        # LF なので、作業ツリーと比べると catalog-ui.js と click-tracker.js が
+        # 毎回「本番と違う」と出る（実際に出した。本番は正しかった）。
+        # ここが答えるのは「push したものが届いたか」なので HEAD が正しい。
+        try:
+            blob = subprocess.run(
+                ["git", "-c", "safe.directory=*", "show", "HEAD:" + j],
+                capture_output=True, check=True).stdout
+        except Exception:
+            blob = io.open(j, "rb").read()
+        want = hashlib.sha256(blob).hexdigest()
+        url = "%s%s?cb=%d" % (SITE, j, time.time())
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "pandora-check/1.0",
+            "Cache-Control": "no-cache"})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                body = r.read()
+        except Exception as e:
+            ng("本番の /%s が取れない: %s" % (j, e))
+            continue
+        if body[:400].lstrip()[:1] == b"<":
+            ng("本番の /%s が JS ではなく HTML を返している"
+               "（Pages の身代わりページ）。購入ボタンが死んでいる" % j)
+        elif hashlib.sha256(body).hexdigest() != want:
+            ng("本番の /%s がコミット済みと違う（デプロイ待ちか失敗）: 本番 %s… / コミット済み %s…"
+               % (j, hashlib.sha256(body).hexdigest()[:12], want[:12]))
+        else:
+            ok("本番の /%s がコミット済みと一致（%s…）" % (j, want[:12]))
 
 
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が
