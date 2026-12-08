@@ -321,12 +321,20 @@ print("\n[8] 旧配色・webフォントが残っていないか")
 # ツール系は独自配色なので対象外。
 # 世代は ライム → グレー+紫(§31) → uufinds実測(白+青) の3つ。
 # 前の2世代の色が1つでも残っていたら取りこぼし（§31.5 で実際に起きた）。
+# 配色の世代は3つ。残っていてはいけないのは「地・面・罫線・本文・補助」の
+# 旧世代と、2026-12-08 に一度だけ出した青のアクセント。
+#   1. ライム       … c8f03c 系
+#   2. グレー＋紫   … 地 f6f6f8 / 本文 17171c など（§31）。地と面は廃止、
+#                     アクセントの紫 4f39d9 は現行に戻した（利用者の指示）
+#   3. uufinds 実測 … 地 ffffff / 本文 333333（現行）。アクセントは紫のまま
+# 青（1260ff 系）は 2026-12-08 の数時間だけ出た世代。直書きが残っていないか見る。
 STALE = {"c8f03c": "旧ライム", "f0f1f4": "旧灰1", "f5f6f9": "旧灰2",
          "7aaa00": "旧緑枠", "5a8800": "旧緑枠(濃)",
-         "4f39d9": "旧紫", "3f2cb5": "旧紫(濃)", "f0eefc": "旧薄紫",
-         "8b78ff": "旧紫(暗側)", "79,57,217": "旧紫(rgba)",
          "f6f6f8": "旧灰(紫世代)", "e6e6ec": "旧罫線(紫世代)",
          "17171c": "旧本文色", "6e6e7a": "旧補助色",
+         "1260ff": "旧青", "3774ff": "旧青(明)", "f2f5ff": "旧薄青",
+         "69a7ff": "旧青(暗側)", "8fbdff": "旧青(暗・明)",
+         "202d42": "旧青の面(暗)", "18,96,255": "旧青(rgba)",
          "fonts.googleapis": "webフォント"}
 for p in SURFACES + GENERATED:
     if not os.path.exists(p):
@@ -823,6 +831,11 @@ else:
         (r"height:calc\(36 ",                                   "購入ボタンの高さ 36px"),
         (r"repeat\(2,minmax\(calc\(100 ",                       "モバイルは2列・最小100px"),
         (r"max-width:767\.98px",                                "モバイルへの切り替えは 768px"),
+        # #grid（動的一覧）は body 直下の #app の中にあり .wrap の外なので、
+        # ここで中央寄せしないと画面幅いっぱいに広がって左端に張り付く。
+        # auto-fill だった頃は全幅で成立していたので、固定5列にして初めて露見した。
+        (r"#grid\{max-width:calc\(1430 .*?margin-left:auto;margin-right:auto",
+                                                                "#grid の中央寄せ（.wrap の外にあるため）"),
     ]
     miss = [d for pat, d in MEASURED if not re.search(pat, card)]
     if miss:
@@ -839,6 +852,40 @@ else:
         else:
             ok("click-tracker.js が使う class（%s）は残っている"
                % "・".join(sorted(set(needed))))
+
+    # (e2) カードを組み立てる3箇所が同じ形か。
+    # build_static.make_card_html（生成ページ）/ popular の中のインラインJS /
+    # catalog-ui.js の makeCard の3つが別々に同じ markup を書いている。
+    # 2026-12-08、uufinds の実測に合わせたとき popular の分だけ旧構造
+    #（.card-num が無く、QCボタンが「QC写真」という文字だけ）のまま取り残され、
+    # それに気づく検査が無かった。§32.3 と同じ構図。
+    BUILDERS = [
+        ("build_static.py (make_card_html と popular のJS)", "build_static.py"),
+        ("catalog-ui.js (makeCard)",                         "catalog-ui.js"),
+    ]
+    WANT_IN_BUILDER = [
+        ('card-num',   "価格行は .card-num で包む"),
+        ('btn-qc',     "QCボタンの class"),
+        ('</svg>QC<', "QCボタンは虫眼鏡 + 「QC」の文字"),
+    ]
+    bad = []
+    for label, f in BUILDERS:
+        if not os.path.exists(f):
+            continue
+        src = read(f)
+        for frag, desc in WANT_IN_BUILDER:
+            if frag not in src:
+                bad.append(f"{label} に {desc}")
+    # build_static.py は2つのビルダーを持つので、QCの文字が2回出るはず
+    if os.path.exists("build_static.py"):
+        n = read("build_static.py").count("</svg>QC<")
+        if n < 2:
+            bad.append(f"build_static.py のQCボタンが {n} 箇所しかない"
+                       f"（make_card_html と popular のJS で2箇所）")
+    if bad:
+        ng("カードを組み立てる箇所がずれている: %s" % "・".join(bad))
+    else:
+        ok("カードを組み立てる3箇所（生成ページ・popular・catalog-ui.js）が同じ形")
 
     # (f) 生成ページにも拡縮が入っているか（無作為に抜き取る）
     fs = glob.glob("products/*.html")

@@ -245,7 +245,9 @@ GENDER_FILTER_HTML = """<div class="gender-bar">
 #   .card-qc         .fromType .QcFrom  500 / 12px / --muted
 #   .card-actions    .defaultBuy    margin-top 12px / space-between
 #   .btn-buy         主ボタン         flex:1 / height 36px / margin-right 10px
-#   .btn-qc          .buyList       36×36 丸 / 1px 罫線 / 地は面色
+#   .btn-qc          .buyList       高さ36px / 1px 罫線 / 地は面色
+#                                   ※uufinds は 36×36 の丸で絵柄だけ。こちらは
+#                                     「QC」の文字を添えた横長の丸（意図的な相違）
 #
 # uufinds に相当物が無いもの:
 #   .brb / .chb  ブランド・カテゴリのバッジ（PANDORA 固有。押すと絞り込む）。
@@ -259,6 +261,12 @@ def card_css():
     return fluidize(GENDER_FILTER_CSS + """
 a{color:inherit;text-decoration:none}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:20px 16px;margin:10px 0 0}
+/* catalog.html と index.html の #grid は body 直下の #app の中にあり、.wrap の外。
+   つまり中央寄せも左右の余白も効いていない。auto-fill で画面幅いっぱいに詰めて
+   いた間は「全幅のグリッド」として成立していたが、固定5列にした途端に左端へ
+   張り付き、中央寄せのヘッダーとずれた。ここで .wrap と同じ内寄せをする。
+   .wrap の中にある生成ページの .grid には影響しない（#grid は動的一覧だけ）。 */
+#grid{max-width:1430px;margin-left:auto;margin-right:auto;padding:0 14px;box-sizing:border-box}
 .card{width:100%;background:var(--s1);border-radius:var(--r);box-sizing:border-box;padding:10px 10px 0;transition:background .8s ease}
 .card-ph{position:relative;width:100%;display:flex;align-items:center;justify-content:center;height:270px;overflow:hidden;box-sizing:border-box;border-radius:var(--r2) var(--r2) 0 0;border:1px solid var(--border);background:var(--s1);cursor:pointer;transition:border-color .8s ease}
 .card:hover .card-ph{border-color:var(--border2)}
@@ -279,9 +287,12 @@ a{color:inherit;text-decoration:none}
 .card-actions{margin-top:12px;display:flex;align-items:center;justify-content:space-between}
 .btn-buy{flex:1;height:36px;display:inline-flex;align-items:center;justify-content:center;margin-right:10px;border-radius:23px;font-size:14px;font-weight:700;background:var(--accent);color:var(--on-accent)}
 .btn-buy:hover{filter:brightness(1.12)}
-.btn-qc{flex:0 0 auto;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border2);border-radius:999px;background:var(--s1);color:var(--accent)}
+/* uufinds の副ボタンは 36×36 の丸（絵柄だけ）だが、虫眼鏡だけでは何のボタンか
+   分からないため「QC」の文字を添えている。意図的な相違点。高さ36pxと角丸23pxは
+   .btn-buy と揃えてある。 */
+.btn-qc{flex:0 0 auto;height:36px;padding:0 13px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--border2);border-radius:23px;background:var(--s1);color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}
 .btn-qc:hover{border-color:var(--accent)}
-.btn-qc svg{width:14px;height:14px}
+.btn-qc svg{width:14px;height:14px;flex:0 0 auto}
 @media(max-width:767.98px){
   .grid{grid-template-columns:repeat(2,minmax(100px,1fr));gap:13px}
   .card{padding:0}
@@ -292,6 +303,11 @@ a{color:inherit;text-decoration:none}
   .card-price span,.card-price-cny{font-size:12px}
   .brb{left:8px;top:8px}
   .chb{right:8px;top:8px}
+  /* 2列だとカードの内寸が約160pxしかない。QCの丸を詰めて購入ボタンの幅を残す */
+  #grid{padding:0 13px}
+  .btn-buy{margin-right:6px;font-size:13px}
+  .btn-qc{padding:0 9px;gap:3px;font-size:12px}
+  .btn-qc svg{width:12px;height:12px}
 }
 """)
 
@@ -406,13 +422,13 @@ def make_card_html(p, link_to_product=True):
 
     gender_attr = f' data-gender="{esc(gender)}"' if gender else ''
 
-    # QCボタンは uufinds の .buyList（36×36の丸）に合わせて絵柄だけにする。
-    # 文字が無いので title と aria-label を付ける
+    # 虫眼鏡 + 「QC」の文字。uufinds の .buyList は絵柄だけの 36×36 の丸だが、
+    # それだと何のボタンか分からないので文字を添えている（意図的な相違点）。
     qc_btn = (f'<a class="btn-qc" href="{qc}" target="_blank" rel="noopener"'
               f' title="QC写真を見る" aria-label="QC写真を見る">'
               f'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"'
               f' aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/>'
-              f'<line x1="10" y1="10" x2="14" y2="14"/></svg></a>') if qc_url else ''
+              f'<line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>') if qc_url else ''
 
     return f"""<div class="card"{gender_attr}>
   {img_html}
@@ -889,10 +905,15 @@ async function renderPopular(period){{
         + '</div>'
         + '<div class="card-body">'
         +   '<div class="card-title">' + title + '</div>'
-        +   (price ? '<div class="card-price">' + price + '</div>' : '')
+        +   (price ? '<div class="card-num"><div class="card-price">'
+        +              '<span>¥</span>' + price.replace('¥','') + '</div></div>' : '')
         +   '<div class="card-actions">'
         +     '<a class="btn-buy" href="' + buy + '" target="_blank" rel="noopener">購入</a>'
-        +     '<a class="btn-qc" href="' + qc + '" target="_blank" rel="noopener">QC写真</a>'
+        +     '<a class="btn-qc" href="' + qc + '" target="_blank" rel="noopener"'
+        +       ' title="QC写真を見る" aria-label="QC写真を見る">'
+        +       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"'
+        +       ' aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/>'
+        +       '<line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>'
         +   '</div>'
         + '</div>'
         + '</div>';
@@ -1238,7 +1259,7 @@ def patch_index(products):
 <!-- SSG: 静的埋め込みコンテンツ（SEO用 / JSオフ対応） -->
 <section id="static-products" aria-label="注目商品">
 <style>
-#static-products{{position:relative;z-index:1;max-width:1400px;margin:0 auto;padding:0 24px 48px}}
+#static-products{{position:relative;z-index:1;max-width:1430px;margin:0 auto;padding:0 14px 48px}}
 #static-products h2{{font-size:20px;font-weight:800;letter-spacing:-.01em;color:var(--muted2);margin-bottom:16px}}
 {card_css()}
 </style>

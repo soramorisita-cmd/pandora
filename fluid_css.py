@@ -53,10 +53,27 @@ UI_UNIT_CSS = (
     "@media(max-width:%s){:root{--ui-unit:clamp(.82px,100vw/%d,1.15px)}}\n"
 ) % (DESIGN_W, f"{BREAKPOINT - 0.02:g}px", DESIGN_W_M)
 
-#: 配色。すべて uufinds の実測値。--gold 系は LUXURY ページが使うので残す。
+#: 配色。
+#
+# 地・面・罫線・本文・補助・丸の地・角丸は uufinds の実測値。
+# アクセント系（--accent / --accent2 / --accent-dark / --accent-soft / --qc /
+# --on-accent）だけは PANDORA 固有の紫。2026-12-08 にいったん uufinds の青
+# #1260ff にしたが、利用者の指示で紫に戻した。値は §31 の世代そのまま。
+# つまり「寸法とレイアウトは uufinds、ブランド色は PANDORA」という構成。
+#
+# コントラスト（白地/暗地は uufinds の値、前景は紫）:
+#   白文字 / #4f39d9 ............ 7.19
+#   #4f39d9 / #ffffff ........... 7.19
+#   #4f39d9 / #fafafa（情報部）... 6.89
+#   #8b78ff / #191a1a（地・暗）... 5.17
+#   #8b78ff / #252626（面・暗）... 4.50  ← 最も厳しい。AA をぎりぎり満たす
+#   #14102e / #8b78ff（ボタン暗）. 5.45
+# カード面(暗)の 4.50 は余裕が無い。下げたくなったら #9385ff にすると 5.09。
+#
+# --gold 系は LUXURY ページが使うので残す。
 TOKENS_CSS = """\
-:root{color-scheme:light;--bg:#ffffff;--s1:#ffffff;--s2:#fafafa;--s3:#f5f5f5;--border:#f5f5f5;--border2:#dcdcdc;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#1260ff;--accent2:#3774ff;--accent-dark:#1260ff;--accent-soft:#f2f5ff;--qc:#1260ff;--pill:#ebecec;--r:15px;--r2:10px;--on-accent:#ffffff}
-html[data-theme=dark]{color-scheme:dark;--bg:#191a1a;--s1:#252626;--s2:#202121;--s3:#2d2e2e;--border:#2d2e2e;--border2:#3a3b3b;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#69a7ff;--accent2:#8fbdff;--accent-dark:#69a7ff;--accent-soft:#202d42;--qc:#69a7ff;--pill:#343535;--on-accent:#191a1a;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
+:root{color-scheme:light;--bg:#ffffff;--s1:#ffffff;--s2:#fafafa;--s3:#f5f5f5;--border:#f5f5f5;--border2:#dcdcdc;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--pill:#ebecec;--r:15px;--r2:10px;--on-accent:#ffffff}
+html[data-theme=dark]{color-scheme:dark;--bg:#191a1a;--s1:#252626;--s2:#202121;--s3:#2d2e2e;--border:#2d2e2e;--border2:#3a3b3b;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--pill:#343535;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
 """
 
 # 太さを拡縮しないプロパティ。ヘアラインが 0.7px になって消えるのを防ぐ。

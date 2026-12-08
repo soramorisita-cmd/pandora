@@ -42,8 +42,8 @@
 /* uufinds と同じ比例拡縮。unit(w)=w<768?clamp(.82,w/390,1.15):min(1,w/1920) */
 :root{--ui-unit:min(1px,100vw/1920)}
 @media(max-width:767.98px){:root{--ui-unit:clamp(.82px,100vw/390,1.15px)}}
-:root{color-scheme:light;--bg:#ffffff;--s1:#ffffff;--s2:#fafafa;--s3:#f5f5f5;--border:#f5f5f5;--border2:#dcdcdc;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#1260ff;--accent2:#3774ff;--accent-dark:#1260ff;--accent-soft:#f2f5ff;--qc:#1260ff;--pill:#ebecec;--r:15px;--r2:10px;--on-accent:#ffffff}
-html[data-theme=dark]{color-scheme:dark;--bg:#191a1a;--s1:#252626;--s2:#202121;--s3:#2d2e2e;--border:#2d2e2e;--border2:#3a3b3b;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#69a7ff;--accent2:#8fbdff;--accent-dark:#69a7ff;--accent-soft:#202d42;--qc:#69a7ff;--pill:#343535;--on-accent:#191a1a;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
+:root{color-scheme:light;--bg:#ffffff;--s1:#ffffff;--s2:#fafafa;--s3:#f5f5f5;--border:#f5f5f5;--border2:#dcdcdc;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--pill:#ebecec;--r:15px;--r2:10px;--on-accent:#ffffff}
+html[data-theme=dark]{color-scheme:dark;--bg:#191a1a;--s1:#252626;--s2:#202121;--s3:#2d2e2e;--border:#2d2e2e;--border2:#3a3b3b;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--pill:#343535;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
 
 .theme-btn{appearance:none;font:inherit;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:1;cursor:pointer;flex:0 0 auto;padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border2);background:var(--s1);color:var(--muted)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -79,6 +79,12 @@ footer a{color:var(--accent)}
 
 a{color:inherit;text-decoration:none}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(calc(200 * var(--ui-unit,1px)),1fr));gap:calc(20 * var(--ui-unit,1px)) calc(16 * var(--ui-unit,1px));margin:calc(10 * var(--ui-unit,1px)) 0 0}
+/* catalog.html と index.html の #grid は body 直下の #app の中にあり、.wrap の外。
+   つまり中央寄せも左右の余白も効いていない。auto-fill で画面幅いっぱいに詰めて
+   いた間は「全幅のグリッド」として成立していたが、固定5列にした途端に左端へ
+   張り付き、中央寄せのヘッダーとずれた。ここで .wrap と同じ内寄せをする。
+   .wrap の中にある生成ページの .grid には影響しない（#grid は動的一覧だけ）。 */
+#grid{max-width:calc(1430 * var(--ui-unit,1px));margin-left:auto;margin-right:auto;padding:0 calc(14 * var(--ui-unit,1px));box-sizing:border-box}
 .card{width:100%;background:var(--s1);border-radius:var(--r);box-sizing:border-box;padding:calc(10 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px)) 0;transition:background .8s ease}
 .card-ph{position:relative;width:100%;display:flex;align-items:center;justify-content:center;height:calc(270 * var(--ui-unit,1px));overflow:hidden;box-sizing:border-box;border-radius:var(--r2) var(--r2) 0 0;border:1px solid var(--border);background:var(--s1);cursor:pointer;transition:border-color .8s ease}
 .card:hover .card-ph{border-color:var(--border2)}
@@ -99,9 +105,12 @@ a{color:inherit;text-decoration:none}
 .card-actions{margin-top:calc(12 * var(--ui-unit,1px));display:flex;align-items:center;justify-content:space-between}
 .btn-buy{flex:1;height:calc(36 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;margin-right:calc(10 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:700;background:var(--accent);color:var(--on-accent)}
 .btn-buy:hover{filter:brightness(1.12)}
-.btn-qc{flex:0 0 auto;width:calc(36 * var(--ui-unit,1px));height:calc(36 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border2);border-radius:999px;background:var(--s1);color:var(--accent)}
+/* uufinds の副ボタンは 36×36 の丸（絵柄だけ）だが、虫眼鏡だけでは何のボタンか
+   分からないため「QC」の文字を添えている。意図的な相違点。高さ36pxと角丸23pxは
+   .btn-buy と揃えてある。 */
+.btn-qc{flex:0 0 auto;height:calc(36 * var(--ui-unit,1px));padding:0 calc(13 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;gap:calc(5 * var(--ui-unit,1px));border:1px solid var(--border2);border-radius:calc(23 * var(--ui-unit,1px));background:var(--s1);color:var(--accent);font-size:max(13px,calc(13 * var(--ui-unit,1px)));font-weight:700;white-space:nowrap}
 .btn-qc:hover{border-color:var(--accent)}
-.btn-qc svg{width:calc(14 * var(--ui-unit,1px));height:calc(14 * var(--ui-unit,1px))}
+.btn-qc svg{width:calc(14 * var(--ui-unit,1px));height:calc(14 * var(--ui-unit,1px));flex:0 0 auto}
 @media(max-width:767.98px){
   .grid{grid-template-columns:repeat(2,minmax(calc(100 * var(--ui-unit,1px)),1fr));gap:calc(13 * var(--ui-unit,1px))}
   .card{padding:0}
@@ -112,6 +121,11 @@ a{color:inherit;text-decoration:none}
   .card-price span,.card-price-cny{font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
   .brb{left:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
   .chb{right:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
+  /* 2列だとカードの内寸が約160pxしかない。QCの丸を詰めて購入ボタンの幅を残す */
+  #grid{padding:0 calc(13 * var(--ui-unit,1px))}
+  .btn-buy{margin-right:calc(6 * var(--ui-unit,1px));font-size:max(13px,calc(13 * var(--ui-unit,1px)))}
+  .btn-qc{padding:0 calc(9 * var(--ui-unit,1px));gap:calc(3 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
+  .btn-qc svg{width:calc(12 * var(--ui-unit,1px));height:calc(12 * var(--ui-unit,1px))}
 }
 
 h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spacing:-.015em;margin-bottom:calc(6 * var(--ui-unit,1px))}
@@ -150,7 +164,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7447249597%26spider_token%3Dcebf&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/183737459?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/183737459?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div>
@@ -163,7 +177,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7449129684%26spider_token%3D6ed8&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/139054355?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/139054355?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div>
@@ -176,7 +190,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7447249597%26spider_token%3D49e1&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/121046279?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/121046279?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div>
@@ -189,7 +203,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7449039310%26spider_token%3De5bf&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/121046067?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/121046067?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div>
@@ -202,7 +216,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7447235721%26spider_token%3D88ab&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/120960699?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/120960699?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div>
@@ -215,7 +229,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fspm%3Da213gs.success.0.0.76624831lRAlBh%26id%3D739837124821&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/122964319?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/122964319?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div>
@@ -228,7 +242,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fft%3Dt%26id%3D1045849001930&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://3madman.x.yupoo.com/albums/233973636?uid=1&amp;isSubCate=false&amp;referrercate=4832533" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://3madman.x.yupoo.com/albums/233973636?uid=1&amp;isSubCate=false&amp;referrercate=4832533" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div>
@@ -241,7 +255,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fspm%3Da213gs.success.0.0.11694831G8ZCRy%26id%3D739832776288&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/145687610?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/145687610?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div>
@@ -254,7 +268,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fft%3Dt%26id%3D739832400437%26spm%3Da21dvs.23580594.0.0.1d292c1bovx32n%26skuId%3D5107128609650&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/120942536?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://baymaxsocks.x.yupoo.com/albums/120942536?uid=1&amp;isSubCate=true&amp;referrercate=140692" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div>
@@ -267,7 +281,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7506936867&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_7506936867?spuNo=7506936867&amp;channel=weidian" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_7506936867?spuNo=7506936867&amp;channel=weidian" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div>
@@ -280,7 +294,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.tmall.com%2Fitem.htm%3Fid%3D657876770477&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_657876770477?spuNo=657876770477&amp;channel=tmall" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_657876770477?spuNo=657876770477&amp;channel=tmall" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div>
@@ -293,7 +307,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     <div class="card-weight">兼用</div>
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.tmall.com%2Fitem.htm%3Fid%3D630532987471&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_630532987471?spuNo=630532987471&amp;channel=tmall" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_630532987471?spuNo=630532987471&amp;channel=tmall" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
 </div></div>
