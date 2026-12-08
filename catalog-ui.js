@@ -126,10 +126,28 @@ function channelOf(p){
   return c;
 }
 
+/* 購入ボタンの行き先を1本に決める。**p.kakobuy をそのまま返してはいけない。**
+
+   p.oopbuy が入っているのは data/cat/*.json だけ。index.html と
+   catalog.html の一部は products.json をそのまま読み、そこには oopbuy が
+   無く kakobuy が 21,241 件ある。素直に p.kakobuy へ落ちる作りだったため、
+   **トップページの購入ボタンは Kakobuy のままだった**。古い data/cat を
+   キャッシュで掴んでいる間も同じことが起きる。
+   Kakobuy の URL は元URLを ?url= に包んだだけなので、ここで読み直せる。
+
+   makeCard から切り出してあるのは、products.json をそのまま読む経路を
+   test_ui.js から直接測るため（それをしていなかったので見逃した）。 */
+function buyLinkOf(p){
+  return p.oopbuy
+    ||toOopbuyLink(p.purchase||p.kakobuy||'')
+    ||p.purchase||oopbuyInnerUrl(p.kakobuy||'')||'#';
+}
+
 /* ── カード ── */
 function makeCard(p,i){
   const title=cleanTitle(p.title),price=extractJPY(p),cny=extractCNY(p);
-  const buyLink=p.oopbuy||p.kakobuy||p.purchase||'#',qcLink=p.yupoo||p.qc||'#';
+  const buyLink=buyLinkOf(p);
+  const qcLink=p.yupoo||p.qc||'#';
   const brand=p.brand||'',type=p.type||'',qcn=Number(p.qc_photos)||0;
   const card=document.createElement('div');card.className='card';card.style.animationDelay=Math.min(i,24)*.018+'s';
   const imgHtml=p.image&&p.image!=='null'&&p.image.length>4

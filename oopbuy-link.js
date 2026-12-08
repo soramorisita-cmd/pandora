@@ -116,6 +116,21 @@ function toOopbuyLink(raw){
   return got ? ('https://oopbuy.com/product/' + got[0] + '/' + got[1] + '?' + OOPBUY_QUERY) : '';
 }
 
+/* 古い Kakobuy リンクから、包まれている元の商品URLを取り出す。
+   Kakobuy でなければそのまま返す。読めなければ ''。
+
+   なぜ要るか: 商品IDが読めない形（youshop の短縮リンクなど）では
+   toOopbuyLink が '' を返す。そのとき **Kakobuy の URL をそのまま
+   購入ボタンに入れてはいけない**。元URLに落とす。 */
+function oopbuyInnerUrl(raw){
+  var u = oopbuyNormalize(raw);
+  if (!u) return '';
+  if (!/kakobuy\.com/.test(u)) return u;
+  var m = u.match(/[?&]url=([^&]+)/);
+  if (!m) return '';
+  try { return oopbuyNormalize(decodeURIComponent(m[1])); } catch (e) { return ''; }
+}
+
 /* Oopbuy のリンク → 元の商品URL。他社エージェント（Superbuy など）のリンクを
    組むのに ?url= 用の元URLが必要なため。読めなければ '' */
 function oopbuySourceUrl(raw){

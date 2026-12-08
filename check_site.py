@@ -1299,7 +1299,25 @@ if tracked is not None:
         ok("ページが読む JS %d 本すべて git に入っている（%s）"
            % (len(JS_FILES), "・".join("/" + j for j in JS_FILES)))
 
-# (b) 本番が本当に JS を返しているか。--live のときだけ取りに行く。
+# (b) _headers で no-cache になっているか。
+#     HTML は no-cache なのに JS が長く残ると、新しい HTML に古い JS が当たる。
+#     build_headers() がファイル名を直書きしていたせいで /oopbuy-link.js が
+#     抜けていた。生成側は読み込み元から引くようにしたので、ここは見張り。
+if os.path.exists("_headers"):
+    _h = read("_headers")
+    uncached = []
+    for j in JS_FILES:
+        m = re.search(r"^/%s\s*\n\s*Cache-Control:\s*([^\n]+)" % re.escape(j),
+                      _h, re.M)
+        if not m or "no-cache" not in m.group(1):
+            uncached.append(j)
+    if uncached:
+        ng("_headers に no-cache の規則が無い JS: %s。"
+           "新しい HTML に古い JS が当たる" % "・".join("/" + u for u in uncached))
+    else:
+        ok("ページが読む JS は _headers で全部 no-cache")
+
+# (c) 本番が本当に JS を返しているか。--live のときだけ取りに行く。
 #     ローカルの検査は push 前に走らせるものなので、既定では見ない。
 if not LIVE:
     print("  --   本番の配信は見ていない（見るには --live）")

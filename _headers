@@ -14,6 +14,8 @@
 /search.html
   Cache-Control: no-cache, must-revalidate
 # HTML と同じ扱いにする。長く残ると新しい HTML に古い JS が当たって壊れる
+/oopbuy-link.js
+  Cache-Control: no-cache, must-revalidate
 /catalog-ui.js
   Cache-Control: no-cache, must-revalidate
 /click-tracker.js

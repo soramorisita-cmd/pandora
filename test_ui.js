@@ -111,6 +111,7 @@ globalThis.__T = {
   pinFirst,
   pinnedFirst: typeof pinnedFirst === 'function' ? pinnedFirst : null,
   prepData,
+  buyLinkOf,
 };
 
 // build_static.py の split_products_json が data/cat/*.json を書くときに
@@ -710,6 +711,33 @@ async function main() {
     t.r.toggle();
     check('もう一度押すと明に戻る', t.d.dataset.theme, 'light');
     check('  保存も戻る', t.store.pdra_theme, 'light');
+  }
+
+  // ── 購入ボタンの行き先 ────────────────────────────
+  // index.html は products.json を**そのまま**読む。oopbuy も c も無い形。
+  // data/cat/*.json を前提にした試験しか無かったので、トップページの
+  // 購入ボタンが Kakobuy のままだったことに気づけなかった。
+  // ここでは prepData を通さない生の形で測る。
+  {
+    const { T } = loadPage('index.html', '');
+    const bare = JSON.parse(fs.readFileSync(path.join(ROOT, 'products.json'), 'utf8')).products;
+    let kako = 0, oop = 0, none = 0, sample = '';
+    for (const p of bare) {
+      const u = T.buyLinkOf({            // oopbuy と c を持たない形に揃える
+        title: p.title, purchase: p.purchase, kakobuy: p.kakobuy, yupoo: p.yupoo,
+      });
+      if (/kakobuy\.com/.test(u)) { kako++; if (!sample) sample = u; }
+      else if (u.startsWith('https://oopbuy.com/')) oop++;
+      else if (u === '#') none++;
+    }
+    check('products.json だけで作っても Kakobuy は出ない', kako + (sample ? ' 例:' + sample.slice(0, 60) : ''), 0);
+    check('  そのうち Oopbuy になる', oop > bare.length * 0.95, true);
+    check('  行き先が無いのは 100 件未満', none < 100, true);
+
+    // 古い data/cat をキャッシュで掴んでいる状態（kakobuy だけがある形）。
+    const stale = { kakobuy: bare.find(p => p.kakobuy && /url=/.test(p.kakobuy)).kakobuy };
+    check('古いキャッシュの形でも Oopbuy に直る',
+      T.buyLinkOf(stale).startsWith('https://oopbuy.com/'), true);
   }
 
   console.log(NL + '='.repeat(58));

@@ -1368,7 +1368,27 @@ def build_headers():
     /catalog へ 308 するので、利用者が実際に叩くのは拡張子なしの方。
     拡張子つきの規則だけでは当たらないので両方書く。
     ここを直さずに _headers を手で書き換えても、次のビルドで消える。
+
+    JS の規則はファイル名を直書きせず、ページの <script src="/x.js"> から
+    引く。直書きしていたせいで /oopbuy-link.js を書き漏らした（検査項目17）。
     """
+    js = []
+    for page in ("index.html", "catalog.html", "search.html",
+                 "tools.html", "converter.html", "admin.html"):
+        path = ROOT / page
+        if not path.exists():
+            continue
+        for src in re.findall(r'<script[^>]+src="/([^"?]+\.js)"',
+                              path.read_text(encoding="utf-8")):
+            if src not in js:
+                js.append(src)
+    js_rules = ""
+    if js:
+        js_rules = ("# HTML と同じ扱いにする。"
+                    "長く残ると新しい HTML に古い JS が当たって壊れる\n")
+        for f in js:
+            js_rules += "/%s\n  Cache-Control: no-cache, must-revalidate\n" % f
+
     headers = """\
 # Cloudflare Pages Cache-Control
 #
@@ -1385,12 +1405,7 @@ def build_headers():
   Cache-Control: no-cache, must-revalidate
 /search.html
   Cache-Control: no-cache, must-revalidate
-# HTML と同じ扱いにする。長く残ると新しい HTML に古い JS が当たって壊れる
-/catalog-ui.js
-  Cache-Control: no-cache, must-revalidate
-/click-tracker.js
-  Cache-Control: no-cache, must-revalidate
-/products.json
+%(js_rules)s/products.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /data/*.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
@@ -1406,7 +1421,7 @@ def build_headers():
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /luxury/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
-"""
+""" % {"js_rules": js_rules}
     (ROOT / "_headers").write_text(headers, encoding="utf-8")
     print("  [headers] _headers 生成完了")
 
