@@ -11,7 +11,7 @@
 ### 1. コミット前に検査を走らせる
 
 ```
-python check_site.py     # 57項目。中で node test_ui.js（139項目）も呼ぶ
+python check_site.py     # 75項目。中で node test_ui.js（139項目）も呼ぶ
 ```
 
 落ちたら直すまでコミットしない。同じ正規表現が3ファイルに写してあって
@@ -28,6 +28,7 @@ python check_site.py     # 57項目。中で node test_ui.js（139項目）も�
 | `_headers` | `build_static.py` の `build_headers()` |
 | `index.html` の件数 | `patch_counts()` / `patch_index()` |
 | `products/` `category/` `brand/` `luxury/` `popular/` | `build_static.py` |
+| `catalog.html` / `index.html` / `search.html` の配色とカードCSS | `sync_shared_css()` |
 
 CSS やテンプレートを触ったら `python build_static.py` で再生成する。
 
@@ -75,6 +76,27 @@ qc_photos は uufinds の 2,020件にしか無い。
   変えると次の `merge_uufinds.py` で uufinds 商品の価格が動く
 - 価格を書くコードは `price_updated`（UTCの日付）も入れる。既存価格には無い
 
+## レイアウト（2026-12-08 に uufinds を実測して差し替えた）
+
+**レイアウト・配色・寸法は uufinds の実測値。** 根拠は
+`C:\Users\soram\Downloads\_uufinds_レイアウト実測_2026-12-08.md`。
+それまで似せていたのは uufinds ではなく自作テンプレートだった（§31.1）。
+
+- **正本は `fluid_css.py` の1箇所**（配色 `TOKENS_CSS` / 拡縮 `UI_UNIT_CSS` /
+  変換 `fluidize`）。手書き3ページへは `build_static.py` の `sync_shared_css()` が
+  マーカーの間に書き込む。**マーカーの中を手で書かない**（検査項目15c が落ちる）
+- **CSS に素の px を書かない。** `write_html()` が `fluidize_html()` を通す。
+  例外は `border`/`outline` の太さ・`999px`・`@media` の条件式だけ
+- 比例拡縮は `unit(w) = w<768 ? clamp(.82,w/390,1.15) : min(1,w/1920)`。
+  uufinds は JS でやっているが、こちらは CSS だけで同値を出している
+- **`.card` `.btn-buy` `.btn-qc` のクラス名を変えない。**
+  `click-tracker.js` が見ているので、変えるとクリック計測が黙って止まる
+- アクセントは **青 #1260ff**（暗側 #69a7ff）。紫 #4f39d9 の世代は終わり。
+  前2世代（ライム・紫）の色が1つでも残ると検査項目8 が落ちる
+- 既知の副作用: **768〜1236px で題名の2行が切れる。** 字だけ 14px で下限が効き、
+  行送りと枠高には下限が無いため。uufinds 自身も同じ挙動。直すなら
+  `card_css()` の `.card-title` の `line-height` と `height` にも `max()` を足す
+
 ## 触ってはいけないもの
 
 - `D:\pandora` — 16コミット古い別の複製。こちらの `D:\pandora-main` を使う
@@ -91,4 +113,4 @@ qc_photos は uufinds の 2,020件にしか無い。
   SyntaxError
 - `<head>` に `<script>` を足すと「最初の script を取る」実装が全部壊れる。
   `function init(` を持つ方だと明示して探す
-- デプロイのファイル数は 19,471 / 20,000（無料枠の上限）
+- デプロイのファイル数は 19,474 / 20,000（無料枠の上限）

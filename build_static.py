@@ -23,37 +23,52 @@ import json, re, sys, io, os, argparse, time
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, quote
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
+# 配色・比例拡縮・px→unit 変換は 1 箇所（fluid_css.py）に持つ。
+# catalog.html / index.html も同じものを使う。写してはいけない（§32.3）。
+from fluid_css import UI_UNIT_CSS, TOKENS_CSS, fluidize, fluidize_html
+
+# スクリプトとして走るときだけ stdout を差し替える。
+# import されたときにやると、呼んだ側のラッパーが参照を失って回収され、
+# その __del__ が実体の stdout を閉じる（check_site.py から import して実際に落ちた）。
+if __name__ == "__main__":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
 
 ROOT   = Path(__file__).parent
 DOMAIN = "https://pandora-doj.pages.dev"
 
 # ── CSS（全ページ共通） ──────────────────────────────────────────────
-SHARED_CSS = """
-:root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px;--on-accent:#ffffff}
-html[data-theme=dark]{color-scheme:dark;--bg:#0f0f13;--s1:#1a1a21;--s2:#15151b;--s3:#23232c;--border:#2a2a34;--border2:#3a3a48;--text:#f2f2f5;--muted:#9b9baa;--muted2:#c9c9d6;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
-.theme-btn{appearance:none;font:inherit;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted2)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+# 寸法は uufinds の実測値。配色と比例拡縮は fluid_css.py が持つ。
+# ここは「素の px」で書き、最後に fluidize() を通して
+# calc(N * var(--ui-unit,1px)) に変換する。手で unit 形式を書かないこと。
+#
+# ヘッダーの構造だけは uufinds と違う（§32.1 で記録済みの意図的な差）。
+# uufinds は SPA で 2段バンド（高さ100px）、PANDORA は多ページ構成なので
+# ナビ1段。1段の実測値は uufinds のモバイルヘッダー 66px を採る。
+_SHARED_CSS_RAW = """
+.theme-btn{appearance:none;font:inherit;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto;padding:6px 11px;border-radius:23px;border:1px solid var(--border2);background:var(--s1);color:var(--muted)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:15px/1.5 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body{font-family:system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;font-size:16px;line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:inherit;text-decoration:none}
 nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04)}
-.nav-inner{max-width:1500px;margin:0 auto;padding:0 14px;height:58px;display:flex;align-items:center;gap:9px;overflow-x:auto;scrollbar-width:none}
+.nav-inner{max-width:1430px;margin:0 auto;padding:0 14px;height:66px;display:flex;align-items:center;gap:10px;overflow-x:auto;scrollbar-width:none}
 .nav-inner::-webkit-scrollbar{display:none}
-.nav-logo{font-weight:800;font-size:19px;letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:5px}
+.nav-logo{font-weight:700;font-size:20px;letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:10px}
 .nav-logo span{color:var(--accent)}
-.nav-link{flex:0 0 auto;font-size:13px;color:var(--muted2);padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
+.nav-link{flex:0 0 auto;font-size:14px;font-weight:500;color:var(--muted);padding:0 14px;height:45px;display:inline-flex;align-items:center;border-radius:23px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
 .nav-link:hover{color:var(--accent);border-color:var(--accent)}
 .nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}html[data-theme=dark] .nav-luxury{color:var(--gold)!important}
 .nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
-.wrap{max-width:1500px;margin:0 auto;padding:24px 14px 60px}
+.wrap{max-width:1430px;margin:0 auto;padding:24px 14px 60px}
 footer{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
 footer a{color:var(--accent)}
-@media(max-width:600px){
-  .nav-inner{gap:6px;padding:0 12px;height:54px}
-  .nav-logo{font-size:17px}
-  .nav-link{font-size:12px;padding:6px 11px}
+@media(max-width:767.98px){
+  .nav-inner{gap:6px;padding:0 13px;height:66px}
+  .nav-logo{font-size:18px}
+  .nav-link{font-size:13px;padding:0 11px;height:40px}
 }
 """
+
+SHARED_CSS = "\n" + UI_UNIT_CSS + TOKENS_CSS + fluidize(_SHARED_CSS_RAW)
 
 NAV_HTML = """\
 <nav>
@@ -88,6 +103,15 @@ FONTS = ''
 # ── ユーティリティ ───────────────────────────────────────────────────
 def esc(s):
     return str(s or "").replace("&","&amp;").replace('"',"&quot;").replace("<","&lt;").replace(">","&gt;")
+
+def write_html(path, html):
+    """HTML を書き出す唯一の口。<style> を必ず unit 形式に直してから書く。
+
+    ページ個別の CSS（.product-wrap や .luxury-hero など）は f-string の中に
+    素の px で書かれている。ここを通せば書き手が unit 形式を意識しなくて済み、
+    px の書き忘れも起きない。fluidize は冪等なので二重に通っても変わらない。
+    """
+    Path(path).write_text(fluidize_html(html), encoding="utf-8")
 
 def abs_img(img):
     """相対パス 'images/xxx' を '/images/xxx' に変換する"""
@@ -205,31 +229,117 @@ GENDER_FILTER_HTML = """<div class="gender-bar">
   <button class="gf-btn" data-g="UNISEX">UNISEX</button>
 </div>"""
 
+# uufinds の一覧カード（実測）。対応は下の通り。クラス名は変えない —
+# click-tracker.js が .card / .btn-buy / .btn-qc を見ているので名前を変えると
+# クリック計測が黙って止まる。
+#
+#   PANDORA          uufinds（PC: .pc …ul .content .li[data-v-e7be827b]）
+#   .grid            .ul .content   repeat(5,minmax(200px,1fr)) / gap 20px 16px
+#   .card            .li            radius 15px / padding 10px 10px 0
+#   .card-ph         .topImg        height 270px / radius 10px 10px 0 0 / 1px 罫線
+#   .card-img        .majorImg      object-fit:cover
+#   .card-body       .details       #fafafa / padding 16px 10px / radius 0 0 10px 10px
+#   .card-title      .name          14px / line-height 25px / height 50px / 2行clamp
+#   .card-num        .num           space-between（左に価格・右に元値）
+#   .card-price      .price         700 / 18px、通貨記号だけ 400 / 14px
+#   .card-qc         .fromType .QcFrom  500 / 12px / --muted
+#   .card-actions    .defaultBuy    margin-top 12px / space-between
+#   .btn-buy         主ボタン         flex:1 / height 36px / margin-right 10px
+#   .btn-qc          .buyList       36×36 丸 / 1px 罫線 / 地は面色
+#
+# uufinds に相当物が無いもの:
+#   .brb / .chb  ブランド・カテゴリのバッジ（PANDORA 固有。押すと絞り込む）。
+#                見た目だけ uufinds の .icon（丸・--pill・位置10px）に寄せた
+#   .qcb         画像上のQC枚数バッジ。uufinds は枚数を details の中に文字で出すので
+#                .card-qc に移した。重複するため .qcb は廃止
+# PANDORA 側に無くて再現できないもの:
+#   .qcHoverImg  ホバーでQC写真に差し替え（2枚目の画像が必要。image は1枚だけ）
+#   .name の中のセラーロゴ（seller は 100% あるがロゴ画像は無い）
 def card_css():
-    return GENDER_FILTER_CSS + """
+    return fluidize(GENDER_FILTER_CSS + """
 a{color:inherit;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;margin-top:20px}
-.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
-.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.09)}
-.card-ph{position:relative;display:block;aspect-ratio:1/1;background:var(--s2);overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:20px 16px;margin:10px 0 0}
+.card{width:100%;background:var(--s1);border-radius:var(--r);box-sizing:border-box;padding:10px 10px 0;transition:background .8s ease}
+.card-ph{position:relative;width:100%;display:flex;align-items:center;justify-content:center;height:270px;overflow:hidden;box-sizing:border-box;border-radius:var(--r2) var(--r2) 0 0;border:1px solid var(--border);background:var(--s1);cursor:pointer;transition:border-color .8s ease}
+.card:hover .card-ph{border-color:var(--border2)}
 .card-img{width:100%;height:100%;object-fit:cover;display:block}
 .card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.brb{position:absolute;left:7px;top:7px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chb{position:absolute;right:7px;top:7px;background:rgba(255,255,255,.92);color:#333;font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qcb{position:absolute;left:7px;bottom:7px;background:rgba(0,0,0,.76);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:999px;backdrop-filter:blur(3px)}
-.card-body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:6px}
-.card-title{font-size:12.5px;line-height:1.38;height:3.45em;overflow:hidden;color:var(--text)}
-.card-price{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.01em;display:flex;align-items:baseline;gap:5px}
-.card-price-cny{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
-.card-weight{font-size:10.5px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap}
+.card-noimag span{font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
+.brb{position:absolute;left:10px;top:10px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chb{position:absolute;right:10px;top:10px;background:var(--pill);color:var(--muted2);font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-body{font-size:14px;width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:16px 10px;box-sizing:border-box;background:var(--s2);border-radius:0 0 var(--r2) var(--r2)}
+.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:50px;line-height:25px;font-size:14px;color:var(--text);word-break:break-all;margin-bottom:15px}
+.card-num{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card-price{height:21px;font-weight:700;font-size:18px;color:var(--text);white-space:nowrap}
+.card-price span{font-weight:400;font-size:14px}
+.card-price-cny{font-weight:400;font-size:14px;color:var(--muted);white-space:nowrap}
+.card-qc{display:flex;align-items:center;gap:4px;font-weight:500;font-size:12px;color:var(--muted);line-height:1;margin-top:10px}
+.card-weight{font-weight:500;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap;margin-top:10px}
 .card-weight svg{opacity:.55;flex:0 0 auto}
-.card-actions{display:flex;gap:6px;margin-top:auto}
-.btn-buy{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent)}
+.card-actions{margin-top:12px;display:flex;align-items:center;justify-content:space-between}
+.btn-buy{flex:1;height:36px;display:inline-flex;align-items:center;justify-content:center;margin-right:10px;border-radius:23px;font-size:14px;font-weight:700;background:var(--accent);color:var(--on-accent)}
 .btn-buy:hover{filter:brightness(1.12)}
-.btn-qc{flex:0 0 auto;text-align:center;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
-.btn-qc:hover{filter:brightness(.95)}
-@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}}
-"""
+.btn-qc{flex:0 0 auto;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border2);border-radius:999px;background:var(--s1);color:var(--accent)}
+.btn-qc:hover{border-color:var(--accent)}
+.btn-qc svg{width:14px;height:14px}
+@media(max-width:767.98px){
+  .grid{grid-template-columns:repeat(2,minmax(100px,1fr));gap:13px}
+  .card{padding:0}
+  .card-ph{aspect-ratio:1/1;height:auto}
+  .card-body{padding:10px 8px 12px}
+  .card-title{font-size:12px;line-height:18px;height:36px;margin-bottom:10px}
+  .card-price{font-size:15px;line-height:20px;height:auto}
+  .card-price span,.card-price-cny{font-size:12px}
+  .brb{left:8px;top:8px}
+  .chb{right:8px;top:8px}
+}
+""")
+
+# 手書きページ（catalog.html / index.html）に標準CSSを流し込むためのマーカー。
+# §32.3 で同じ正規表現を3箇所に写して事故になったのと同じ構図を避ける:
+# 配色とカードCSSの正本はここ1箇所で、手書きページへは機械が書き込む。
+MARK = {
+    "TOKENS": ("/* ==PANDORA:TOKENS:BEGIN== 機械が書き込む。手で触らない */",
+               "/* ==PANDORA:TOKENS:END== */"),
+    "CARD":   ("/* ==PANDORA:CARD:BEGIN== 機械が書き込む。手で触らない */",
+               "/* ==PANDORA:CARD:END== */"),
+}
+# どの手書きページにどのマーカーを置くか。
+# search.html は商品IDを引く単体ツールでカードのグリッドを持たない（§32.6）ので
+# 配色と拡縮だけ。ツール系（tools.html / converter.html / admin.html /
+# tools/*.html）は独自のダーク配色を持つので対象外にする。
+# 「対象外と決めたファイルは対象リストに入れない」— §31.4 のやらかしの教訓。
+HANDWRITTEN = {
+    "catalog.html": ["TOKENS", "CARD"],
+    "index.html":   ["TOKENS", "CARD"],
+    "search.html":  ["TOKENS"],
+}
+
+def shared_block(kind):
+    return (UI_UNIT_CSS + TOKENS_CSS) if kind == "TOKENS" else card_css()
+
+def sync_shared_css():
+    """手書きページのマーカー間を正本で上書きする。冪等。"""
+    for name, kinds in HANDWRITTEN.items():
+        path = ROOT / name
+        if not path.exists():
+            print(f"  [css] {name} が無い（スキップ）")
+            continue
+        s = orig = path.read_text(encoding="utf-8")
+        for kind in kinds:
+            beg, end = MARK[kind]
+            if beg not in s or end not in s:
+                print(f"  ★[css] {name} に {kind} のマーカーが無い")
+                continue
+            body = shared_block(kind)
+            s = re.sub(re.escape(beg) + r"[\s\S]*?" + re.escape(end),
+                       lambda _m, b=beg, e=end, v=body: b + "\n" + v + e,
+                       s, count=1)
+        if s != orig:
+            path.write_text(s, encoding="utf-8")
+            print(f"  [css] {name} の標準CSSを更新")
+        else:
+            print(f"  [css] {name} は最新")
 
 def make_card_html(p, link_to_product=True):
     title  = clean_title(p.get("title",""))
@@ -252,17 +362,13 @@ def make_card_html(p, link_to_product=True):
     else:
         img_html = '<div class="card-noimag">NO IMAGE</div>'
 
-    # 画像の上にバッジを重ねる（ブランド＝左上/紫、カテゴリ＝右上、QC＝左下）
+    # 画像の上のバッジ（ブランド＝左上、カテゴリ＝右上）。PANDORA 固有で、
+    # 押すと絞り込む。uufinds の画像上には .recommendImg と .icon しか無い
     badges = ''
     if brand and brand != 'Other':
         badges += f'<div class="brb">{brand}</div>'
     if ptype:
         badges += f'<div class="chb">{esc(CAT_JA.get(p.get("type",""), ptype))}</div>'
-    # QC写真の枚数は uufinds 由来の商品だけが持つ。無い場合は枚数を出さない
-    qc_n = p.get("qc_photos") or 0
-    # 枚数はボタンと重複しない情報なので、数が分かるものだけバッジにする
-    if qc_url and qc_n:
-        badges += f'<div class="qcb">QC {qc_n:,}枚</div>'
 
     ph_inner = f'{img_html}{badges}'
     if prod_url:
@@ -271,7 +377,19 @@ def make_card_html(p, link_to_product=True):
         img_html = f'<div class="card-ph">{ph_inner}</div>'
 
     title_html = f'<a href="{prod_url}">{esc(title)}</a>' if prod_url else esc(title)
-    cny_html   = f'<span class="card-price-cny">/ {cny}</span>' if cny else ''
+
+    # 価格。uufinds は通貨記号だけ 400/14px、数字が 700/18px（.price span:first-child）
+    price_html = ''
+    if price:
+        sym, num = (price[0], price[1:]) if price[:1] in '¥￥$' else ('', price)
+        cny_html = f'<div class="card-price-cny">{cny}</div>' if cny else ''
+        price_html = (f'<div class="card-num"><div class="card-price">'
+                      f'{f"<span>{sym}</span>" if sym else ""}{num}</div>{cny_html}</div>')
+
+    # QC写真の枚数は uufinds 由来の商品だけが持つ（9.5%）。
+    # uufinds は枚数を details の中に文字で出す（.fromType .QcFrom）ので同じ位置に置く
+    qc_n = p.get("qc_photos") or 0
+    qc_html = f'<div class="card-qc">QC写真 {qc_n:,}枚</div>' if (qc_url and qc_n) else ''
 
     # メタ行。性別・重量・寸法をまとめる（デザインの .mt にあたる枠）
     meta = []
@@ -288,15 +406,24 @@ def make_card_html(p, link_to_product=True):
 
     gender_attr = f' data-gender="{esc(gender)}"' if gender else ''
 
+    # QCボタンは uufinds の .buyList（36×36の丸）に合わせて絵柄だけにする。
+    # 文字が無いので title と aria-label を付ける
+    qc_btn = (f'<a class="btn-qc" href="{qc}" target="_blank" rel="noopener"'
+              f' title="QC写真を見る" aria-label="QC写真を見る">'
+              f'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"'
+              f' aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/>'
+              f'<line x1="10" y1="10" x2="14" y2="14"/></svg></a>') if qc_url else ''
+
     return f"""<div class="card"{gender_attr}>
   {img_html}
   <div class="card-body">
     <div class="card-title">{title_html}</div>
-    {f'<div class="card-price">{price}{cny_html}</div>' if price else ''}
+    {price_html}
+    {qc_html}
     {weight_html}
     <div class="card-actions">
       <a class="btn-buy" href="{buy}" target="_blank" rel="noopener">購入</a>
-      {f'<a class="btn-qc" href="{qc}" target="_blank" rel="noopener">QC写真</a>' if qc_url else ''}
+      {qc_btn}
     </div>
   </div>
 </div>"""
@@ -472,7 +599,7 @@ def build_product_pages(products, out_dir):
 {FOOTER_HTML}
 </body>
 </html>"""
-        (out_dir / f"{aid}.html").write_text(html, encoding="utf-8")
+        write_html(out_dir / f"{aid}.html", html)
         made.add(aid)
 
     # 前回のビルドで作られ、今回は対象外になったページを消す。
@@ -603,7 +730,7 @@ def build_category_pages(products, out_dir):
 <style>{SHARED_CSS}{card_css()}
 h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 .sub{{font-size:13px;color:var(--muted2);margin-bottom:4px}}
-.more-link{{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(79,57,217,.25);padding:8px 18px;border-radius:6px}}
+.more-link{{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid var(--border2);padding:8px 18px;border-radius:23px}}
 </style>
 <script type="application/ld+json">{jsonld}</script>
 </head>
@@ -621,7 +748,7 @@ h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 {GENDER_FILTER_JS if has_gender else ''}
 </body>
 </html>"""
-        (cat_dir / "index.html").write_text(html, encoding="utf-8")
+        write_html(cat_dir / "index.html", html)
         count += 1
     print(f"  [category] {count} ページ生成")
 
@@ -790,7 +917,7 @@ async function renderPopular(period){{
 </script>
 </body>
 </html>"""
-    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    write_html(out_dir / "index.html", html)
     print(f"  [popular] /popular/ ページ生成")
 
 
@@ -855,7 +982,7 @@ def build_brand_pages(products, out_dir):
 <style>{SHARED_CSS}{card_css()}
 h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 .sub{{font-size:13px;color:var(--muted2);margin-bottom:4px}}
-.more-link{{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(79,57,217,.25);padding:8px 18px;border-radius:6px}}
+.more-link{{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid var(--border2);padding:8px 18px;border-radius:23px}}
 </style>
 </head>
 <body>
@@ -872,7 +999,7 @@ h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 {GENDER_FILTER_JS if has_gender else ''}
 </body>
 </html>"""
-        (b_dir / "index.html").write_text(html, encoding="utf-8")
+        write_html(b_dir / "index.html", html)
         count += 1
     print(f"  [brand] {count} ページ生成")
 
@@ -1007,7 +1134,7 @@ def build_luxury_page(products, out_dir):
 {FOOTER_HTML}
 </body>
 </html>"""
-    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    write_html(out_dir / "index.html", html)
     print(f"  [luxury] {len(by_brand)} ブランド / {len(luxury_products)} 件")
 
 # ── 5. sitemap.xml ───────────────────────────────────────────────────
@@ -1118,7 +1245,7 @@ def patch_index(products):
 <h2>注目商品</h2>
 <div class="grid">{cards}</div>
 <div style="text-align:center;margin-top:24px">
-  <a href="/catalog" style="font-size:12px;font-weight:700;color:var(--accent);border:1px solid rgba(79,57,217,.3);padding:10px 24px;border-radius:6px;display:inline-block">全カタログを見る &rarr;</a>
+  <a href="/catalog" style="font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--border2);padding:10px 24px;border-radius:23px;display:inline-block">全カタログを見る &rarr;</a>
 </div>
 </section>
 <!-- /SSG -->
@@ -1138,7 +1265,7 @@ def patch_index(products):
     if "<!-- SSG:" not in content:
         content = content.replace("<footer>", static_block + "\n<footer>", 1)
 
-    index_path.write_text(content, encoding="utf-8")
+    write_html(index_path, content)
     print(f"  [index] トップ {len(featured)} 件を index.html に埋め込み")
 
 # ── 7. カテゴリ別JSON分割（PR10: lazy load用） ──────────────────────
@@ -1423,6 +1550,7 @@ def main():
         print(f"  (商品ページ上限 {args.product_page_limit} のため {skipped} 件はページ化せず"
               f"、カタログ側のみで表示)")
     made = build_product_pages(targets, ROOT / "products")
+    sync_shared_css()      # 手書きページの配色・カードCSSを正本に合わせる
     build_category_pages(products, ROOT / "category")
     build_brand_pages(products, ROOT / "brand")
     build_luxury_page(products, ROOT / "luxury")

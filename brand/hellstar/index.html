@@ -39,33 +39,37 @@
 })();
 </script>
 <style>
-:root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px;--on-accent:#ffffff}
-html[data-theme=dark]{color-scheme:dark;--bg:#0f0f13;--s1:#1a1a21;--s2:#15151b;--s3:#23232c;--border:#2a2a34;--border2:#3a3a48;--text:#f2f2f5;--muted:#9b9baa;--muted2:#c9c9d6;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
-.theme-btn{appearance:none;font:inherit;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted2)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* uufinds と同じ比例拡縮。unit(w)=w<768?clamp(.82,w/390,1.15):min(1,w/1920) */
+:root{--ui-unit:min(1px,100vw/1920)}
+@media(max-width:767.98px){:root{--ui-unit:clamp(.82px,100vw/390,1.15px)}}
+:root{color-scheme:light;--bg:#ffffff;--s1:#ffffff;--s2:#fafafa;--s3:#f5f5f5;--border:#f5f5f5;--border2:#dcdcdc;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#1260ff;--accent2:#3774ff;--accent-dark:#1260ff;--accent-soft:#f2f5ff;--qc:#1260ff;--pill:#ebecec;--r:15px;--r2:10px;--on-accent:#ffffff}
+html[data-theme=dark]{color-scheme:dark;--bg:#191a1a;--s1:#252626;--s2:#202121;--s3:#2d2e2e;--border:#2d2e2e;--border2:#3a3b3b;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#69a7ff;--accent2:#8fbdff;--accent-dark:#69a7ff;--accent-soft:#202d42;--qc:#69a7ff;--pill:#343535;--on-accent:#191a1a;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
+
+.theme-btn{appearance:none;font:inherit;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:1;cursor:pointer;flex:0 0 auto;padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border2);background:var(--s1);color:var(--muted)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:15px/1.5 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body{font-family:system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;font-size:max(14px,calc(16 * var(--ui-unit,1px)));line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:inherit;text-decoration:none}
-nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04)}
-.nav-inner{max-width:1500px;margin:0 auto;padding:0 14px;height:58px;display:flex;align-items:center;gap:9px;overflow-x:auto;scrollbar-width:none}
+nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 calc(1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.04)}
+.nav-inner{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:0 calc(14 * var(--ui-unit,1px));height:calc(66 * var(--ui-unit,1px));display:flex;align-items:center;gap:calc(10 * var(--ui-unit,1px));overflow-x:auto;scrollbar-width:none}
 .nav-inner::-webkit-scrollbar{display:none}
-.nav-logo{font-weight:800;font-size:19px;letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:5px}
+.nav-logo{font-weight:700;font-size:max(14px,calc(20 * var(--ui-unit,1px)));letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:calc(10 * var(--ui-unit,1px))}
 .nav-logo span{color:var(--accent)}
-.nav-link{flex:0 0 auto;font-size:13px;color:var(--muted2);padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
+.nav-link{flex:0 0 auto;font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:500;color:var(--muted);padding:0 calc(14 * var(--ui-unit,1px));height:calc(45 * var(--ui-unit,1px));display:inline-flex;align-items:center;border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
 .nav-link:hover{color:var(--accent);border-color:var(--accent)}
 .nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}html[data-theme=dark] .nav-luxury{color:var(--gold)!important}
 .nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
-.wrap{max-width:1500px;margin:0 auto;padding:24px 14px 60px}
-footer{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
+.wrap{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:calc(24 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px)) calc(60 * var(--ui-unit,1px))}
+footer{text-align:center;padding:calc(24 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted)}
 footer a{color:var(--accent)}
-@media(max-width:600px){
-  .nav-inner{gap:6px;padding:0 12px;height:54px}
-  .nav-logo{font-size:17px}
-  .nav-link{font-size:12px;padding:6px 11px}
+@media(max-width:767.98px){
+  .nav-inner{gap:calc(6 * var(--ui-unit,1px));padding:0 calc(13 * var(--ui-unit,1px));height:calc(66 * var(--ui-unit,1px))}
+  .nav-logo{font-size:max(14px,calc(18 * var(--ui-unit,1px)))}
+  .nav-link{font-size:max(13px,calc(13 * var(--ui-unit,1px)));padding:0 calc(11 * var(--ui-unit,1px));height:calc(40 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
-.gf-btn{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
-  padding:5px 14px;border-radius:999px;border:1px solid var(--border);
+.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+  padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
 .gf-btn:hover{background:var(--s2)}
 .gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
@@ -74,31 +78,45 @@ footer a{color:var(--accent)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
 a{color:inherit;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;margin-top:20px}
-.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
-.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.09)}
-.card-ph{position:relative;display:block;aspect-ratio:1/1;background:var(--s2);overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(calc(200 * var(--ui-unit,1px)),1fr));gap:calc(20 * var(--ui-unit,1px)) calc(16 * var(--ui-unit,1px));margin:calc(10 * var(--ui-unit,1px)) 0 0}
+.card{width:100%;background:var(--s1);border-radius:var(--r);box-sizing:border-box;padding:calc(10 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px)) 0;transition:background .8s ease}
+.card-ph{position:relative;width:100%;display:flex;align-items:center;justify-content:center;height:calc(270 * var(--ui-unit,1px));overflow:hidden;box-sizing:border-box;border-radius:var(--r2) var(--r2) 0 0;border:1px solid var(--border);background:var(--s1);cursor:pointer;transition:border-color .8s ease}
+.card:hover .card-ph{border-color:var(--border2)}
 .card-img{width:100%;height:100%;object-fit:cover;display:block}
-.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.brb{position:absolute;left:7px;top:7px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chb{position:absolute;right:7px;top:7px;background:rgba(255,255,255,.92);color:#333;font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qcb{position:absolute;left:7px;bottom:7px;background:rgba(0,0,0,.76);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:999px;backdrop-filter:blur(3px)}
-.card-body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:6px}
-.card-title{font-size:12.5px;line-height:1.38;height:3.45em;overflow:hidden;color:var(--text)}
-.card-price{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.01em;display:flex;align-items:baseline;gap:5px}
-.card-price-cny{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
-.card-weight{font-size:10.5px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap}
+.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:max(10px,calc(10 * var(--ui-unit,1px)));letter-spacing:calc(1 * var(--ui-unit,1px));color:var(--muted);text-transform:uppercase;font-weight:700}
+.card-noimag span{font-size:max(10px,calc(10 * var(--ui-unit,1px)));letter-spacing:calc(1 * var(--ui-unit,1px));color:var(--muted);text-transform:uppercase;font-weight:700}
+.brb{position:absolute;left:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--accent);color:var(--on-accent);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:700;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chb{position:absolute;right:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--pill);color:var(--muted2);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:600;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-body{font-size:max(14px,calc(14 * var(--ui-unit,1px)));width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(16 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px));box-sizing:border-box;background:var(--s2);border-radius:0 0 var(--r2) var(--r2)}
+.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);word-break:break-all;margin-bottom:calc(15 * var(--ui-unit,1px))}
+.card-num{display:flex;align-items:center;justify-content:space-between;gap:calc(6 * var(--ui-unit,1px))}
+.card-price{height:calc(21 * var(--ui-unit,1px));font-weight:700;font-size:max(14px,calc(18 * var(--ui-unit,1px)));color:var(--text);white-space:nowrap}
+.card-price span{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
+.card-price-cny{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--muted);white-space:nowrap}
+.card-qc{display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);line-height:1;margin-top:calc(10 * var(--ui-unit,1px))}
+.card-weight{font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));overflow:hidden;white-space:nowrap;margin-top:calc(10 * var(--ui-unit,1px))}
 .card-weight svg{opacity:.55;flex:0 0 auto}
-.card-actions{display:flex;gap:6px;margin-top:auto}
-.btn-buy{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent)}
+.card-actions{margin-top:calc(12 * var(--ui-unit,1px));display:flex;align-items:center;justify-content:space-between}
+.btn-buy{flex:1;height:calc(36 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;margin-right:calc(10 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:700;background:var(--accent);color:var(--on-accent)}
 .btn-buy:hover{filter:brightness(1.12)}
-.btn-qc{flex:0 0 auto;text-align:center;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
-.btn-qc:hover{filter:brightness(.95)}
-@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}}
+.btn-qc{flex:0 0 auto;width:calc(36 * var(--ui-unit,1px));height:calc(36 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border2);border-radius:999px;background:var(--s1);color:var(--accent)}
+.btn-qc:hover{border-color:var(--accent)}
+.btn-qc svg{width:calc(14 * var(--ui-unit,1px));height:calc(14 * var(--ui-unit,1px))}
+@media(max-width:767.98px){
+  .grid{grid-template-columns:repeat(2,minmax(calc(100 * var(--ui-unit,1px)),1fr));gap:calc(13 * var(--ui-unit,1px))}
+  .card{padding:0}
+  .card-ph{aspect-ratio:1/1;height:auto}
+  .card-body{padding:calc(10 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px))}
+  .card-title{font-size:max(12px,calc(12 * var(--ui-unit,1px)));line-height:calc(18 * var(--ui-unit,1px));height:calc(36 * var(--ui-unit,1px));margin-bottom:calc(10 * var(--ui-unit,1px))}
+  .card-price{font-size:max(14px,calc(15 * var(--ui-unit,1px)));line-height:calc(20 * var(--ui-unit,1px));height:auto}
+  .card-price span,.card-price-cny{font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
+  .brb{left:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
+  .chb{right:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
+}
 
-h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
-.sub{font-size:13px;color:var(--muted2);margin-bottom:4px}
-.more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(79,57,217,.25);padding:8px 18px;border-radius:6px}
+h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spacing:-.015em;margin-bottom:calc(6 * var(--ui-unit,1px))}
+.sub{font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);margin-bottom:calc(4 * var(--ui-unit,1px))}
+.more-link{display:inline-block;margin-top:calc(28 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--accent-dark);border:1px solid var(--border2);padding:calc(8 * var(--ui-unit,1px)) calc(18 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px))}
 </style>
 </head>
 <body>
@@ -127,11 +145,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/228661579"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f4c411f91b.jpg" alt="Hellstar T-shirt #228661579" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/228661579">Hellstar T-shirt #228661579</a></div>
-    <div class="card-price">¥1,514<span class="card-price-cny">/ 65元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,514</div><div class="card-price-cny">65元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D1032418706520&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/228661579?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/228661579?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -139,11 +158,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/201035172"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/af170aa981.png" alt="Hellstar Records Shorts White" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/201035172">Hellstar Records Shorts White</a></div>
-    <div class="card-price">¥6,055<span class="card-price-cny">/ 260元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>6,055</div><div class="card-price-cny">260元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D945793968364&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/201035172?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/201035172?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -151,11 +171,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/201034568"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d2620b3f13.jpg" alt="Hellstar Flame Shorts White" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/201034568">Hellstar Flame Shorts White</a></div>
-    <div class="card-price">¥6,055<span class="card-price-cny">/ 260元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>6,055</div><div class="card-price-cny">260元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D945794764876&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/201034568?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/201034568?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -163,11 +184,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/200346929"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b98e79bc53.jpg" alt="Hellstar Inner Peace T-shirts" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/200346929">Hellstar Inner Peace T-shirts</a></div>
-    <div class="card-price">¥6,234<span class="card-price-cny">/ 267元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>6,234</div><div class="card-price-cny">267元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D945251441091&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/200346929?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/200346929?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -175,11 +197,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/197644783"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/fa8af76500.png" alt="Hellstar Classic T-shirt Regular Print Black Pink" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/197644783">Hellstar Classic T-shirt Regular Print Black Pink</a></div>
-    <div class="card-price">¥4,542<span class="card-price-cny">/ 195元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,542</div><div class="card-price-cny">195元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D930646311576&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/197644783?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/197644783?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -187,11 +210,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/191722704"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/92c65f5c9a.png" alt="Hellstar Studios Screaming Kid T-shirt White" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/191722704">Hellstar Studios Screaming Kid T-shirt White</a></div>
-    <div class="card-price">¥5,822<span class="card-price-cny">/ 250元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,822</div><div class="card-price-cny">250元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D910795040130&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/191722704?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/191722704?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -199,11 +223,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/184414953"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/0d240084ec.jpg" alt="Hellstar T-shirt #184414953" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184414953">Hellstar T-shirt #184414953</a></div>
-    <div class="card-price">¥5,007<span class="card-price-cny">/ 215元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,007</div><div class="card-price-cny">215元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D877720500109&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184414953?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184414953?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -211,11 +236,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/184413763"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7b3f76db80.png" alt="Hellstar No Guts No Glory Closed Elastic Bottom Sweatpants Midnight Dye Black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184413763">Hellstar No Guts No Glory Closed Elastic Bottom Sweatpants Midnight Dye Black</a></div>
-    <div class="card-price">¥8,850<span class="card-price-cny">/ 380元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>8,850</div><div class="card-price-cny">380元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D876834547282&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184413763?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184413763?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -223,11 +249,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/184413701"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/40bc26d2e9.png" alt="Hellstar Cartoon Logo Glitter Logo T-shirt Black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184413701">Hellstar Cartoon Logo Glitter Logo T-shirt Black</a></div>
-    <div class="card-price">¥5,240<span class="card-price-cny">/ 225元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,240</div><div class="card-price-cny">225元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D877716132714&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184413701?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184413701?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -235,11 +262,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/184413672"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/deea74731a.png" alt="Hellstar Warm Up Shorts Blue" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184413672">Hellstar Warm Up Shorts Blue</a></div>
-    <div class="card-price">¥6,055<span class="card-price-cny">/ 260元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>6,055</div><div class="card-price-cny">260元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D843390049607&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184413672?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/184413672?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -247,11 +275,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182642684"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f404d78933.png" alt="Hellstar Warm Up Shorts Red" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182642684">Hellstar Warm Up Shorts Red</a></div>
-    <div class="card-price">¥6,055<span class="card-price-cny">/ 260元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>6,055</div><div class="card-price-cny">260元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D843390049607&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182642684?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182642684?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -259,11 +288,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182642651"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/0a56eef5f1.png" alt="Hellstar Studios Cartoon Logo T-shirt Gray" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182642651">Hellstar Studios Cartoon Logo T-shirt Gray</a></div>
-    <div class="card-price">¥5,007<span class="card-price-cny">/ 215元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,007</div><div class="card-price-cny">215元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D864895112766&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182642651?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182642651?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -271,11 +301,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182642631"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f2a5a2b0e5.png" alt="Hellstar Records T-Shir Red" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182642631">Hellstar Records T-Shir Red</a></div>
-    <div class="card-price">¥4,542<span class="card-price-cny">/ 195元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,542</div><div class="card-price-cny">195元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863004879328&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182642631?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182642631?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -283,11 +314,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182435843"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d71cbaf591.jpg" alt="Hellstar Sample Cracked Print T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182435843">Hellstar Sample Cracked Print T-shirt</a></div>
-    <div class="card-price">¥1,514<span class="card-price-cny">/ 65元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,514</div><div class="card-price-cny">65元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863773220577&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435843?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435843?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -295,11 +327,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182435703"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/22631a1887.png" alt="Hellstar Inner Peace T-Shirt White" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182435703">Hellstar Inner Peace T-Shirt White</a></div>
-    <div class="card-price">¥4,542<span class="card-price-cny">/ 195元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,542</div><div class="card-price-cny">195元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863168362908&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435703?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435703?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -307,11 +340,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182435695"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/5157399228.png" alt="Hellstar vesus T-ShirtWhite" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182435695">Hellstar vesus T-ShirtWhite</a></div>
-    <div class="card-price">¥1,514<span class="card-price-cny">/ 65元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,514</div><div class="card-price-cny">65元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863496737373&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435695?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435695?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -319,11 +353,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182435693"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3cf347e9c9.png" alt="Hellstar vesus T-Shirt Yellow" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182435693">Hellstar vesus T-Shirt Yellow</a></div>
-    <div class="card-price">¥1,514<span class="card-price-cny">/ 65元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,514</div><div class="card-price-cny">65元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863164670953&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435693?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435693?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -331,83 +366,90 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182435688"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/64ada565ab.png" alt="Hellstar Thorn T-Shirt Green" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182435688">Hellstar Thorn T-Shirt Green</a></div>
-    <div class="card-price">¥4,774<span class="card-price-cny">/ 205元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,774</div><div class="card-price-cny">205元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D863002827600&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435688?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://pikachushop.x.yupoo.com/albums/182435688?uid=1&amp;isSubCate=false&amp;referrercate=4268550" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_1027474034137"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN013BN3x81WEl4yVGPvZ_!!2220540892757-0-cib.jpg" alt="Hellstar クラシック Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div><div class="qcb">QC 976枚</div></a>
+  <a class="card-ph" href="/products/t_1027474034137"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN013BN3x81WEl4yVGPvZ_!!2220540892757-0-cib.jpg" alt="Hellstar クラシック Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1027474034137">Hellstar クラシック Tシャツ</a></div>
-    <div class="card-price">¥1,035<span class="card-price-cny">/ 44元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,035</div><div class="card-price-cny">44元</div></div>
+    <div class="card-qc">QC写真 976枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1027474034137.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1027474034137?spuNo=1027474034137&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1027474034137?spuNo=1027474034137&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_894765771079"><img class="card-img" src="https://file.uufinds.com/product/2026/08/03/2084169738054868994/major/2c9280849fb2e8f9019fc662e5dd76c6.webp" alt="Hellstar Hip Hop ストリート Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div><div class="qcb">QC 833枚</div></a>
+  <a class="card-ph" href="/products/t_894765771079"><img class="card-img" src="https://file.uufinds.com/product/2026/08/03/2084169738054868994/major/2c9280849fb2e8f9019fc662e5dd76c6.webp" alt="Hellstar Hip Hop ストリート Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_894765771079">Hellstar Hip Hop ストリート Tシャツ</a></div>
-    <div class="card-price">¥737<span class="card-price-cny">/ 31元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>737</div><div class="card-price-cny">31元</div></div>
+    <div class="card-qc">QC写真 833枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F894765771079.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_894765771079?spuNo=894765771079&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_894765771079?spuNo=894765771079&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card" data-gender="UNISEX">
-  <a class="card-ph" href="/products/t_919240732398"><img class="card-img" src="https://file.uufinds.com/product/2026/07/30/2082717274604642305/major/2c9280849f8d19af019fb1be52f91503.webp" alt="Hellstar スター アメリカン レトロ ストリート 半袖 Tシャツ メンズ Niche ルーズ ウォッシュ Half-Sleeve レディース" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div><div class="qcb">QC 615枚</div></a>
+  <a class="card-ph" href="/products/t_919240732398"><img class="card-img" src="https://file.uufinds.com/product/2026/07/30/2082717274604642305/major/2c9280849f8d19af019fb1be52f91503.webp" alt="Hellstar スター アメリカン レトロ ストリート 半袖 Tシャツ メンズ Niche ルーズ ウォッシュ Half-Sleeve レディース" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_919240732398">Hellstar スター アメリカン レトロ ストリート 半袖 Tシャツ メンズ Niche ルーズ ウォッシュ Half-Sleeve レディース</a></div>
-    <div class="card-price">¥528<span class="card-price-cny">/ 22元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>528</div><div class="card-price-cny">22元</div></div>
+    <div class="card-qc">QC写真 615枚</div>
     <div class="card-weight">兼用</div>
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F919240732398.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_919240732398?spuNo=919240732398&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_919240732398?spuNo=919240732398&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_1047102343321"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01UDZ4aX1ILiUIrDKWU_!!2220921310877-0-cib.jpg" alt="Hellstar 半袖 Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div><div class="qcb">QC 574枚</div></a>
+  <a class="card-ph" href="/products/t_1047102343321"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01UDZ4aX1ILiUIrDKWU_!!2220921310877-0-cib.jpg" alt="Hellstar 半袖 Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1047102343321">Hellstar 半袖 Tシャツ</a></div>
-    <div class="card-price">¥1,104<span class="card-price-cny">/ 47元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,104</div><div class="card-price-cny">47元</div></div>
+    <div class="card-qc">QC写真 574枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1047102343321.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1047102343321?spuNo=1047102343321&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1047102343321?spuNo=1047102343321&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_984636574173"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01TNi7nw1Zcypc1UxRv_!!2220317133216-0-cib.jpg" alt="Hellstar ウォッシュ パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">パーカー</div><div class="qcb">QC 481枚</div></a>
+  <a class="card-ph" href="/products/t_984636574173"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01TNi7nw1Zcypc1UxRv_!!2220317133216-0-cib.jpg" alt="Hellstar ウォッシュ パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_984636574173">Hellstar ウォッシュ パーカー</a></div>
-    <div class="card-price">¥1,290<span class="card-price-cny">/ 55元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,290</div><div class="card-price-cny">55元</div></div>
+    <div class="card-qc">QC写真 481枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F984636574173.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_984636574173?spuNo=984636574173&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_984636574173?spuNo=984636574173&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card" data-gender="UNISEX">
-  <a class="card-ph" href="/products/t_984628914532"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01uSLvpd1PZdnOpB0I7_!!2219457771855-0-cib.jpg" alt="Hellstar ハイ ストリート ウォッシュ ダメージ パーカー メンズ レディース ペア スウェット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">パーカー</div><div class="qcb">QC 260枚</div></a>
+  <a class="card-ph" href="/products/t_984628914532"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01uSLvpd1PZdnOpB0I7_!!2219457771855-0-cib.jpg" alt="Hellstar ハイ ストリート ウォッシュ ダメージ パーカー メンズ レディース ペア スウェット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_984628914532">Hellstar ハイ ストリート ウォッシュ ダメージ パーカー メンズ レディース ペア スウェット</a></div>
-    <div class="card-price">¥1,197<span class="card-price-cny">/ 51元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,197</div><div class="card-price-cny">51元</div></div>
+    <div class="card-qc">QC写真 260枚</div>
     <div class="card-weight">兼用</div>
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F984628914532.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_984628914532?spuNo=984628914532&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_984628914532?spuNo=984628914532&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div></div>

@@ -317,9 +317,16 @@ if not tot:
 # ───────────────────────────────────────────────
 print("\n[8] 旧配色・webフォントが残っていないか")
 # ───────────────────────────────────────────────
-# カタログ面はグレー＋紫。ツール系は独自配色なので対象外
+# カタログ面は uufinds の実測配色（地=白 / アクセント=青 #1260ff）。
+# ツール系は独自配色なので対象外。
+# 世代は ライム → グレー+紫(§31) → uufinds実測(白+青) の3つ。
+# 前の2世代の色が1つでも残っていたら取りこぼし（§31.5 で実際に起きた）。
 STALE = {"c8f03c": "旧ライム", "f0f1f4": "旧灰1", "f5f6f9": "旧灰2",
          "7aaa00": "旧緑枠", "5a8800": "旧緑枠(濃)",
+         "4f39d9": "旧紫", "3f2cb5": "旧紫(濃)", "f0eefc": "旧薄紫",
+         "8b78ff": "旧紫(暗側)", "79,57,217": "旧紫(rgba)",
+         "f6f6f8": "旧灰(紫世代)", "e6e6ec": "旧罫線(紫世代)",
+         "17171c": "旧本文色", "6e6e7a": "旧補助色",
          "fonts.googleapis": "webフォント"}
 for p in SURFACES + GENERATED:
     if not os.path.exists(p):
@@ -742,6 +749,107 @@ if missing:
 else:
     ok("価格を入れるスクリプトは price_updated を残す（%d 本）"
        % len(sorted(set(need))))
+
+
+# ───────────────────────────────────────────────
+print("\n[15] 比例拡縮（--ui-unit）と uufinds の実測値")
+# ───────────────────────────────────────────────
+# 根拠は C:\Users\soram\Downloads\_uufinds_レイアウト実測_2026-12-08.md。
+# ここが守るのは「実測値から黙ってずれないこと」と
+# 「同じ CSS を手で3箇所に写し直していないこと」（§32.3 の再発防止）。
+
+if not os.path.exists("fluid_css.py"):
+    ng("fluid_css.py が無い（配色と拡縮の正本が消えている）")
+else:
+    ok("fluid_css.py がある")
+
+    sys.path.insert(0, os.getcwd())
+    import fluid_css as FC
+
+    # (a) unit の定義が uufinds の計算式どおりか
+    #     unit(w) = w<768 ? clamp(.82, w/390, 1.15) : min(1, w/1920)
+    want = [("min(1px,100vw/1920)", "PC 側 min(1,w/1920)"),
+            ("clamp(.82px,100vw/390,1.15px)", "モバイル側 clamp(.82,w/390,1.15)"),
+            ("767.98px", "切り替えは 768px")]
+    miss = [d for frag, d in want if frag not in FC.UI_UNIT_CSS]
+    if miss:
+        ng("--ui-unit の定義が実測の式と違う: %s" % "・".join(miss))
+    else:
+        ok("--ui-unit の定義が uufinds の計算式どおり")
+
+    # (b) 変換が冪等か。2回かけて変わるなら、ビルドするたび CSS が育つ
+    for p in SURFACES:
+        if not os.path.exists(p):
+            continue
+        s = read(p)
+        if FC.fluidize_html(s) != s:
+            ng("%s に素の px が残っている（fluidize を通していない）" % p)
+        elif FC.fluidize_html(FC.fluidize_html(s)) != FC.fluidize_html(s):
+            ng("%s で fluidize が冪等でない" % p)
+        else:
+            ok("%s — unit 形式で、再変換しても変わらない" % p)
+
+    # (c) 手書きページのマーカーの中身が正本と一致するか。
+    #     build_static.py の sync_shared_css() を回し忘れると落ちる
+    import build_static as BS
+    for p, kinds in BS.HANDWRITTEN.items():
+        if not os.path.exists(p):
+            continue
+        s = read(p)
+        bad = []
+        for kind in kinds:
+            beg, end = BS.MARK[kind]
+            m = re.search(re.escape(beg) + r"([\s\S]*?)" + re.escape(end), s)
+            if not m:
+                bad.append("%s のマーカーが無い" % kind)
+            elif m.group(1).strip() != BS.shared_block(kind).strip():
+                bad.append("%s が正本と違う" % kind)
+        if bad:
+            ng("%s: %s（python build_static.py を回す）" % (p, "・".join(bad)))
+        else:
+            ok("%s — 配色とカードCSSが正本と一致" % p)
+
+    # (d) uufinds の実測寸法が入っているか。数字を直接確かめる
+    card = BS.card_css()
+    MEASURED = [
+        (r"grid-template-columns:repeat\(5,minmax\(calc\(200 ", "グリッドは固定5列・最小200px"),
+        (r"gap:calc\(20 .*?\) calc\(16 ",                       "gap は 20px 16px"),
+        (r"height:calc\(270 ",                                  "画像枠の高さ 270px"),
+        (r"line-clamp:2",                                       "題名は2行"),
+        (r"height:calc\(50 ",                                   "題名の高さ 50px"),
+        (r"line-height:calc\(25 ",                              "題名の行送り 25px"),
+        (r"font-size:max\(14px,calc\(18 ",                      "価格 18px"),
+        (r"font-weight:700;font-size:max\(14px,calc\(18 ",      "価格は 700"),
+        (r"height:calc\(36 ",                                   "購入ボタンの高さ 36px"),
+        (r"repeat\(2,minmax\(calc\(100 ",                       "モバイルは2列・最小100px"),
+        (r"max-width:767\.98px",                                "モバイルへの切り替えは 768px"),
+    ]
+    miss = [d for pat, d in MEASURED if not re.search(pat, card)]
+    if miss:
+        ng("カードCSSが実測値とずれている: %s" % "・".join(miss))
+    else:
+        ok("カードCSSが uufinds の実測寸法どおり（%d 項目）" % len(MEASURED))
+
+    # (e) click-tracker.js が見ているクラス名。変えるとクリック計測が黙って止まる
+    if os.path.exists("click-tracker.js"):
+        needed = re.findall(r"\.(card|btn-buy|btn-qc)\b", read("click-tracker.js"))
+        gone = sorted({c for c in set(needed) if (".%s{" % c) not in card.replace(" ", "")})
+        if gone:
+            ng("click-tracker.js が使う class が カードCSS に無い: %s" % "・".join(gone))
+        else:
+            ok("click-tracker.js が使う class（%s）は残っている"
+               % "・".join(sorted(set(needed))))
+
+    # (f) 生成ページにも拡縮が入っているか（無作為に抜き取る）
+    fs = glob.glob("products/*.html")
+    if fs:
+        random.seed(1)
+        smp = random.sample(fs, min(50, len(fs)))
+        bad = [p for p in smp if "--ui-unit:min(1px,100vw/1920)" not in read(p)]
+        if bad:
+            ng("生成ページに拡縮が無い: %d/%d 件" % (len(bad), len(smp)))
+        else:
+            ok("生成ページ %d 件すべてに拡縮の定義がある" % len(smp))
 
 
 print("\n" + "=" * 58)

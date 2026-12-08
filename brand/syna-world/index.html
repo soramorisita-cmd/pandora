@@ -39,33 +39,37 @@
 })();
 </script>
 <style>
-:root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px;--on-accent:#ffffff}
-html[data-theme=dark]{color-scheme:dark;--bg:#0f0f13;--s1:#1a1a21;--s2:#15151b;--s3:#23232c;--border:#2a2a34;--border2:#3a3a48;--text:#f2f2f5;--muted:#9b9baa;--muted2:#c9c9d6;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
-.theme-btn{appearance:none;font:inherit;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted2)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* uufinds と同じ比例拡縮。unit(w)=w<768?clamp(.82,w/390,1.15):min(1,w/1920) */
+:root{--ui-unit:min(1px,100vw/1920)}
+@media(max-width:767.98px){:root{--ui-unit:clamp(.82px,100vw/390,1.15px)}}
+:root{color-scheme:light;--bg:#ffffff;--s1:#ffffff;--s2:#fafafa;--s3:#f5f5f5;--border:#f5f5f5;--border2:#dcdcdc;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#1260ff;--accent2:#3774ff;--accent-dark:#1260ff;--accent-soft:#f2f5ff;--qc:#1260ff;--pill:#ebecec;--r:15px;--r2:10px;--on-accent:#ffffff}
+html[data-theme=dark]{color-scheme:dark;--bg:#191a1a;--s1:#252626;--s2:#202121;--s3:#2d2e2e;--border:#2d2e2e;--border2:#3a3b3b;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#69a7ff;--accent2:#8fbdff;--accent-dark:#69a7ff;--accent-soft:#202d42;--qc:#69a7ff;--pill:#343535;--on-accent:#191a1a;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
+
+.theme-btn{appearance:none;font:inherit;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:1;cursor:pointer;flex:0 0 auto;padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border2);background:var(--s1);color:var(--muted)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:15px/1.5 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body{font-family:system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;font-size:max(14px,calc(16 * var(--ui-unit,1px)));line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:inherit;text-decoration:none}
-nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04)}
-.nav-inner{max-width:1500px;margin:0 auto;padding:0 14px;height:58px;display:flex;align-items:center;gap:9px;overflow-x:auto;scrollbar-width:none}
+nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 calc(1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.04)}
+.nav-inner{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:0 calc(14 * var(--ui-unit,1px));height:calc(66 * var(--ui-unit,1px));display:flex;align-items:center;gap:calc(10 * var(--ui-unit,1px));overflow-x:auto;scrollbar-width:none}
 .nav-inner::-webkit-scrollbar{display:none}
-.nav-logo{font-weight:800;font-size:19px;letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:5px}
+.nav-logo{font-weight:700;font-size:max(14px,calc(20 * var(--ui-unit,1px)));letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:calc(10 * var(--ui-unit,1px))}
 .nav-logo span{color:var(--accent)}
-.nav-link{flex:0 0 auto;font-size:13px;color:var(--muted2);padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
+.nav-link{flex:0 0 auto;font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:500;color:var(--muted);padding:0 calc(14 * var(--ui-unit,1px));height:calc(45 * var(--ui-unit,1px));display:inline-flex;align-items:center;border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
 .nav-link:hover{color:var(--accent);border-color:var(--accent)}
 .nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}html[data-theme=dark] .nav-luxury{color:var(--gold)!important}
 .nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
-.wrap{max-width:1500px;margin:0 auto;padding:24px 14px 60px}
-footer{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
+.wrap{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:calc(24 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px)) calc(60 * var(--ui-unit,1px))}
+footer{text-align:center;padding:calc(24 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted)}
 footer a{color:var(--accent)}
-@media(max-width:600px){
-  .nav-inner{gap:6px;padding:0 12px;height:54px}
-  .nav-logo{font-size:17px}
-  .nav-link{font-size:12px;padding:6px 11px}
+@media(max-width:767.98px){
+  .nav-inner{gap:calc(6 * var(--ui-unit,1px));padding:0 calc(13 * var(--ui-unit,1px));height:calc(66 * var(--ui-unit,1px))}
+  .nav-logo{font-size:max(14px,calc(18 * var(--ui-unit,1px)))}
+  .nav-link{font-size:max(13px,calc(13 * var(--ui-unit,1px)));padding:0 calc(11 * var(--ui-unit,1px));height:calc(40 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
-.gf-btn{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
-  padding:5px 14px;border-radius:999px;border:1px solid var(--border);
+.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+  padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
 .gf-btn:hover{background:var(--s2)}
 .gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
@@ -74,31 +78,45 @@ footer a{color:var(--accent)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
 a{color:inherit;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;margin-top:20px}
-.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
-.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.09)}
-.card-ph{position:relative;display:block;aspect-ratio:1/1;background:var(--s2);overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(calc(200 * var(--ui-unit,1px)),1fr));gap:calc(20 * var(--ui-unit,1px)) calc(16 * var(--ui-unit,1px));margin:calc(10 * var(--ui-unit,1px)) 0 0}
+.card{width:100%;background:var(--s1);border-radius:var(--r);box-sizing:border-box;padding:calc(10 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px)) 0;transition:background .8s ease}
+.card-ph{position:relative;width:100%;display:flex;align-items:center;justify-content:center;height:calc(270 * var(--ui-unit,1px));overflow:hidden;box-sizing:border-box;border-radius:var(--r2) var(--r2) 0 0;border:1px solid var(--border);background:var(--s1);cursor:pointer;transition:border-color .8s ease}
+.card:hover .card-ph{border-color:var(--border2)}
 .card-img{width:100%;height:100%;object-fit:cover;display:block}
-.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.brb{position:absolute;left:7px;top:7px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chb{position:absolute;right:7px;top:7px;background:rgba(255,255,255,.92);color:#333;font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qcb{position:absolute;left:7px;bottom:7px;background:rgba(0,0,0,.76);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:999px;backdrop-filter:blur(3px)}
-.card-body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:6px}
-.card-title{font-size:12.5px;line-height:1.38;height:3.45em;overflow:hidden;color:var(--text)}
-.card-price{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.01em;display:flex;align-items:baseline;gap:5px}
-.card-price-cny{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
-.card-weight{font-size:10.5px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap}
+.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:max(10px,calc(10 * var(--ui-unit,1px)));letter-spacing:calc(1 * var(--ui-unit,1px));color:var(--muted);text-transform:uppercase;font-weight:700}
+.card-noimag span{font-size:max(10px,calc(10 * var(--ui-unit,1px)));letter-spacing:calc(1 * var(--ui-unit,1px));color:var(--muted);text-transform:uppercase;font-weight:700}
+.brb{position:absolute;left:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--accent);color:var(--on-accent);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:700;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chb{position:absolute;right:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--pill);color:var(--muted2);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:600;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-body{font-size:max(14px,calc(14 * var(--ui-unit,1px)));width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(16 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px));box-sizing:border-box;background:var(--s2);border-radius:0 0 var(--r2) var(--r2)}
+.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);word-break:break-all;margin-bottom:calc(15 * var(--ui-unit,1px))}
+.card-num{display:flex;align-items:center;justify-content:space-between;gap:calc(6 * var(--ui-unit,1px))}
+.card-price{height:calc(21 * var(--ui-unit,1px));font-weight:700;font-size:max(14px,calc(18 * var(--ui-unit,1px)));color:var(--text);white-space:nowrap}
+.card-price span{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
+.card-price-cny{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--muted);white-space:nowrap}
+.card-qc{display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);line-height:1;margin-top:calc(10 * var(--ui-unit,1px))}
+.card-weight{font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));overflow:hidden;white-space:nowrap;margin-top:calc(10 * var(--ui-unit,1px))}
 .card-weight svg{opacity:.55;flex:0 0 auto}
-.card-actions{display:flex;gap:6px;margin-top:auto}
-.btn-buy{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent)}
+.card-actions{margin-top:calc(12 * var(--ui-unit,1px));display:flex;align-items:center;justify-content:space-between}
+.btn-buy{flex:1;height:calc(36 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;margin-right:calc(10 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:700;background:var(--accent);color:var(--on-accent)}
 .btn-buy:hover{filter:brightness(1.12)}
-.btn-qc{flex:0 0 auto;text-align:center;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
-.btn-qc:hover{filter:brightness(.95)}
-@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}}
+.btn-qc{flex:0 0 auto;width:calc(36 * var(--ui-unit,1px));height:calc(36 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border2);border-radius:999px;background:var(--s1);color:var(--accent)}
+.btn-qc:hover{border-color:var(--accent)}
+.btn-qc svg{width:calc(14 * var(--ui-unit,1px));height:calc(14 * var(--ui-unit,1px))}
+@media(max-width:767.98px){
+  .grid{grid-template-columns:repeat(2,minmax(calc(100 * var(--ui-unit,1px)),1fr));gap:calc(13 * var(--ui-unit,1px))}
+  .card{padding:0}
+  .card-ph{aspect-ratio:1/1;height:auto}
+  .card-body{padding:calc(10 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px))}
+  .card-title{font-size:max(12px,calc(12 * var(--ui-unit,1px)));line-height:calc(18 * var(--ui-unit,1px));height:calc(36 * var(--ui-unit,1px));margin-bottom:calc(10 * var(--ui-unit,1px))}
+  .card-price{font-size:max(14px,calc(15 * var(--ui-unit,1px)));line-height:calc(20 * var(--ui-unit,1px));height:auto}
+  .card-price span,.card-price-cny{font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
+  .brb{left:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
+  .chb{right:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
+}
 
-h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
-.sub{font-size:13px;color:var(--muted2);margin-bottom:4px}
-.more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(79,57,217,.25);padding:8px 18px;border-radius:6px}
+h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spacing:-.015em;margin-bottom:calc(6 * var(--ui-unit,1px))}
+.sub{font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);margin-bottom:calc(4 * var(--ui-unit,1px))}
+.more-link{display:inline-block;margin-top:calc(28 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--accent-dark);border:1px solid var(--border2);padding:calc(8 * var(--ui-unit,1px)) calc(18 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px))}
 </style>
 </head>
 <body>
@@ -122,11 +140,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/233427363"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b8b5544f12.jpg" alt="Syna World cny CUFFED OG JOGGER 2.0 - GREY MARL S SY-224" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233427363">Syna World cny CUFFED OG JOGGER 2.0 - GREY MARL S SY-224</a></div>
-    <div class="card-price">¥4,352<span class="card-price-cny">/ 188元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,352</div><div class="card-price-cny">188元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7738300819%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233427363?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233427363?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -134,11 +153,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/233427262"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/45262cf94c.jpg" alt="Syna World cny OG JOGGER 2.0 - GREY MARL S SY-223" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233427262">Syna World cny OG JOGGER 2.0 - GREY MARL S SY-223</a></div>
-    <div class="card-price">¥4,352<span class="card-price-cny">/ 188元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,352</div><div class="card-price-cny">188元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7738279109%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233427262?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233427262?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -146,11 +166,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/233427101"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/e22443d353.jpg" alt="Syna World cny OG HOODIE 2.0 - GREY MARL S SY-222" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233427101">Syna World cny OG HOODIE 2.0 - GREY MARL S SY-222</a></div>
-    <div class="card-price">¥5,047<span class="card-price-cny">/ 218元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,047</div><div class="card-price-cny">218元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7741107590%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233427101?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233427101?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -158,11 +179,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/233426814"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b352d49055.jpg" alt="Syna World cny CUFFED OG JOGGER 2.0 - NAVY S SY-221" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233426814">Syna World cny CUFFED OG JOGGER 2.0 - NAVY S SY-221</a></div>
-    <div class="card-price">¥4,352<span class="card-price-cny">/ 188元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,352</div><div class="card-price-cny">188元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7738324511%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233426814?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233426814?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -170,11 +192,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/233426606"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/6e52c71aa4.jpg" alt="Syna World cny OG JOGGER 2.0 - NAVY S SY-220" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233426606">Syna World cny OG JOGGER 2.0 - NAVY S SY-220</a></div>
-    <div class="card-price">¥4,352<span class="card-price-cny">/ 188元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,352</div><div class="card-price-cny">188元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7741326368%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233426606?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233426606?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -182,11 +205,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/233426235"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/a32a85d140.jpg" alt="Syna World cny OG HOODIE 2.0 - NAVY S SY-219" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233426235">Syna World cny OG HOODIE 2.0 - NAVY S SY-219</a></div>
-    <div class="card-price">¥5,047<span class="card-price-cny">/ 218元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,047</div><div class="card-price-cny">218元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7741251226%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233426235?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/233426235?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -194,11 +218,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/230765386"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/75c5935151.jpg" alt="cny SYNA WORLD ENERGY SHORT - BLACK SY-218" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/230765386">cny SYNA WORLD ENERGY SHORT - BLACK SY-218</a></div>
-    <div class="card-price">¥3,658<span class="card-price-cny">/ 158元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>3,658</div><div class="card-price-cny">158元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7721366329%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/230765386?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/230765386?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -206,11 +231,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/229620474"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f97c70fc69.jpg" alt="cny SYNA WORLD ENERGY CREWNECK-BLACK SY-216" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/229620474">cny SYNA WORLD ENERGY CREWNECK-BLACK SY-216</a></div>
-    <div class="card-price">¥4,121<span class="card-price-cny">/ 178元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,121</div><div class="card-price-cny">178元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7718179074%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/229620474?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/229620474?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -218,11 +244,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/230762320"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9c1f42cdb4.jpg" alt="cny SYNA WORLD ENERGY SHORT - GREEN SY-217" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/230762320">cny SYNA WORLD ENERGY SHORT - GREEN SY-217</a></div>
-    <div class="card-price">¥3,658<span class="card-price-cny">/ 158元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>3,658</div><div class="card-price-cny">158元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7724358322%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/230762320?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/230762320?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -230,11 +257,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/229619959"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7a788b9b55.jpg" alt="cny SYNA WORLD ENERGY CREWNECK-GREE SY-215" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/229619959">cny SYNA WORLD ENERGY CREWNECK-GREE SY-215</a></div>
-    <div class="card-price">¥4,121<span class="card-price-cny">/ 178元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,121</div><div class="card-price-cny">178元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7718155410%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/229619959?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/229619959?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -242,11 +270,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/229158838"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/30b7cff8f8.jpg" alt="cny SYNA WORLD MENASYN TEE - WHITE SY-214" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/229158838">cny SYNA WORLD MENASYN TEE - WHITE SY-214</a></div>
-    <div class="card-price">¥2,060<span class="card-price-cny">/ 89元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,060</div><div class="card-price-cny">89元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7712651447%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/229158838?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/229158838?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -254,11 +283,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/229158356"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/2013c50562.jpg" alt="cny SYNA WORLD MENASYN TEE - HEATHER GREY SY-213" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/229158356">cny SYNA WORLD MENASYN TEE - HEATHER GREY SY-213</a></div>
-    <div class="card-price">¥2,060<span class="card-price-cny">/ 89元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,060</div><div class="card-price-cny">89元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7712657353%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/229158356?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/229158356?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -266,11 +296,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/229157615"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/488d9dfc29.jpg" alt="cny SYNA WORLD MENASYN TEE - NAVY SY-212" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/229157615">cny SYNA WORLD MENASYN TEE - NAVY SY-212</a></div>
-    <div class="card-price">¥2,060<span class="card-price-cny">/ 89元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,060</div><div class="card-price-cny">89元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7712640741%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/229157615?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/229157615?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -278,11 +309,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/228946437"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bd257eb2d5.jpg" alt="cny SYNA WORLD HOOD-PINK SY-211" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/228946437">cny SYNA WORLD HOOD-PINK SY-211</a></div>
-    <div class="card-price">¥4,584<span class="card-price-cny">/ 198元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,584</div><div class="card-price-cny">198元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7711639487%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/228946437?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/228946437?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -290,11 +322,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/228946168"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/5848e42a29.jpg" alt="cny SYNA WORLD HOOD-CAMO SY-210" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/228946168">cny SYNA WORLD HOOD-CAMO SY-210</a></div>
-    <div class="card-price">¥4,584<span class="card-price-cny">/ 198元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,584</div><div class="card-price-cny">198元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7711688443%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/228946168?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/228946168?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -302,11 +335,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/228945891"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/a85784aaaf.jpg" alt="cny SYNA WORLD HOOD-REFLECTIVE SY-209" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/228945891">cny SYNA WORLD HOOD-REFLECTIVE SY-209</a></div>
-    <div class="card-price">¥4,584<span class="card-price-cny">/ 198元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,584</div><div class="card-price-cny">198元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7711692499%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/228945891?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/228945891?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -314,11 +348,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/227730209"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/004c3e361d.jpg" alt="cny SYNA SEAMLESS HAT-BLACK SILVER REFLECTIVE SY-208" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/227730209">cny SYNA SEAMLESS HAT-BLACK SILVER REFLECTIVE SY-208</a></div>
-    <div class="card-price">¥1,111<span class="card-price-cny">/ 48元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,111</div><div class="card-price-cny">48元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7709294924%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/227730209?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/227730209?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -326,83 +361,90 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/225059646"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/dbd2bdd74d.jpg" alt="cny SYNAWORLD VAULT PUFFER JACKET-BLACK REFLECTION SY-207" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/225059646">cny SYNAWORLD VAULT PUFFER JACKET-BLACK REFLECTION SY-207</a></div>
-    <div class="card-price">¥10,834<span class="card-price-cny">/ 468元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>10,834</div><div class="card-price-cny">468元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1274221412.v.weidian.com%2Fitem.html%3FitemID%3D7689057382%26wfr%3Dc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/225059646?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://elephant-factory.x.yupoo.com/albums/225059646?uid=1&amp;isSubCate=false&amp;referrercate=4564614" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_998461792183"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN010Tk0tX1wI7yz7L3cR_!!2221207646284-0-cib.jpg" alt="Syna ワールド プリント Tシャツ ショートパンツ セット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div><div class="qcb">QC 1,351枚</div></a>
+  <a class="card-ph" href="/products/t_998461792183"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN010Tk0tX1wI7yz7L3cR_!!2221207646284-0-cib.jpg" alt="Syna ワールド プリント Tシャツ ショートパンツ セット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_998461792183">Syna ワールド プリント Tシャツ ショートパンツ セット</a></div>
-    <div class="card-price">¥575<span class="card-price-cny">/ 24元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>575</div><div class="card-price-cny">24元</div></div>
+    <div class="card-qc">QC写真 1,351枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F998461792183.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_998461792183?spuNo=998461792183&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_998461792183?spuNo=998461792183&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_998463488005"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01FodstB1wI7z2uHG8Z_!!2221207646284-0-cib.jpg" alt="Syna ワールド フード付き スウェット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パーカー</div><div class="qcb">QC 418枚</div></a>
+  <a class="card-ph" href="/products/t_998463488005"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01FodstB1wI7z2uHG8Z_!!2221207646284-0-cib.jpg" alt="Syna ワールド フード付き スウェット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_998463488005">Syna ワールド フード付き スウェット</a></div>
-    <div class="card-price">¥575<span class="card-price-cny">/ 24元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>575</div><div class="card-price-cny">24元</div></div>
+    <div class="card-qc">QC写真 418枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F998463488005.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_998463488005?spuNo=998463488005&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_998463488005?spuNo=998463488005&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_859264612960"><img class="card-img" src="https://file.uufinds.com/product/2026/07/03/2072927112710397953/major/2c9280849f11644f019f269e3f826ab8.webp" alt="Syna ワールド ヒップホップ 半袖 セット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div><div class="qcb">QC 298枚</div></a>
+  <a class="card-ph" href="/products/t_859264612960"><img class="card-img" src="https://file.uufinds.com/product/2026/07/03/2072927112710397953/major/2c9280849f11644f019f269e3f826ab8.webp" alt="Syna ワールド ヒップホップ 半袖 セット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_859264612960">Syna ワールド ヒップホップ 半袖 セット</a></div>
-    <div class="card-price">¥1,147<span class="card-price-cny">/ 49元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,147</div><div class="card-price-cny">49元</div></div>
+    <div class="card-qc">QC写真 298枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D859264612960&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_859264612960?spuNo=859264612960&amp;channel=taobao" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_859264612960?spuNo=859264612960&amp;channel=taobao" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_739763392272"><img class="card-img" src="https://file.uufinds.com/product/2026/05/05/2051500111828684802/major/2c9280879dc35805019df61faa516db8.webp" alt="Syna ワールド トラックスーツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">トップス</div><div class="qcb">QC 151枚</div></a>
+  <a class="card-ph" href="/products/t_739763392272"><img class="card-img" src="https://file.uufinds.com/product/2026/05/05/2051500111828684802/major/2c9280879dc35805019df61faa516db8.webp" alt="Syna ワールド トラックスーツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">トップス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_739763392272">Syna ワールド トラックスーツ</a></div>
-    <div class="card-price">¥1,100<span class="card-price-cny">/ 47元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,100</div><div class="card-price-cny">47元</div></div>
+    <div class="card-qc">QC写真 151枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D739763392272&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_739763392272?spuNo=739763392272&amp;channel=taobao" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_739763392272?spuNo=739763392272&amp;channel=taobao" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_7602685046"><img class="card-img" src="https://file.uufinds.com/product/2025/11/13/1988661098973319170/major/2c9280869a75e27d019a791ff6464d1f.webp" alt="Syna ワールド ニット帽" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">ハット</div><div class="qcb">QC 128枚</div></a>
+  <a class="card-ph" href="/products/t_7602685046"><img class="card-img" src="https://file.uufinds.com/product/2025/11/13/1988661098973319170/major/2c9280869a75e27d019a791ff6464d1f.webp" alt="Syna ワールド ニット帽" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7602685046">Syna ワールド ニット帽</a></div>
-    <div class="card-price">¥1,037<span class="card-price-cny">/ 44元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,037</div><div class="card-price-cny">44元</div></div>
+    <div class="card-qc">QC写真 128枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7602685046&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_7602685046?spuNo=7602685046&amp;channel=weidian" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_7602685046?spuNo=7602685046&amp;channel=weidian" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_937533724683"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i3/2649531631/O1CN01Lcr0Dk1Nv32upAunr~crop,94,0,562,750~_!!2649531631.jpg" alt="Syna ワールド フード付き スウェット フリース パンツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パーカー</div><div class="qcb">QC 100枚</div></a>
+  <a class="card-ph" href="/products/t_937533724683"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i3/2649531631/O1CN01Lcr0Dk1Nv32upAunr~crop,94,0,562,750~_!!2649531631.jpg" alt="Syna ワールド フード付き スウェット フリース パンツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_937533724683">Syna ワールド フード付き スウェット フリース パンツ</a></div>
-    <div class="card-price">¥1,105<span class="card-price-cny">/ 47元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,105</div><div class="card-price-cny">47元</div></div>
+    <div class="card-qc">QC写真 100枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fitem.taobao.com%2Fitem.htm%3Fid%3D937533724683&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_937533724683?spuNo=937533724683&amp;channel=taobao" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_937533724683?spuNo=937533724683&amp;channel=taobao" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div></div>

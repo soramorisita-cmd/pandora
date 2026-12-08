@@ -43,33 +43,37 @@
 })();
 </script>
 <style>
-:root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f6f6f8;--s3:#e6e6ec;--border:#e6e6ec;--border2:#d5d5e0;--text:#17171c;--muted:#6e6e7a;--muted2:#4a4a56;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--r:14px;--on-accent:#ffffff}
-html[data-theme=dark]{color-scheme:dark;--bg:#0f0f13;--s1:#1a1a21;--s2:#15151b;--s3:#23232c;--border:#2a2a34;--border2:#3a3a48;--text:#f2f2f5;--muted:#9b9baa;--muted2:#c9c9d6;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
-.theme-btn{appearance:none;font:inherit;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto;padding:6px 11px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted2)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* uufinds と同じ比例拡縮。unit(w)=w<768?clamp(.82,w/390,1.15):min(1,w/1920) */
+:root{--ui-unit:min(1px,100vw/1920)}
+@media(max-width:767.98px){:root{--ui-unit:clamp(.82px,100vw/390,1.15px)}}
+:root{color-scheme:light;--bg:#ffffff;--s1:#ffffff;--s2:#fafafa;--s3:#f5f5f5;--border:#f5f5f5;--border2:#dcdcdc;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#1260ff;--accent2:#3774ff;--accent-dark:#1260ff;--accent-soft:#f2f5ff;--qc:#1260ff;--pill:#ebecec;--r:15px;--r2:10px;--on-accent:#ffffff}
+html[data-theme=dark]{color-scheme:dark;--bg:#191a1a;--s1:#252626;--s2:#202121;--s3:#2d2e2e;--border:#2d2e2e;--border2:#3a3b3b;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#69a7ff;--accent2:#8fbdff;--accent-dark:#69a7ff;--accent-soft:#202d42;--qc:#69a7ff;--pill:#343535;--on-accent:#191a1a;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
+
+.theme-btn{appearance:none;font:inherit;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:1;cursor:pointer;flex:0 0 auto;padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border2);background:var(--s1);color:var(--muted)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:15px/1.5 system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body{font-family:system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;font-size:max(14px,calc(16 * var(--ui-unit,1px)));line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh}
 a{color:inherit;text-decoration:none}
-nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04)}
-.nav-inner{max-width:1500px;margin:0 auto;padding:0 14px;height:58px;display:flex;align-items:center;gap:9px;overflow-x:auto;scrollbar-width:none}
+nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 calc(1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.04)}
+.nav-inner{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:0 calc(14 * var(--ui-unit,1px));height:calc(66 * var(--ui-unit,1px));display:flex;align-items:center;gap:calc(10 * var(--ui-unit,1px));overflow-x:auto;scrollbar-width:none}
 .nav-inner::-webkit-scrollbar{display:none}
-.nav-logo{font-weight:800;font-size:19px;letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:5px}
+.nav-logo{font-weight:700;font-size:max(14px,calc(20 * var(--ui-unit,1px)));letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:calc(10 * var(--ui-unit,1px))}
 .nav-logo span{color:var(--accent)}
-.nav-link{flex:0 0 auto;font-size:13px;color:var(--muted2);padding:7px 14px;border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
+.nav-link{flex:0 0 auto;font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:500;color:var(--muted);padding:0 calc(14 * var(--ui-unit,1px));height:calc(45 * var(--ui-unit,1px));display:inline-flex;align-items:center;border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
 .nav-link:hover{color:var(--accent);border-color:var(--accent)}
 .nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}html[data-theme=dark] .nav-luxury{color:var(--gold)!important}
 .nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
-.wrap{max-width:1500px;margin:0 auto;padding:24px 14px 60px}
-footer{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
+.wrap{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:calc(24 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px)) calc(60 * var(--ui-unit,1px))}
+footer{text-align:center;padding:calc(24 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted)}
 footer a{color:var(--accent)}
-@media(max-width:600px){
-  .nav-inner{gap:6px;padding:0 12px;height:54px}
-  .nav-logo{font-size:17px}
-  .nav-link{font-size:12px;padding:6px 11px}
+@media(max-width:767.98px){
+  .nav-inner{gap:calc(6 * var(--ui-unit,1px));padding:0 calc(13 * var(--ui-unit,1px));height:calc(66 * var(--ui-unit,1px))}
+  .nav-logo{font-size:max(14px,calc(18 * var(--ui-unit,1px)))}
+  .nav-link{font-size:max(13px,calc(13 * var(--ui-unit,1px)));padding:0 calc(11 * var(--ui-unit,1px));height:calc(40 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
-.gf-btn{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
-  padding:5px 14px;border-radius:999px;border:1px solid var(--border);
+.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+  padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
 .gf-btn:hover{background:var(--s2)}
 .gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
@@ -78,31 +82,45 @@ footer a{color:var(--accent)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
 a{color:inherit;text-decoration:none}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;margin-top:20px}
-.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .12s,box-shadow .12s}
-.card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.09)}
-.card-ph{position:relative;display:block;aspect-ratio:1/1;background:var(--s2);overflow:hidden}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(calc(200 * var(--ui-unit,1px)),1fr));gap:calc(20 * var(--ui-unit,1px)) calc(16 * var(--ui-unit,1px));margin:calc(10 * var(--ui-unit,1px)) 0 0}
+.card{width:100%;background:var(--s1);border-radius:var(--r);box-sizing:border-box;padding:calc(10 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px)) 0;transition:background .8s ease}
+.card-ph{position:relative;width:100%;display:flex;align-items:center;justify-content:center;height:calc(270 * var(--ui-unit,1px));overflow:hidden;box-sizing:border-box;border-radius:var(--r2) var(--r2) 0 0;border:1px solid var(--border);background:var(--s1);cursor:pointer;transition:border-color .8s ease}
+.card:hover .card-ph{border-color:var(--border2)}
 .card-img{width:100%;height:100%;object-fit:cover;display:block}
-.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700}
-.brb{position:absolute;left:7px;top:7px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;padding:3px 7px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chb{position:absolute;right:7px;top:7px;background:rgba(255,255,255,.92);color:#333;font-size:10px;font-weight:600;padding:3px 6px;border-radius:5px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qcb{position:absolute;left:7px;bottom:7px;background:rgba(0,0,0,.76);color:#fff;font-size:11px;font-weight:600;padding:3px 7px;border-radius:999px;backdrop-filter:blur(3px)}
-.card-body{padding:9px 10px 10px;flex:1;display:flex;flex-direction:column;gap:6px}
-.card-title{font-size:12.5px;line-height:1.38;height:3.45em;overflow:hidden;color:var(--text)}
-.card-price{font-size:17px;font-weight:800;color:var(--text);letter-spacing:-.01em;display:flex;align-items:baseline;gap:5px}
-.card-price-cny{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0}
-.card-weight{font-size:10.5px;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:3px;overflow:hidden;white-space:nowrap}
+.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:max(10px,calc(10 * var(--ui-unit,1px)));letter-spacing:calc(1 * var(--ui-unit,1px));color:var(--muted);text-transform:uppercase;font-weight:700}
+.card-noimag span{font-size:max(10px,calc(10 * var(--ui-unit,1px)));letter-spacing:calc(1 * var(--ui-unit,1px));color:var(--muted);text-transform:uppercase;font-weight:700}
+.brb{position:absolute;left:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--accent);color:var(--on-accent);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:700;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chb{position:absolute;right:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--pill);color:var(--muted2);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:600;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-body{font-size:max(14px,calc(14 * var(--ui-unit,1px)));width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(16 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px));box-sizing:border-box;background:var(--s2);border-radius:0 0 var(--r2) var(--r2)}
+.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);word-break:break-all;margin-bottom:calc(15 * var(--ui-unit,1px))}
+.card-num{display:flex;align-items:center;justify-content:space-between;gap:calc(6 * var(--ui-unit,1px))}
+.card-price{height:calc(21 * var(--ui-unit,1px));font-weight:700;font-size:max(14px,calc(18 * var(--ui-unit,1px)));color:var(--text);white-space:nowrap}
+.card-price span{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
+.card-price-cny{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--muted);white-space:nowrap}
+.card-qc{display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);line-height:1;margin-top:calc(10 * var(--ui-unit,1px))}
+.card-weight{font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));overflow:hidden;white-space:nowrap;margin-top:calc(10 * var(--ui-unit,1px))}
 .card-weight svg{opacity:.55;flex:0 0 auto}
-.card-actions{display:flex;gap:6px;margin-top:auto}
-.btn-buy{flex:1;text-align:center;padding:7px 0;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent)}
+.card-actions{margin-top:calc(12 * var(--ui-unit,1px));display:flex;align-items:center;justify-content:space-between}
+.btn-buy{flex:1;height:calc(36 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;margin-right:calc(10 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:700;background:var(--accent);color:var(--on-accent)}
 .btn-buy:hover{filter:brightness(1.12)}
-.btn-qc{flex:0 0 auto;text-align:center;padding:7px 11px;border-radius:8px;font-size:12px;font-weight:700;background:var(--accent-soft);color:var(--accent)}
-.btn-qc:hover{filter:brightness(.95)}
-@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card-title{font-size:12px}.card-price{font-size:15px}}
+.btn-qc{flex:0 0 auto;width:calc(36 * var(--ui-unit,1px));height:calc(36 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--border2);border-radius:999px;background:var(--s1);color:var(--accent)}
+.btn-qc:hover{border-color:var(--accent)}
+.btn-qc svg{width:calc(14 * var(--ui-unit,1px));height:calc(14 * var(--ui-unit,1px))}
+@media(max-width:767.98px){
+  .grid{grid-template-columns:repeat(2,minmax(calc(100 * var(--ui-unit,1px)),1fr));gap:calc(13 * var(--ui-unit,1px))}
+  .card{padding:0}
+  .card-ph{aspect-ratio:1/1;height:auto}
+  .card-body{padding:calc(10 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px))}
+  .card-title{font-size:max(12px,calc(12 * var(--ui-unit,1px)));line-height:calc(18 * var(--ui-unit,1px));height:calc(36 * var(--ui-unit,1px));margin-bottom:calc(10 * var(--ui-unit,1px))}
+  .card-price{font-size:max(14px,calc(15 * var(--ui-unit,1px)));line-height:calc(20 * var(--ui-unit,1px));height:auto}
+  .card-price span,.card-price-cny{font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
+  .brb{left:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
+  .chb{right:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
+}
 
-h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
-.sub{font-size:13px;color:var(--muted2);margin-bottom:4px}
-.more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;color:var(--accent-dark);border:1px solid rgba(79,57,217,.25);padding:8px 18px;border-radius:6px}
+h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spacing:-.015em;margin-bottom:calc(6 * var(--ui-unit,1px))}
+.sub{font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);margin-bottom:calc(4 * var(--ui-unit,1px))}
+.more-link{display:inline-block;margin-top:calc(28 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--accent-dark);border:1px solid var(--border2);padding:calc(8 * var(--ui-unit,1px)) calc(18 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px))}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "BELTS レプリカ | PANDORA", "description": "レプリカベルト。Louis Vuitton・Gucci・Hermesなど高級ブランドのベルトを厳選。", "url": "https://pandora-doj.pages.dev/category/belts/"}</script>
 </head>
@@ -133,11 +151,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/187054184"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/a6fa1dab6f.jpg" alt="Louis Vuitton ベルト #187054184" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/187054184">Louis Vuitton ベルト #187054184</a></div>
-    <div class="card-price">¥4,277<span class="card-price-cny">/ 183元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,277</div><div class="card-price-cny">183元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1672972768.v.weidian.com%2Fitem.html%3FitemID%3D2787851315&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/187054184?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/187054184?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -145,11 +164,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182103855"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/2482ad53ac.jpg" alt="Louis Vuitton ベルト #182103855" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182103855">Louis Vuitton ベルト #182103855</a></div>
-    <div class="card-price">¥5,328<span class="card-price-cny">/ 228元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,328</div><div class="card-price-cny">228元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1753197780.v.weidian.com%2Fitem.html%3FitemID%3D3963340422%26wfr%3Dc%26spider_token%3Dfb6f&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182103855?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182103855?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -157,11 +177,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182106998"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1a6ab9fca5.jpg" alt="Louis Vuitton ベルト #182106998" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182106998">Louis Vuitton ベルト #182106998</a></div>
-    <div class="card-price">¥5,726<span class="card-price-cny">/ 245元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,726</div><div class="card-price-cny">245元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7231243458%26wfr%3Dc%26spider_token%3D648f&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182106998?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182106998?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -169,11 +190,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182117884"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/6df760e816.jpg" alt="Louis Vuitton ベルト #182117884" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182117884">Louis Vuitton ベルト #182117884</a></div>
-    <div class="card-price">¥5,375<span class="card-price-cny">/ 230元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,375</div><div class="card-price-cny">230元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7231450308%26wfr%3Dc%26spider_token%3D4ef2&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182117884?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182117884?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -181,11 +203,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182115289"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/60abd18c78.jpg" alt="Louis Vuitton ベルト #182115289" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182115289">Louis Vuitton ベルト #182115289</a></div>
-    <div class="card-price">¥5,375<span class="card-price-cny">/ 230元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,375</div><div class="card-price-cny">230元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7231285022&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115289?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115289?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -193,11 +216,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182115254"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b1dba39e4d.jpg" alt="Louis Vuitton ベルト #182115254" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182115254">Louis Vuitton ベルト #182115254</a></div>
-    <div class="card-price">¥5,796<span class="card-price-cny">/ 248元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,796</div><div class="card-price-cny">248元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fshop1753197780.v.weidian.com%2Fitem.html%3FitemID%3D7231265360&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115254?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115254?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -205,11 +229,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182108349"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bda84b88b3.jpg" alt="Louis Vuitton ベルト #182108349" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182108349">Louis Vuitton ベルト #182108349</a></div>
-    <div class="card-price">¥5,609<span class="card-price-cny">/ 240元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,609</div><div class="card-price-cny">240元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7231476170&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182108349?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182108349?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -217,11 +242,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/192166661"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/67a39663fd.jpg" alt="Louis Vuitton ベルト #192166661" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/192166661">Louis Vuitton ベルト #192166661</a></div>
-    <div class="card-price">¥6,660<span class="card-price-cny">/ 285元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>6,660</div><div class="card-price-cny">285元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7230472317&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/192166661?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/192166661?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -229,11 +255,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/192166911"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bb6c555c26.jpg" alt="Louis Vuitton ベルト #192166911" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/192166911">Louis Vuitton ベルト #192166911</a></div>
-    <div class="card-price">¥5,796<span class="card-price-cny">/ 248元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,796</div><div class="card-price-cny">248元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D6601287559&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/192166911?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/192166911?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -241,11 +268,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182115232"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3472189154.jpg" alt="Louis Vuitton ベルト #182115232" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182115232">Louis Vuitton ベルト #182115232</a></div>
-    <div class="card-price">¥5,726<span class="card-price-cny">/ 245元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,726</div><div class="card-price-cny">245元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7231271334&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115232?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115232?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -253,11 +281,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/192166804"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/e83754fef6.jpg" alt="Louis Vuitton ベルト #192166804" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/192166804">Louis Vuitton ベルト #192166804</a></div>
-    <div class="card-price">¥6,263<span class="card-price-cny">/ 268元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>6,263</div><div class="card-price-cny">268元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D6601388443&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/192166804?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/192166804?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -265,11 +294,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182115158"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ec2f167449.jpg" alt="Louis Vuitton ベルト #182115158" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182115158">Louis Vuitton ベルト #182115158</a></div>
-    <div class="card-price">¥4,440<span class="card-price-cny">/ 190元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>4,440</div><div class="card-price-cny">190元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7231327106&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115158?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115158?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -277,11 +307,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182121123"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/da7a3a5736.jpg" alt="Louis Vuitton ベルト #182121123" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182121123">Louis Vuitton ベルト #182121123</a></div>
-    <div class="card-price">¥5,609<span class="card-price-cny">/ 240元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,609</div><div class="card-price-cny">240元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7230301153&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182121123?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182121123?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -289,11 +320,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182117842"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/0a94b044ed.jpg" alt="Louis Vuitton ベルト #182117842" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182117842">Louis Vuitton ベルト #182117842</a></div>
-    <div class="card-price">¥6,029<span class="card-price-cny">/ 258元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>6,029</div><div class="card-price-cny">258元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7230323261&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182117842?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182117842?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -301,11 +333,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182117806"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7ca9c4344c.jpg" alt="Louis Vuitton ベルト #182117806" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182117806">Louis Vuitton ベルト #182117806</a></div>
-    <div class="card-price">¥5,492<span class="card-price-cny">/ 235元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,492</div><div class="card-price-cny">235元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7230376697&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182117806?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182117806?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -313,11 +346,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182115099"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3c2c934ccb.jpg" alt="Louis Vuitton ベルト #182115099" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182115099">Louis Vuitton ベルト #182115099</a></div>
-    <div class="card-price">¥5,609<span class="card-price-cny">/ 240元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,609</div><div class="card-price-cny">240元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7231354904&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115099?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115099?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -325,11 +359,12 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182107279"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bbde575919.jpg" alt="Louis Vuitton ベルト #182107279" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182107279">Louis Vuitton ベルト #182107279</a></div>
-    <div class="card-price">¥5,959<span class="card-price-cny">/ 255元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,959</div><div class="card-price-cny">255元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7230277431&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182107279?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182107279?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
@@ -337,83 +372,90 @@ h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
   <a class="card-ph" href="/products/182115379"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/44270b1b84.jpg" alt="Louis Vuitton ベルト #182115379" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Louis Vuitton</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182115379">Louis Vuitton ベルト #182115379</a></div>
-    <div class="card-price">¥5,796<span class="card-price-cny">/ 248元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>5,796</div><div class="card-price-cny">248元</div></div>
+    
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7230446335%26wfr%3Dc%26spider_token%3D5bdc&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115379?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://misschen7.x.yupoo.com/albums/182115379?uid=1&amp;isSubCate=true&amp;referrercate=528416" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card" data-gender="MEN">
-  <a class="card-ph" href="/products/t_965150124535"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN019BXl351TBbPe7azkq_!!2219333552344-0-cib.jpg" alt="トレンド Double g Fabric メンズ ベルト Young Students おしゃれ 万能 韓国 スタイル Decorative ベルト メンズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Gucci</div><div class="chb">ベルト</div><div class="qcb">QC 3,168枚</div></a>
+  <a class="card-ph" href="/products/t_965150124535"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN019BXl351TBbPe7azkq_!!2219333552344-0-cib.jpg" alt="トレンド Double g Fabric メンズ ベルト Young Students おしゃれ 万能 韓国 スタイル Decorative ベルト メンズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Gucci</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_965150124535">トレンド Double g Fabric メンズ ベルト Young Students おしゃれ 万能 韓国 スタイル Decorative ベルト メンズ</a></div>
-    <div class="card-price">¥460<span class="card-price-cny">/ 19元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>460</div><div class="card-price-cny">19元</div></div>
+    <div class="card-qc">QC写真 3,168枚</div>
     <div class="card-weight">♂ メンズ</div>
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F965150124535.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_965150124535?spuNo=965150124535&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_965150124535?spuNo=965150124535&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_1063496277738"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01PgQobV1q0pN7oM5XT_!!2222307955434-0-cib.jpg" alt="Supreme ロゴ ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Supreme</div><div class="chb">ベルト</div><div class="qcb">QC 537枚</div></a>
+  <a class="card-ph" href="/products/t_1063496277738"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01PgQobV1q0pN7oM5XT_!!2222307955434-0-cib.jpg" alt="Supreme ロゴ ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Supreme</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1063496277738">Supreme ロゴ ベルト</a></div>
-    <div class="card-price">¥159<span class="card-price-cny">/ 6元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>159</div><div class="card-price-cny">6元</div></div>
+    <div class="card-qc">QC写真 537枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F1063496277738.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1063496277738?spuNo=1063496277738&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1063496277738?spuNo=1063496277738&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_962602370811"><img class="card-img" src="https://file.uufinds.com/product/2026/06/28/2071072083913285634/major/2c9280849ef27d02019f0c416e55267f.webp" alt="Amiri ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ベルト</div><div class="qcb">QC 352枚</div></a>
+  <a class="card-ph" href="/products/t_962602370811"><img class="card-img" src="https://file.uufinds.com/product/2026/06/28/2071072083913285634/major/2c9280849ef27d02019f0c416e55267f.webp" alt="Amiri ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_962602370811">Amiri ベルト</a></div>
-    <div class="card-price">¥367<span class="card-price-cny">/ 15元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>367</div><div class="card-price-cny">15元</div></div>
+    <div class="card-qc">QC写真 352枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F962602370811.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_962602370811?spuNo=962602370811&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_962602370811?spuNo=962602370811&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_7511591826"><img class="card-img" src="https://file.uufinds.com/product/2026/07/17/2078005194584563714/major/2c9280849f11644f019f6f0f24c83015.webp" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div><div class="qcb">QC 247枚</div></a>
+  <a class="card-ph" href="/products/t_7511591826"><img class="card-img" src="https://file.uufinds.com/product/2026/07/17/2078005194584563714/major/2c9280849f11644f019f6f0f24c83015.webp" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7511591826">Burberry ベルト</a></div>
-    <div class="card-price">¥841<span class="card-price-cny">/ 36元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>841</div><div class="card-price-cny">36元</div></div>
+    <div class="card-qc">QC写真 247枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7511591826&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_7511591826?spuNo=7511591826&amp;channel=weidian" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_7511591826?spuNo=7511591826&amp;channel=weidian" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card" data-gender="MEN">
-  <a class="card-ph" href="/products/t_872628742020"><img class="card-img" src="https://file.uufinds.com/product/2026/08/04/2084525392183500801/major/2c9280849fb2e8f9019fcb703c5f7def.webp" alt="B Brand メンズ Automatic バックル エンボス レザー ベルト 万能 Business スタイル Young メンズ ベルト Burberry スタイル" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div><div class="qcb">QC 234枚</div></a>
+  <a class="card-ph" href="/products/t_872628742020"><img class="card-img" src="https://file.uufinds.com/product/2026/08/04/2084525392183500801/major/2c9280849fb2e8f9019fcb703c5f7def.webp" alt="B Brand メンズ Automatic バックル エンボス レザー ベルト 万能 Business スタイル Young メンズ ベルト Burberry スタイル" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_872628742020">B Brand メンズ Automatic バックル エンボス レザー ベルト 万能 Business スタイル Young メンズ ベルト Burberry スタイル</a></div>
-    <div class="card-price">¥564<span class="card-price-cny">/ 24元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>564</div><div class="card-price-cny">24元</div></div>
+    <div class="card-qc">QC写真 234枚</div>
     <div class="card-weight">♂ メンズ</div>
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fdetail.1688.com%2Foffer%2F872628742020.html&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_872628742020?spuNo=872628742020&amp;channel=alibaba" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_872628742020?spuNo=872628742020&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/t_7665060905"><img class="card-img" src="https://si.geilicdn.com/open1684802429-1234478995-18d500000197a6eaf9cf0aa043f9-unadjust_800_800.png" alt="Hermes ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Hermes</div><div class="chb">ベルト</div><div class="qcb">QC 165枚</div></a>
+  <a class="card-ph" href="/products/t_7665060905"><img class="card-img" src="https://si.geilicdn.com/open1684802429-1234478995-18d500000197a6eaf9cf0aa043f9-unadjust_800_800.png" alt="Hermes ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Hermes</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7665060905">Hermes ベルト</a></div>
-    <div class="card-price">¥867<span class="card-price-cny">/ 37元</span></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>867</div><div class="card-price-cny">37元</div></div>
+    <div class="card-qc">QC写真 165枚</div>
     
     <div class="card-actions">
       <a class="btn-buy" href="https://www.kakobuy.com/item/details?url=https%3A%2F%2Fweidian.com%2Fitem.html%3FitemID%3D7665060905&amp;affcode=a235412" target="_blank" rel="noopener">購入</a>
-      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_7665060905?spuNo=7665060905&amp;channel=weidian" target="_blank" rel="noopener">QC写真</a>
+      <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_7665060905?spuNo=7665060905&amp;channel=weidian" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a>
     </div>
   </div>
 </div></div>

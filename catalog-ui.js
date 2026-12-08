@@ -128,7 +128,18 @@ function makeCard(p,i){
   const imgHtml=p.image&&p.image!=='null'&&p.image.length>4
     ?`<img class="card-img" src="${esc(p.image)}" alt="${esc(title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=card-noimag><span>NO IMAGE</span></div>'">`
     :`<div class="card-noimag"><span>NO IMAGE</span></div>`;
-  card.innerHTML=`<div class="card-ph">${imgHtml}${brand?`<div class="brb" style="cursor:pointer" title="${esc(brand)}で絞り込む">${esc(brand)}</div>`:''}${type?`<div class="chb" style="cursor:pointer" title="${esc(CAT_JA[type]||type)}で絞り込む">${esc(CAT_JA[type]||type)}</div>`:''}${qcn?`<div class="qcb">QC ${qcn.toLocaleString()}枚</div>`:''}</div><div class="card-body"><div class="card-title">${esc(title)}</div>${price?`<div class="card-price">${price}${cny?`<span class="card-price-cny">/ ${cny}</span>`:''}</div>`:''}<div class="card-actions"><a class="btn-buy" href="${esc(buyLink)}" target="_blank" rel="noopener">購入</a><a class="btn-qc" href="${esc(qcLink)}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC写真</a></div></div>`;
+  /* 価格は uufinds の .price に合わせる。通貨記号だけ 400/14px、数字が 700/18px
+     （実測 .price span:first-child{font-weight:400;font-size:14px}）。
+     元値（CNY）は .card-num の右側へ。uufinds の .num は space-between */
+  const sym=/^[¥￥$]/.test(price)?price[0]:'', num=sym?price.slice(1):price;
+  const priceHtml=price
+    ?`<div class="card-num"><div class="card-price">${sym?`<span>${sym}</span>`:''}${num}</div>`
+     +`${cny?`<div class="card-price-cny">${cny}</div>`:''}</div>`
+    :'';
+  /* QC枚数は uufinds と同じく details の中に文字で出す（.fromType .QcFrom）。
+     画像の上のバッジ（旧 .qcb）は廃止した */
+  const qcHtml=qcn?`<div class="card-qc">QC写真 ${qcn.toLocaleString()}枚</div>`:'';
+  card.innerHTML=`<div class="card-ph">${imgHtml}${brand?`<div class="brb" style="cursor:pointer" title="${esc(brand)}で絞り込む">${esc(brand)}</div>`:''}${type?`<div class="chb" style="cursor:pointer" title="${esc(CAT_JA[type]||type)}で絞り込む">${esc(CAT_JA[type]||type)}</div>`:''}</div><div class="card-body"><div class="card-title">${esc(title)}</div>${priceHtml}${qcHtml}<div class="card-actions"><a class="btn-buy" href="${esc(buyLink)}" target="_blank" rel="noopener">購入</a><a class="btn-qc" href="${esc(qcLink)}" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg></a></div></div>`;
   if(brand){const bt=card.querySelector('.brb');if(bt){bt.style.cursor='pointer';bt.title=brand+'で絞り込む';bt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pickBrand(brand);});}}
   if(type){const tt=card.querySelector('.chb');if(tt){tt.style.cursor='pointer';tt.title=(CAT_JA[type]||type)+'で絞り込む';tt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pickCat(type);});}}
   return card;
