@@ -11,7 +11,7 @@
 ### 1. コミット前に検査を走らせる
 
 ```
-python check_site.py     # 84項目。中で node test_ui.js（152項目）も呼ぶ
+python check_site.py     # 85項目。中で node test_ui.js（152項目）も呼ぶ
 ```
 
 落ちたら直すまでコミットしない。同じ正規表現が3ファイルに写してあって
@@ -114,7 +114,7 @@ qc_photos は uufinds の 2,020件にしか無い。
   **部品を消して JS を直し忘れると一覧が丸ごと白くなる**（`null.value`）。
   検査項目3 が `catalog-ui.js` の `getElementById` と markup を突き合わせている
 - **スマホで購入ボタンと QCボタンを縦に積まない。** `.card-actions` に
-  `flex-direction:column` を書き戻さないこと。QCボタンが「QC写真」の5文字だった
+  `flex-direction:column` を書き戻さないこと（検査項目15 が落ちる）。QCボタンが5文字だった
   頃の名残で、虫眼鏡+「QC」の今の形（約49px）なら 390px の2列でも横に並ぶ
 - **スマホで `.browse`（絞り込み）を貼り付けない**（検査項目15 が落ちる）。
   uufinds のスマホ版で貼り付くのはヘッダー（固定70px）と「1行・高さ40px・

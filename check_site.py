@@ -968,6 +968,20 @@ else:
         ok("スマホが uufinds の実測どおり（%d 項目。絞り込みは追従しない）"
            % len(MOBILE))
 
+    # 購入ボタンと QCボタンはスマホでも横に並べる。
+    # QCボタンが「QC写真」の5文字だった頃は 390px の2列に収まらず
+    # .card-actions{flex-direction:column} で縦に積んでいた。uufinds の実測に
+    # 合わせて虫眼鏡+「QC」の形（約49px）にしたので横に並ぶ（2026-12-08）。
+    #   カード幅 175px - 左右 8px×2 = 159px / QC 49px + 右マージン 6px
+    #   -> 購入ボタンに 104px（「購入」は 13px で約26px）
+    # コメントは落としてから見る。上の経緯の説明に同じ文字列が出てくる。
+    nc = re.sub(r"/\*[\s\S]*?\*/", " ", idx)
+    nc = re.sub(r"<!--[\s\S]*?-->", " ", nc)
+    if re.search(r"\.card-actions\{[^}]*flex-direction:column", nc):
+        ng(".card-actions が縦積みに戻っている（スマホで購入とQCが縦に並ぶ）")
+    else:
+        ok("購入ボタンと QCボタンはスマホでも横並び")
+
     # PC では今のまま貼り付く（1430px なら絞り込みは1行に収まる）。
     # 媒体問い合わせの外で sticky が消えていたら、PC でも追従しなくなっている。
     outside = re.sub(r"@media\([^)]*\)\{", "", idx)
