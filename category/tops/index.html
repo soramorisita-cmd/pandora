@@ -66,7 +66,11 @@ nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px sol
 footer{text-align:center;padding:calc(24 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted)}
 footer a{color:var(--accent)}
 @media(max-width:767.98px){
-  .nav-inner{gap:calc(6 * var(--ui-unit,1px));padding:0 calc(13 * var(--ui-unit,1px));height:calc(66 * var(--ui-unit,1px))}
+  /* 高さ70px・左右12px・間10px は uufinds のスマホヘッダーの実測値
+     （QcFindsMobileHeader の .qc-mobile-header）。index.html の .nav-inner と
+     同じ値にしてある。ずれると index 側の .cat-bar が nav の下に潜る。
+     朝に書いた 66px は calc(100vh - 66px) からの推定だった。 */
+  .nav-inner{gap:calc(10 * var(--ui-unit,1px));padding:0 calc(12 * var(--ui-unit,1px));height:calc(70 * var(--ui-unit,1px))}
   .nav-logo{font-size:max(14px,calc(18 * var(--ui-unit,1px)))}
   .nav-link{font-size:max(13px,calc(13 * var(--ui-unit,1px)));padding:0 calc(11 * var(--ui-unit,1px));height:calc(40 * var(--ui-unit,1px))}
 }

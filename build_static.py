@@ -62,7 +62,11 @@ nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px sol
 footer{text-align:center;padding:24px;font-size:12px;color:var(--muted)}
 footer a{color:var(--accent)}
 @media(max-width:767.98px){
-  .nav-inner{gap:6px;padding:0 13px;height:66px}
+  /* 高さ70px・左右12px・間10px は uufinds のスマホヘッダーの実測値
+     （QcFindsMobileHeader の .qc-mobile-header）。index.html の .nav-inner と
+     同じ値にしてある。ずれると index 側の .cat-bar が nav の下に潜る。
+     朝に書いた 66px は calc(100vh - 66px) からの推定だった。 */
+  .nav-inner{gap:10px;padding:0 12px;height:70px}
   .nav-logo{font-size:18px}
   .nav-link{font-size:13px;padding:0 11px;height:40px}
 }

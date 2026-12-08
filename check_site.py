@@ -347,10 +347,22 @@ STALE = {"c8f03c": "旧ライム", "f0f1f4": "旧灰1", "f5f6f9": "旧灰2",
          "202121": "旧灰・無彩(情報部・暗)", "2d2e2e": "旧灰・無彩(罫線・暗)",
          "3a3b3b": "旧灰・無彩(罫線2・暗)", "343535": "旧灰・無彩(丸・暗)",
          "fonts.googleapis": "webフォント"}
+
+
+def nocomment(s):
+    """CSS/JS の /* */ と HTML の <!-- --> を落とす。
+    コメントに書いた色は「使っている色」ではない。経緯の説明で旧世代の値に
+    触れただけで落とされた（2026-12-08、スマホの指定に uufinds の #fafafa→
+    #f5f7f9 という対応を書いたとき）。項目5 で同じことをしてある。
+    行コメント（//）は落とさない。URL の // と区別が付かないため。"""
+    s = re.sub(r"/\*[\s\S]*?\*/", " ", s)
+    return re.sub(r"<!--[\s\S]*?-->", " ", s)
+
+
 for p in SURFACES + GENERATED:
     if not os.path.exists(p):
         continue
-    s = read(p).lower()
+    s = nocomment(read(p).lower())
     left = [v for k, v in STALE.items() if k in s]
     if left:
         ng("%s に %s" % (p, "・".join(left)))
@@ -365,7 +377,7 @@ if fs:
     smp = random.sample(fs, min(200, len(fs)))
     bad = {}
     for p in smp:
-        s = read(p).lower()
+        s = nocomment(read(p).lower())
         for k, v in STALE.items():
             if k in s:
                 bad[v] = bad.get(v, 0) + 1
@@ -886,6 +898,68 @@ else:
         ng("カードCSSが実測値とずれている: %s" % "・".join(miss))
     else:
         ok("カードCSSが uufinds の実測寸法どおり（%d 項目）" % len(MEASURED))
+
+    # (d2) スマホ（uufinds の実測値。2026-12-08 夕に取り直した）
+    # uufinds のスマホ版で画面に貼り付くのはヘッダー（固定70px）と順位タブ1行
+    # （sticky top:70px / 高さ40px）だけ。PANDORA の .browse は複数行に折り返す
+    # ので、貼り付けると画面の3分の1を占める。利用者の指示で追従を外した。
+    # 戻すと同じ苦情に戻るので、媒体問い合わせの中を見て確かめる。
+    def media_body(src, cond="max-width:767.98px"):
+        """@media(cond){...} の中身を全部つないで返す。入れ子の } を数える。"""
+        out = []
+        for m in re.finditer(r"@media\(%s\)\{" % re.escape(cond), src):
+            i = m.end() - 1
+            d = 0
+            j = i
+            while j < len(src):
+                if src[j] == "{":
+                    d += 1
+                elif src[j] == "}":
+                    d -= 1
+                    if d == 0:
+                        break
+                j += 1
+            out.append(src[m.end():j])
+        return "\n".join(out)
+
+    idx = read("index.html") if os.path.exists("index.html") else ""
+    mob = media_body(idx)
+    MOBILE = [
+        (r"\.browse\{position:static",          "絞り込みバーがスマホで追従しない"),
+        (r"\.nav-inner\{height:calc\(70 ",      "スマホのヘッダーは 70px"),
+        (r"\.cat-bar\{top:calc\(70 ",           "カテゴリ帯はヘッダーの真下（70px）"),
+        (r"\.chip\{height:calc\(40 ",           "chips は高さ 40px"),
+        (r"border-radius:calc\(10 \* var\(--ui-unit,1px\)\);border-color:transparent",
+                                                "chips は角丸 10px・枠なし"),
+        (r"linear-gradient\(180deg,var\(--s2\),var\(--bg\)\)",
+                                                "chips の地は上から下へ（uufinds の #fafafa→#f5f7f9）"),
+        (r"#hero-search\{height:calc\(30 ",     "検索欄の中身 30px（枠を含めて 38px）"),
+    ]
+    miss = [d for pat, d in MOBILE if not re.search(pat, mob)]
+    if miss:
+        ng("index.html のスマホ指定が実測値とずれている: %s" % "・".join(miss))
+    else:
+        ok("スマホが uufinds の実測どおり（%d 項目。絞り込みは追従しない）"
+           % len(MOBILE))
+
+    # PC では今のまま貼り付く（1430px なら絞り込みは1行に収まる）。
+    # 媒体問い合わせの外で sticky が消えていたら、PC でも追従しなくなっている。
+    outside = re.sub(r"@media\([^)]*\)\{", "", idx)
+    if re.search(r"\.browse\{position:sticky", outside):
+        ok(".browse は PC では貼り付いたまま")
+    else:
+        ng(".browse の PC 側の sticky が消えている")
+
+    # ヘッダーの高さは index.html と生成ページで同じでなければならない。
+    # ずれると index の .cat-bar（top:70px）が nav の下に潜る。
+    bs_mob = media_body(read("build_static.py")) if os.path.exists("build_static.py") else ""
+    a = re.search(r"\.nav-inner\{height:calc\((\d+) ", mob)
+    b = re.search(r"\.nav-inner\{gap:10px;padding:0 12px;height:(\d+)px\}", bs_mob)
+    if a and b and a.group(1) == b.group(1):
+        ok("スマホのヘッダー高が index.html と生成ページで一致（%spx）" % a.group(1))
+    else:
+        ng("スマホのヘッダー高がずれている: index.html=%s / 生成ページ=%s"
+           % (a.group(1) if a else "無し", b.group(1) if b else "無し"))
 
     # (e) click-tracker.js が見ているクラス名。変えるとクリック計測が黙って止まる
     if os.path.exists("click-tracker.js"):

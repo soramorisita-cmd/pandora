@@ -105,6 +105,52 @@ uufinds 自身も同じ挙動だが、uufinds は日本語非対応（対応7言
 全角の行送りでは検証されていない。直すなら `card_css()` の
 `.card-title` の `line-height` と `height` にも `max()` の下限を足す（1行）。
 
+### スマホ（2026-12-08 夕に実測。`QcFindsMobileHeader` と `dee7ed54`）
+
+**uufinds のスマホ版で画面に貼り付くのは2つだけ。**
+
+| | uufinds |
+|---|---|
+| ヘッダー | `position:fixed` / `top:0` / `z-index:1000` / **高さ70px** / 左右12px / 間10px。流れの中には高さ70pxの場所取り役（`.qc-mobile-header-placeholder`）を置く |
+| 順位タブ | `position:sticky` / **`top:70px`**（ヘッダーの高さと同じ）/ `z-index:999` / **1行だけ** / 高さ40px / 横スクロール |
+
+**複数行に折り返す絞り込みを貼り付けてはいない。** PANDORA の `.browse` は
+chips 1行 + 絞り込み（価格・QC枚数・ブランド・セラー・並び・モード）を**同じ箱**に
+入れていて、390px 幅だと 4〜5行に折り返す。それを `sticky` にしていたので、
+スクロール中ずっと画面の3分の1を占めていた（利用者の苦情）。
+**スマホでは `.browse{position:static}`**。PC は今のまま貼り付く（1430px なら1行に収まる）。
+
+uufinds と同じ「1行だけ貼り付ける」には `.chips` を `.bar` と別の要素に分ける必要が
+ある（マークアップの変更）。やっていない。
+
+反映した値（`index.html` の最後の `@media(max-width:767.98px)`）:
+
+| 役割 | uufinds 実測 | PANDORA |
+|---|---|---|
+| ヘッダー高 | 70px | `.nav-inner{height:70u}`。生成ページ側も同じ値 |
+| ヘッダー左右 / 間 | 12px / 10px | 同じ |
+| タブ | 高さ40 / 角丸10 / 左右10 / 間10 / 枠なし | `.chip` に同じ |
+| タブの地 | `linear-gradient(180deg,#fafafa,#f5f7f9)` | `linear-gradient(180deg,var(--s2),var(--bg))`。紫に寄せた後の値がちょうど対応する |
+| タブ行の下余白 | 16px | `.chips{padding:0 0 16u}` |
+| 検索 | 高さ38px / 角丸19px / 字 `max(14px,14u)` | ヒーローの検索欄。枠 4u×2 + 中身 30u = 38u |
+| ページの左右 | 13px（`margin:0 -13px` が繰り返し出る） | `#grid{padding:0 13u}`。既に同じ |
+
+**ヘッダー高は `index.html` と `build_static.py` で同じでなければならない。**
+ずれると `index.html` の `.cat-bar`（`top:70u`）が nav の下に潜る。
+検査項目15 が両方から数字を読んで突き合わせている。
+
+入れなかったもの:
+
+- **タブの選択中を字の色だけにする**（uufinds は `color:#1260ff` で塗りは変えない）。
+  あちらは1つだけ選ぶタブ、こちらは複数選べるカテゴリなので、字の色だけでは
+  選択が分からない。`.chip.on` は塗りつぶしのまま。意図的な相違点
+- 4列のエントリ格子（`.qcfinds-mobile-feature-grid`、アイコン35×35）と
+  広告枠（`min-height:218px`）。PANDORA に相当物が無い
+
+**朝のメモの「モバイルヘッダー高 66px」は推定だった**（`min-height:calc(100vh - 66px)`
+から逆算）。ヘッダー自身の `height` は 70px。全数値は
+`C:\Users\soram\Downloads\_uufinds_レイアウト実測_2026-12-08.md` の「スマホ版の実測」。
+
 ### カードの対応表（PC: `.pc …ul .content .li[data-v-e7be827b]`）
 
 | PANDORA | uufinds 実測 |
@@ -365,7 +411,7 @@ rate = r.json()["rates"].get("JPY", CNY_TO_JPY)   # ← 旧（危険）
 python check_site.py
 ```
 
-**79項目**（2026-12-08 時点）。壊れていたら終了コード1。中で `node test_ui.js`（158項目）も
+**82項目**（2026-12-08 時点）。壊れていたら終了コード1。中で `node test_ui.js`（158項目）も
 呼ぶ（node が無ければその項目だけ飛ばす）。
 
 検査する内容:

@@ -365,6 +365,50 @@ footer a{color:var(--accent-dark);text-decoration:none}
   .nav-link{font-size:max(12px,calc(12 * var(--ui-unit,1px)));padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px))}
   .browse{top:calc(54 * var(--ui-unit,1px))}
 }
+/* ─────────────────────────────────────────────────────────────
+   スマホ（uufinds の実測値。2026-12-08 夕に取得）
+   出所は QcFindsMobileHeader-PfPn8ZEX.css と qcfinds-BFf8cA1n.css の
+   data-v-dee7ed54。全数値は Downloads の実測メモの「スマホ版」の節。
+   このブロックは上の 600px / 480px / 900px より後に置いてある。
+   重なる値はこちらが勝つ（同じ詳細度なので後が勝つ）。
+   ───────────────────────────────────────────────────────────── */
+@media(max-width:767.98px){
+  /* ★ 絞り込みバーを追従させない（利用者の指示）。
+     uufinds のスマホ版で画面に貼り付くのは2つだけ:
+       ヘッダー       position:fixed / top:0 / 高さ70px
+       順位タブ 1行   position:sticky / top:70px / 高さ40px / 横スクロール
+     PANDORA の .browse は chips 1行 + 絞り込み（価格・QC枚数・ブランド・
+     セラー・並び・モード）で、390px 幅だと 4〜5行に折り返す。1行ぶんの
+     つもりで貼り付けていたものが画面の3分の1を占めていた。
+     uufinds と同じ「1行だけ貼り付ける」には chips を .bar と別の要素に
+     分ける必要がある（マークアップの変更）ので、ここでは追従を外す。
+     PC は今のまま貼り付く。1430px 幅なら絞り込みが1行に収まるため。 */
+  .browse{position:static;top:auto;z-index:auto;box-shadow:none}
+
+  /* ヘッダー。uufinds のスマホは高さ 70px / 左右 12px / 間 10px。
+     生成ページ（build_static.py の SHARED_CSS）の .nav-inner も 70px に
+     揃えてある。ずれると .cat-bar が nav の下に潜る。
+     朝の実測メモの「モバイルヘッダー高 66px」は calc(100vh - 66px) からの
+     推定で、ヘッダー自身の height は 70px だった（夕に直接取り直した）。 */
+  .nav-inner{height:calc(70 * var(--ui-unit,1px));padding:0 calc(12 * var(--ui-unit,1px));gap:calc(10 * var(--ui-unit,1px))}
+  .cat-bar{top:calc(70 * var(--ui-unit,1px))}
+
+  /* chips = uufinds の順位タブ。高さ40 / 角丸10 / 左右10 / 間10 / 枠なし /
+     地は上から下へ薄く。uufinds は #fafafa→#f5f7f9 で、どちらも紫に寄せると
+     --s2（#f9f9fb）→ --bg（#f6f6f8）にちょうど対応する（色相を240°に
+     揃えた結果。配色の節）。行の下の余白 16px も uufinds の値。
+     選択中（.chip.on）は PANDORA のまま塗りつぶす。uufinds は字だけ青に
+     するが、あちらは1つだけ選ぶタブ、こちらは複数選べるカテゴリなので、
+     字の色だけだと選択が分からない。意図的な相違点。 */
+  .chips{gap:calc(10 * var(--ui-unit,1px));padding:0 0 calc(16 * var(--ui-unit,1px))}
+  .chip{height:calc(40 * var(--ui-unit,1px));padding:0 calc(10 * var(--ui-unit,1px));border-radius:calc(10 * var(--ui-unit,1px));border-color:transparent;background:linear-gradient(180deg,var(--s2),var(--bg));font-size:max(12px,calc(13 * var(--ui-unit,1px)));font-weight:400;display:inline-flex;align-items:center;justify-content:center;gap:calc(10 * var(--ui-unit,1px))}
+
+  /* 検索欄。uufinds のヘッダー検索は 高さ38px / 角丸19px（＝丸）/
+     字 max(14px,14u) / 色 #222。PANDORA の検索はヒーローの中にあるので
+     位置は違うが寸法を合わせる。枠の内側余白 4u×2 + 中身 30u = 38u。 */
+  #hero-search{height:calc(30 * var(--ui-unit,1px));padding:0 calc(12 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
+  .hero-search-btn{height:calc(30 * var(--ui-unit,1px));padding:0 calc(16 * var(--ui-unit,1px))}
+}
 </style>
 </head>
 <body>
