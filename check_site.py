@@ -121,8 +121,11 @@ print("\n[3] 絞り込みUIの部品が各ページに揃っているか")
 CONTROLS = {
     "chips": "カテゴリ chips",
     "modes": "並べ方のモード", "mode-hint": "モードの説明文",
-    "p1": "価格（下限）", "p2": "価格（上限）",
-    "qc": "QC写真", "br": "ブランド", "ch": "仕入先",
+    # 価格（p1 / p2）と QC写真の枚数（qc）は 2026-12-08 に利用者の指示で消した。
+    # 消した部品を「無い」と言わないよう、ここからも外してある。
+    # 戻すときは catalog-ui.js の getFiltered / pinFirst / resetFilters と
+    # 変更の束ね（['ch','so']）、test_ui.js の CASES / BASELINE も一緒に戻す。
+    "br": "ブランド", "ch": "仕入先",
     "se": "セラー", "so": "並び",
     "count": "件数", "grid": "グリッド", "search": "検索語の保持",
 }
@@ -135,6 +138,29 @@ for p in ("index.html", "catalog.html"):
         ok("%s — %d 個の部品すべてあり" % (p, len(CONTROLS)))
     if 'class="rst"' not in s:
         ng("%s にリセットボタンが無い" % p)
+
+# catalog-ui.js が読む要素が両ページに在るか。
+# 共有JSは document.getElementById('x').value のように受け取った物を
+# そのまま使う。部品を1つ消して JS 側を直し忘れると、そこで TypeError に
+# なって一覧が丸ごと白くなる。CONTROLS は「在るべき部品」の表で、消した
+# 部品は表からも外すので、この検査が「JS と markup の食い違い」を見る側。
+# 2026-12-08 に価格（p1/p2）と QC枚数（qc）を消したときに入れた。
+MADE_BY_JS = {"load-more-wrap"}   # JS が自分で作る。無くて当たり前
+if os.path.exists("catalog-ui.js"):
+    js = read("catalog-ui.js")
+    js = re.sub(r"/\*[\s\S]*?\*/", " ", js)
+    js = re.sub(r"(?m)//.*$", "", js)
+    used = sorted(set(re.findall(r"getElementById\('([^']+)'\)", js)) - MADE_BY_JS)
+    for p in ("index.html", "catalog.html"):
+        if not os.path.exists(p):
+            continue
+        s = read(p)
+        gone = [i for i in used if ('id="%s"' % i) not in s]
+        if gone:
+            ng("catalog-ui.js が読む要素が %s に無い: %s（消すなら JS も直す）"
+               % (p, "・".join(gone)))
+        else:
+            ok("%s — catalog-ui.js が読む %d 個の要素はすべて在る" % (p, len(used)))
 
 
 # ───────────────────────────────────────────────

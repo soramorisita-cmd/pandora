@@ -136,28 +136,28 @@ const CASES = [
   ['検索「財布」', { search: '財布' }],
   ['検索「腕時計」', { search: '腕時計' }],
   ['検索「nike」', { search: 'nike' }],
-  ['QC写真1枚以上', { qc: '1' }],
-  ['QC写真10枚以上', { qc: '10' }],
   ['仕入先 Weidian', { ch: 'w' }],
   ['仕入先 Taobao', { ch: 't' }],
   ['仕入先 1688', { ch: 'a' }],
-  ['価格5,000円以下', { p2: '5000' }],
-  ['価格1万〜3万', { p1: '10000', p2: '30000' }],
+  // 価格（p1/p2）と QC写真の枚数（qc）の条件は 2026-12-08 に消した。
+  // 絞り込み自体が無くなったので、残しても「条件なし」と同じ件数を
+  // 測るだけになる。消した値は下の BASELINE の注に書いてある。
 ];
 
 // 既知の正しい件数。2026-12-07 の products.json（21,284件）で測り、
 // /catalog-ui.js への切り出しの前後で一致することを確認した値。
 // products.json を更新したら当然ずれる。そのときはここを直すが、
 // 直す前に「ずれ方が商品の増減として説明できるか」を必ず確かめる。
+// 消した絞り込みの件数も記録として残す。戻すときはこの値に戻るはず。
+//   QC写真1枚以上 2020 / QC写真10枚以上 1418 /
+//   価格5,000円以下 8134 / 価格1万〜3万 3799
 const BASELINE = {
   '条件なし': 21284, '検索「財布」': 1766, '検索「腕時計」': 55, '検索「nike」': 2096,
-  'QC写真1枚以上': 2020, 'QC写真10枚以上': 1418,
   '仕入先 Weidian': 13925, '仕入先 Taobao': 6207, '仕入先 1688': 715,
-  '価格5,000円以下': 8134, '価格1万〜3万': 3799,
 };
 
 function setBar(dom, o) {
-  const d = { search: '', p1: '', p2: '', qc: '0', ch: '', so: 'default' };
+  const d = { search: '', ch: '', so: 'default' };
   Object.assign(d, o);
   for (const k in d) dom.document.getElementById(k).value = d[k];
 }
@@ -199,10 +199,11 @@ async function main() {
     check('検索「nike」が1,000件超', r['検索「nike」'] > 1000, 'true');
     check('仕入先がどれも0件でない',
       r['仕入先 Weidian'] > 0 && r['仕入先 Taobao'] > 0 && r['仕入先 1688'] > 0, 'true');
-    check('価格の範囲が効く',
-      r['価格5,000円以下'] > 0 && r['価格5,000円以下'] < r['条件なし'], 'true');
-    check('QC写真の段階が効く',
-      r['QC写真1枚以上'] >= r['QC写真10枚以上'] && r['QC写真10枚以上'] > 0, 'true');
+    // 「価格の範囲が効く」「QC写真の段階が効く」はここにあった。
+    // その2つの絞り込みを 2026-12-08 に消したので検査も消した。
+    // 価格と QC枚数は「並び」で扱う。並びの検査は section 3。
+    check('仕入先はどれも全件より少ない',
+      r['仕入先 Weidian'] < r['条件なし'] && r['仕入先 Taobao'] < r['条件なし'], 'true');
 
     T.selCats.clear(); T.selBrands.clear(); T.selSellers.clear();
     setBar(dom, {});
@@ -536,14 +537,15 @@ async function main() {
       check(label, q.slice(0, 12).some(p => pins.includes(p)), 'false');
     };
     noPin('検索中は固定しない', () => { dom.els.search.value = 'nike'; });
-    noPin('QC枚数で絞っている間は固定しない', () => {
-      dom.els.search.value = ''; dom.els.qc.value = '10';
+    // QC枚数と価格で絞る条件は 2026-12-08 に消した。残った絞り込みで見る。
+    noPin('仕入先で絞っている間は固定しない', () => {
+      dom.els.search.value = ''; dom.els.ch.value = 'w';
     });
-    noPin('価格で絞っている間は固定しない', () => {
-      dom.els.qc.value = '0'; dom.els.p2.value = '5000';
+    noPin('カテゴリで絞っている間は固定しない', () => {
+      dom.els.ch.value = ''; T.selCats.add(ALL.find(p => p.type).type);
     });
     noPin('並びを明示したら固定しない', () => {
-      dom.els.p2.value = ''; dom.els.so.value = 'pa';
+      T.selCats.clear(); dom.els.so.value = 'pa';
     });
     dom.els.so.value = 'default';
     check('条件を戻すと固定が復活する', T.getFiltered()[0] === pins[0], 'true');

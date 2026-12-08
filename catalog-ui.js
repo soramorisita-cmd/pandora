@@ -102,7 +102,8 @@ function buildPageOrder(all){
 }
 
 /* ── 仕入先（データに項目が無いので purchase の URL から引く） ── */
-function numVal(id){const v=document.getElementById(id).value;return v===''?null:Number(v);}
+/* numVal(id) はここにあった。価格の絞り込み（#p1 / #p2）専用の読み取りで、
+   2026-12-08 に価格と QC枚数の絞り込みを消したとき使う側が無くなった。 */
 function channelOf(p){
   if(_chCache.has(p))return _chCache.get(p);
   let u=String(p.purchase||'');
@@ -230,8 +231,6 @@ function buildSellerSel(){
 /* ── 絞り込みの実行 ── */
 function getFiltered(){
   const q=(document.getElementById('search').value||'').toLowerCase();
-  const p1=numVal('p1'),p2=numVal('p2');
-  const qcMin=Number(document.getElementById('qc').value)||0;
   const ch=document.getElementById('ch').value;
   let items=ALL.filter(p=>{
     // 品質優先は Yupoo セラーの商品だけ（もとから追加してあったもの）。
@@ -241,11 +240,11 @@ function getFiltered(){
     if(selCats.size&&!selCats.has(p.type))return false;
     if(selBrands.size&&!selBrands.has(p.brand||''))return false;
     if(selSellers.size&&!selSellers.has(p.seller||''))return false;
-    if(qcMin&&!((Number(p.qc_photos)||0)>=qcMin))return false;
     if(ch&&channelOf(p)!==ch)return false;
-    const jpy=Number(p.price_jpy)||0;
-    if(p1!==null&&!(jpy>=p1))return false;
-    if(p2!==null&&!(jpy&&jpy<=p2))return false;
+    /* 価格（#p1 / #p2）と QC写真の枚数（#qc）の絞り込みはここにあった。
+       2026-12-08 に利用者の指示で消した。価格は「並び」の『価格が安い順』
+       『価格が高い順』で、QC枚数は『QC写真が多い順』で代わりになる。
+       price_jpy と qc_photos はデータにも card にも残っている。 */
     if(q&&!(cleanTitle(p.title)+' '+p.type+' '+(p.brand||'')+' '+(p.seller||'')).toLowerCase().includes(q))return false;
     return true;
   });
@@ -296,8 +295,6 @@ function pinFirst(items){
   if(typeof pinnedFirst!=='function')return items;
   if(selCats.size||selBrands.size||selSellers.size)return items;
   if((document.getElementById('search').value||'').trim())return items;
-  if(numVal('p1')!==null||numVal('p2')!==null)return items;
-  if(Number(document.getElementById('qc').value)||0)return items;
   if(document.getElementById('ch').value)return items;
   const pins=pinnedFirst(ALL)||[];
   if(!pins.length)return items;
@@ -338,8 +335,6 @@ function applyFilters(){
 function resetFilters(){
   selCats.clear();selBrands.clear();selSellers.clear();
   document.getElementById('search').value='';
-  ['p1','p2'].forEach(i=>document.getElementById(i).value='');
-  document.getElementById('qc').value='0';
   document.getElementById('ch').value='';
   document.getElementById('so').value='default';
   uiMode=DEFAULT_MODE;
@@ -398,7 +393,7 @@ function wireUI(){
     selSellers.clear();if(e.target.value)selSellers.add(e.target.value);
     applyFilters();
   });
-  ['qc','ch','so','p1','p2'].forEach(id=>
+  ['ch','so'].forEach(id=>
     document.getElementById(id).addEventListener('change',applyFilters));
   restoreMode();
 }

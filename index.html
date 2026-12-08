@@ -271,9 +271,14 @@ footer a{color:var(--accent-dark);text-decoration:none}
 }
 @media(max-width:480px){
   .grid{gap:calc(8 * var(--ui-unit,1px))}
-  .card-actions{flex-direction:column;gap:calc(4 * var(--ui-unit,1px))}
-  .btn-buy{text-align:center}
-  .btn-qc{justify-content:center}
+  /* ここに .card-actions{flex-direction:column} があった（2026-12-08 に外した）。
+     QCボタンが「QC写真」という5文字の横長ボタンだった頃は、390px の2列だと
+     購入ボタンと並べられず縦積みにしていた。uufinds の実測に合わせて虫眼鏡+
+     「QC」の丸みを帯びたボタン（約49px）にしたので横に並ぶ。
+       カード幅 175px - 左右の余白 8px×2 = 159px
+       QCボタン 49px + 購入ボタンの右マージン 6px → 購入ボタンに 104px
+     uufinds も .defaultBuy は space-between で、スマホでも横並び。
+     縦積みに戻すと購入ボタンが潰れる前に画面が縦に伸びる。 */
   .hero-title{font-size:clamp(max(14px,calc(40 * var(--ui-unit,1px))),12vw,max(14px,calc(64 * var(--ui-unit,1px))))}
   #hero-search{font-size:max(13px,calc(13 * var(--ui-unit,1px)));padding:calc(12 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px))}
   .hero-search-btn{padding:0 calc(14 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
@@ -483,11 +488,6 @@ footer a{color:var(--accent-dark);text-decoration:none}
       <div class="chips" id="chips"></div>
       <div class="bar">
         <div class="modes" id="modes" role="group" aria-label="並べ方のモード"></div>
-        <label>価格 <input class="num" id="p1" type="number" placeholder="0" min="0"> 〜 <input class="num" id="p2" type="number" placeholder="上限" min="0"> 円</label>
-        <label>QC写真 <select id="qc">
-          <option value="0">すべて</option><option value="1">1枚以上</option>
-          <option value="10">10枚以上</option><option value="50">50枚以上</option>
-          <option value="100">100枚以上</option><option value="1000">1,000枚以上</option></select></label>
         <label>ブランド <select id="br"><option value="">すべて</option></select></label>
         <label>仕入先 <select id="ch">
           <option value="">すべて</option><option value="w">Weidian</option>
