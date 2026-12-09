@@ -156,6 +156,11 @@ qc_photos は uufinds の 2,020件にしか無い。
   `products.json` の `purchase` は書き換えない — 再スクレイプで黙って失われる
 - `toOopbuyLink` などを使うページは `<script src="/oopbuy-link.js">` を読むこと
   （検査項目16(c)）
+- **そのページは `oopbuyLoadShortlinks()` も必ず呼ぶこと**（`test_ui.js` が全ページを見ている）。
+  短縮リンクには商品IDが無い。表が無いとブラウザは Oopbuy を組めず、479 件が
+  出品者の店（`k.youshop10.com`）へ直行する。代行業者を通らないので買えず報酬も付かない。
+  **カードを組む前に `await` すること。** `data/cat/*.json` は `oopbuy` 済みなので
+  この穴は `products.json` をそのまま読む経路（トップページ・`?new=`・`admin`）だけに出る
 - **ページが読む JS は必ず git に入れる**（検査項目17）。Cloudflare Pages は無いファイルに
   404 ではなく 200 とトップページの HTML を返すので、上がり損ねると購入ボタンが黙って
   全部死ぬ。デプロイ後は `python check_site.py --live` で本番の配信そのものを見る

@@ -307,6 +307,11 @@ function resetPageExtras(){
 /* ── 起動 ── */
 async function init(){
   try{
+    /* 短縮リンクの展開表。data/cat/*.json は oopbuy が入っているので要らないが、
+       products.json へ落ちる経路（?new= ・ ensureFullData）はブラウザ側で
+       購入リンクを組むので要る。貼られた短縮リンクの変換にも効く。
+       **カードを組む前に必ず await すること。** */
+    const shortP=oopbuyLoadShortlinks();
     const params=new URLSearchParams(location.search);
     const catParam=params.get('cat'),brandParam=params.get('brand');
     if(params.get('new')){
@@ -333,6 +338,7 @@ async function init(){
     }else{
       await ensureFullData();
     }
+    await shortP;
     const allTypes=new Set(ALL.map(p=>p.type).filter(Boolean));
     allCats=[...CAT_ORDER.filter(c=>allTypes.has(c)),
              ...[...allTypes].filter(c=>!CAT_ORDER.includes(c)).sort()];

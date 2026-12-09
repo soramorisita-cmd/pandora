@@ -803,9 +803,15 @@ function resetPageExtras(){
 /* ── 起動 ── */
 async function init(){
   try{
+    /* 短縮リンクの展開表。**カードを組む前に入れること。**
+       products.json には oopbuy が無いので購入リンクはブラウザ側で組む。
+       表が無いと 479 件が出品者の店（k.youshop10.com）へ飛ぶ。
+       17MB の products.json と並べて取るので待ち時間は増えない。 */
+    const shortP=oopbuyLoadShortlinks();
     const res=await fetch('./products.json');
     if(!res.ok)throw new Error();
     const data=await res.json();
+    await shortP;
     const prods=data.products||[];
     prods.forEach((p,i)=>{p._i=i;});
     ALL=buildPageOrder(prods);

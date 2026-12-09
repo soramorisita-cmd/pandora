@@ -654,6 +654,10 @@ tbody tr.selected-row { background: rgba(200,240,60,.04); }
 
 <script src="/oopbuy-link.js"></script>
 <script>
+/* 短縮リンク（k.youshop10.com/xxxx）の展開表を入れておく。
+   商品IDが入っていないので、これが無いと toOopbuyLink が '' を返し、
+   貼られたリンクが Oopbuy に変わらない。読めなくても壊れはしない。 */
+oopbuyLoadShortlinks();
 const TYPES = [
   "HOODIES","T-SHIRTS","SHORTS","PANTS",
   "JACKETS","SWEATERS","TOPS","SHIRTS",

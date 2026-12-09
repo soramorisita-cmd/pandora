@@ -109,6 +109,10 @@ footer a{color:var(--accent);text-decoration:none}
 
 <script src="/oopbuy-link.js"></script>
 <script>
+/* 短縮リンク（k.youshop10.com/xxxx）の展開表を入れておく。
+   商品IDが入っていないので、これが無いと toOopbuyLink が '' を返し、
+   貼られたリンクが Oopbuy に変わらない。読めなくても壊れはしない。 */
+oopbuyLoadShortlinks();
 const AGENTS=[
   // Oopbuy は ?url= で元URLを包む形式を持たないので、商品IDを取り出して組み立てる
   // （/oopbuy-link.js）。招待コードもそこにあるため aff は渡さない。

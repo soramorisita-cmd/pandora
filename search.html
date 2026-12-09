@@ -209,6 +209,10 @@ footer{text-align:center;padding:calc(24 * var(--ui-unit,1px));font-size:max(11p
 
 <script src="/oopbuy-link.js"></script>
 <script>
+/* 短縮リンク（k.youshop10.com/xxxx）の展開表を入れておく。
+   商品IDが入っていないので、これが無いと toOopbuyLink が '' を返し、
+   貼られたリンクが Oopbuy に変わらない。読めなくても壊れはしない。 */
+oopbuyLoadShortlinks();
 const CAT_JA = {"Other":"その他",
   SNEAKERS:"スニーカー", CLOTHING:"ウェア", BAGS:"バッグ", BELTS:"ベルト",
   ACCESSORIES:"アクセサリー", CAPS:"キャップ", SHOES:"シューズ",

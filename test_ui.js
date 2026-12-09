@@ -111,7 +111,7 @@ globalThis.__T = {
   pinFirst,
   pinnedFirst: typeof pinnedFirst === 'function' ? pinnedFirst : null,
   prepData,
-  buyLinkOf,
+  buyLinkOf, oopbuyUseShortlinks,
 };
 
 // build_static.py の split_products_json が data/cat/*.json を書くときに
@@ -721,23 +721,71 @@ async function main() {
   {
     const { T } = loadPage('index.html', '');
     const bare = JSON.parse(fs.readFileSync(path.join(ROOT, 'products.json'), 'utf8')).products;
-    let kako = 0, oop = 0, none = 0, sample = '';
-    for (const p of bare) {
-      const u = T.buyLinkOf({            // oopbuy と c を持たない形に揃える
-        title: p.title, purchase: p.purchase, kakobuy: p.kakobuy, yupoo: p.yupoo,
-      });
-      if (/kakobuy\.com/.test(u)) { kako++; if (!sample) sample = u; }
-      else if (u.startsWith('https://oopbuy.com/')) oop++;
-      else if (u === '#') none++;
-    }
-    check('products.json だけで作っても Kakobuy は出ない', kako + (sample ? ' 例:' + sample.slice(0, 60) : ''), 0);
-    check('  そのうち Oopbuy になる', oop > bare.length * 0.95, true);
-    check('  行き先が無いのは 100 件未満', none < 100, true);
+    // 仕入先として変換できるはずのホスト。ここが残ったら変換の取りこぼし。
+    const SHOP = /(^|\.)(weidian\.com|youshop\d*\.com|taobao\.com|tmall\.com|tmall\.hk|1688\.com)$/;
+    const tally = () => {
+      const r = { kako: 0, oop: 0, none: 0, short: 0, junk: 0, shop: 0, sample: '', junkEx: [] };
+      for (const p of bare) {
+        const u = T.buyLinkOf({          // oopbuy と c を持たない形に揃える
+          title: p.title, purchase: p.purchase, kakobuy: p.kakobuy, yupoo: p.yupoo,
+        });
+        if (/kakobuy\.com/.test(u)) { r.kako++; if (!r.sample) r.sample = u; continue; }
+        if (u.startsWith('https://oopbuy.com/')) { r.oop++; continue; }
+        if (u === '#') { r.none++; continue; }
+        // Oopbuy でも '#' でもない＝代行業者を通らず、そのURLへ直行する
+        let host = '';
+        try { host = new URL(u).hostname.toLowerCase(); } catch (e) { host = ''; }
+        // 仕入先のホストで、かつ商品IDらしい数字を持っているのに Oopbuy に
+        // ならなかったものだけを「取りこぼし」と数える。出品者の管理画面
+        // （d.weidian.com/weidian-pc/...）のように商品IDが無いものは、
+        // 元から商品URLではないのでごみに入れる。
+        if (/youshop/.test(host)) r.short++;        // 展開できていない短縮リンク
+        else if (SHOP.test(host) && /\d{8,}/.test(u)) r.shop++;
+        else { r.junk++; if (r.junkEx.length < 3) r.junkEx.push(u.slice(0, 40)); }
+      }
+      return r;
+    };
+
+    const before = tally();              // 展開表を入れない状態
+    check('products.json だけで作っても Kakobuy は出ない',
+      before.kako + (before.sample ? ' 例:' + before.sample.slice(0, 60) : ''), 0);
+    check('  行き先が無いのは 100 件未満', before.none < 100, true);
+
+    // 短縮リンク（k.youshop10.com/xxxx）は商品IDを持たない。展開表を渡すまでは
+    // Oopbuy を組めず、出品者の店へ飛ぶ。これが 2026-12-09 に見つかった 479 件。
+    check('展開表が無いと短縮リンクが出品者の店へ落ちる', before.short > 0, true);
+
+    const sl = JSON.parse(fs.readFileSync(path.join(ROOT, 'shortlinks.json'), 'utf8'));
+    T.oopbuyUseShortlinks(sl);
+    const after = tally();
+    check('展開表を入れると出品者の店へ飛ぶものは 0 件', after.short, 0);
+    check('  Oopbuy が ' + before.short + ' 件増える', after.oop - before.oop, before.short);
+    check('  行き先が無い件数は増えない', after.none <= before.none, true);
+    check('  Oopbuy になるのは 99.5% 以上',
+      after.oop > bare.length * 0.995, true);
+    // 残るのは商品URLですらないごみ（Discord 招待・TikTok・「下架」など）だけ。
+    // 仕入先のホストが残っていたら変換の取りこぼしなので、そこは 0 を要求する。
+    check('  変換の取りこぼし（仕入先URLのまま）は 0 件', after.shop, 0);
+    check('  残りは商品URLでないごみ ' + after.junk + ' 件 例:' + after.junkEx.join(' / '),
+      after.junk < 60, true);
 
     // 古い data/cat をキャッシュで掴んでいる状態（kakobuy だけがある形）。
     const stale = { kakobuy: bare.find(p => p.kakobuy && /url=/.test(p.kakobuy)).kakobuy };
     check('古いキャッシュの形でも Oopbuy に直る',
       T.buyLinkOf(stale).startsWith('https://oopbuy.com/'), true);
+  }
+
+  // 購入リンクを組むページは、短縮リンクの展開表も必ず読むこと。
+  // 読まないページが 1 枚あると、そのページだけ 479 件が出品者の店へ飛ぶ。
+  // ファイル名は直書きせず、/oopbuy-link.js を読む HTML を全部拾う。
+  {
+    const pages = fs.readdirSync(ROOT)
+      .filter(f => f.endsWith('.html'))
+      .filter(f => fs.readFileSync(path.join(ROOT, f), 'utf8').includes('src="/oopbuy-link.js"'));
+    check('/oopbuy-link.js を読むページが見つかる', pages.length >= 4, true);
+    const miss = pages.filter(
+      f => !fs.readFileSync(path.join(ROOT, f), 'utf8').includes('oopbuyLoadShortlinks('));
+    check('そのすべてが oopbuyLoadShortlinks() を呼ぶ', miss.join(' '), '');
   }
 
   console.log(NL + '='.repeat(58));

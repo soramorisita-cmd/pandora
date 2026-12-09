@@ -35,12 +35,43 @@ function oopbuyNormalize(url){
   return u;
 }
 
+/* 短縮リンク（k.youshop10.com/xxxx）→ 実URL の対応表。oopbuy.py の
+   shortlinks() に当たる。resolve_shortlinks.py が shortlinks.json を作る。
+
+   なぜブラウザ側にも要るか（2026-12-09）。
+     短縮リンクには商品IDが入っていない。oopbuy.py は表を読めるので
+     data/cat/*.json の oopbuy は正しく入っていた。ところが index.html と
+     catalog.html は products.json を**そのまま**読む。表が無いので
+     商品IDが取れず、購入ボタンが 479 件 k.youshop10.com（出品者の店）へ
+     飛んでいた。代行業者を通らないので買えず、報酬も付かない。
+     表はページが /shortlinks.json を取って oopbuyUseShortlinks() へ渡す。
+     渡されなければ空のまま＝今までどおり元URLに落ちる（壊れはしない）。 */
+var OOPBUY_SHORTLINKS = {};
+function oopbuyUseShortlinks(map){
+  if (map && typeof map === 'object') OOPBUY_SHORTLINKS = map;
+  return Object.keys(OOPBUY_SHORTLINKS).length;
+}
+
+/* /shortlinks.json を取り込む。失敗しても何も壊さない。
+   **カードを組む前に必ず済ませること。** 17MB の products.json と
+   並べて取れば待ち時間は増えない（index.html / catalog.html がそうしている）。 */
+function oopbuyLoadShortlinks(){
+  if (typeof fetch !== 'function') return Promise.resolve(0);
+  return fetch('/shortlinks.json')
+    .then(function(r){ return r && r.ok ? r.json() : null; })
+    .then(function(j){ return oopbuyUseShortlinks(j); })
+    .catch(function(){ return 0; });
+}
+
 /* 元URL（Weidian/Taobao/Tmall/1688）から [channel, 商品ID] を取る。読めなければ null */
 function oopbuyParse(raw){
   var u = String(raw || '').trim();
   if (!u) return null;
   if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
   u = oopbuyNormalize(u);
+  /* 短縮リンクなら展開してから見る。oopbuy.py の source_of と同じ位置。
+     ここより後ろへ動かすと youshop を「IDの無い Weidian」と読んで諦める。 */
+  if (OOPBUY_SHORTLINKS[u]) u = oopbuyNormalize(OOPBUY_SHORTLINKS[u]);
   var host, path, q;
   try { var x = new URL(u); host = x.hostname.toLowerCase(); path = x.pathname; q = x.searchParams; }
   catch (e) { return null; }

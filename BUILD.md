@@ -353,6 +353,33 @@ Weidian の短縮リンクには商品IDが入っていない。Kakobuy は包�
 黙って失われるため。表を別に持てば再適用できる。
 検査項目16(f) が表の取りこぼしを見る。
 
+#### 表はブラウザにも渡すこと（2026-12-09 に見つかった穴）
+
+`shortlinks.json` は Python が読む表だった。`data/cat/*.json` はビルド時に
+`oopbuy` を埋めるので正しかった。ところが **`index.html` と `catalog.html` の
+一部・`admin.html` は `products.json` をそのまま読み、購入リンクをブラウザ側で
+組む**。そこには表が無いので商品IDが取れず、479件の購入ボタンが
+`k.youshop10.com`（出品者の店）へ直行していた。代行業者を通らないので
+日本からは買えず、報酬も付かない。画面上は普通のリンクに見える。
+
+`/shortlinks.json`（50KB）は元から git にあり本番にも上がっていたので、
+ページ側が取って `oopbuyUseShortlinks()` へ渡すだけで済んだ:
+
+- `oopbuy-link.js` に `OOPBUY_SHORTLINKS` と `oopbuyLoadShortlinks()` を追加
+- 展開する位置は `oopbuyParse` の `normalize` 直後。`oopbuy.py` の
+  `source_of` と同じ場所に揃えてある。後ろへ動かすと youshop を
+  「IDの無い Weidian」と読んで諦める
+- `/oopbuy-link.js` を読む5ページ全部が `oopbuyLoadShortlinks()` を呼ぶ。
+  `test_ui.js` が HTML を走査して見張る（1枚でも抜けるとそのページだけ壊れる）
+- **カードを組む前に `await` する。** 17MB の `products.json` と並べて取るので
+  待ち時間は増えない
+- 表が無くても落ちはしない。今までどおり元URLに落ちるだけ
+
+残る 78 件（`#` が 43・ごみが 35）は短縮リンクではない。`purchase` に
+Discord 招待・TikTok・「下架」「未取得」といった文字列が入っているもので、
+元から商品URLではない。`test_ui.js` は「仕入先のホストで商品IDらしい数字を
+持つのに Oopbuy にならなかったもの」だけを取りこぼしと数え、0 を要求する。
+
 ### `products.json` の `kakobuy` 項目は消していない
 
 これは**購入リンクではなく「価格を読みに行くページ」**として使っている
@@ -576,8 +603,8 @@ python check_site.py           # push 前。ローカルだけを見る
 python check_site.py --live    # push とデプロイのあと。本番の配信も見る
 ```
 
-**95項目**（2026-12-09 時点）。壊れていたら終了コード1。中で `node test_ui.js`（152項目）も
-呼ぶ（node が無ければその項目だけ飛ばす）。`--live` を付けると **98項目**。
+**96項目**（2026-12-09 時点）。壊れていたら終了コード1。中で `node test_ui.js`（164項目）も
+呼ぶ（node が無ければその項目だけ飛ばす）。`--live` を付けると **99項目**。
 
 本番を見る検査を既定で走らせないのは、落ちた理由が「自分の変更」なのか
 「まだデプロイされていない」のか区別できなくなるため。push 前の検査は外に出ない。
