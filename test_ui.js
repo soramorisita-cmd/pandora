@@ -112,6 +112,7 @@ globalThis.__T = {
   pinnedFirst: typeof pinnedFirst === 'function' ? pinnedFirst : null,
   prepData,
   buyLinkOf, oopbuyUseShortlinks, makeCard,
+  facetPool, refreshFacets, pickBrand, pickCat,
 };
 
 // build_static.py の split_products_json が data/cat/*.json を書くときに
@@ -388,6 +389,133 @@ async function main() {
       raw.filter(p => p.yupoo).length);
     T.forceMode('cospa');
     check('コスパにすれば全件に戻る', T.getFiltered().length, all);
+  }
+
+  // ── 4b. 絞り込みが重なるか ──────────────────
+  // 2026-12-09、利用者の指摘:「絞り込みをしたまま別の絞り込みを行うと、
+  // 最初の絞り込みがリセットされてしまう」。chips のクリックが
+  // selBrands と selSellers を、ブランドの変更が selSellers を clear()
+  // していた。カテゴリ・ブランド・仕入先は重ねられるものなので、
+  // 片方を選び直してももう片方は残す。clear() を足し直すとここが落ちる。
+  console.log('\n=== 絞り込みが重なるか（片方を選んでも他方が残る） ===');
+  {
+    const { dom, T } = loadPage('catalog.html', '');
+    await T.init();
+    const fresh = () => { T.resetFilters(); T.forceMode('cospa'); T.refreshFacets(); };
+    fresh();
+
+    const ALLP = T.getALL();
+    // 商品が一番多いブランドと、そのブランドが実際に持つカテゴリで試す
+    const bc = {};
+    ALLP.forEach((p) => { if (p.brand) bc[p.brand] = (bc[p.brand] || 0) + 1; });
+    const B = Object.keys(bc).sort((a, b) => bc[b] - bc[a])[0];
+    const tc = {};
+    ALLP.forEach((p) => {
+      if (p.brand === B && p.type) tc[p.type] = (tc[p.type] || 0) + 1;
+    });
+    const C = Object.keys(tc).sort((a, b) => tc[b] - tc[a])[0];
+    const both = ALLP.filter((p) => p.brand === B && p.type === C).length;
+    check('試す組み合わせ ' + B + '×' + C, both > 0, 'true');
+
+    const clickChip = (c) => {
+      const chip = dom.mk('chip'); chip.dataset.c = c;
+      dom.els.chips._h.click({ target: { closest: () => chip },
+        preventDefault() {}, stopPropagation() {} });
+    };
+    const pickSel = (id, v) => {
+      dom.els[id].value = v;
+      dom.els[id]._h.change({ target: dom.els[id] });
+    };
+    // chips の中の1個を切り出す（属性が増えても拾えるように正規表現を使わない）
+    const chipOf = (c) => {
+      const h = dom.els.chips.innerHTML;
+      const i = h.indexOf('data-c="' + c + '"');
+      return i < 0 ? '' : h.slice(h.lastIndexOf('<button', i), h.indexOf('</button>', i));
+    };
+
+    // ブランド → カテゴリ の順
+    pickSel('br', B);
+    check('ブランドを選ぶ', [...T.selBrands][0], B);
+    clickChip(C);
+    check('そのままカテゴリを押してもブランドが残る', [...T.selBrands][0], B);
+    check('  カテゴリも効いている', [...T.selCats][0], C);
+    check('  件数が両方の積になる', T.getFiltered().length, both);
+
+    // カテゴリ → ブランド の順
+    fresh();
+    clickChip(C);
+    pickSel('br', B);
+    check('カテゴリの後にブランドを選んでもカテゴリが残る', [...T.selCats][0], C);
+    check('  件数は同じ', T.getFiltered().length, both);
+
+    // 仕入先を足しても前の2つが残る
+    const sc = {};
+    ALLP.filter((p) => p.brand === B && p.type === C)
+      .forEach((p) => { if (p.seller) sc[p.seller] = (sc[p.seller] || 0) + 1; });
+    const S = Object.keys(sc).sort((a, b) => sc[b] - sc[a])[0];
+    check('その組み合わせに仕入先がある', !!S, 'true');
+    pickSel('se', S);
+    check('仕入先を足しても前の2つが残る',
+      [...T.selCats][0] + '/' + [...T.selBrands][0], C + '/' + B);
+    check('  3つの積になる', T.getFiltered().length, sc[S]);
+
+    // カードのバッジから絞るときも残す（pickBrand / pickCat）
+    fresh(); clickChip(C); T.pickBrand(B);
+    check('バッジのブランドでもカテゴリが残る', [...T.selCats][0], C);
+    check('  件数は積のまま', T.getFiltered().length, both);
+    fresh(); pickSel('br', B); T.pickCat(C);
+    check('バッジのカテゴリでもブランドが残る', [...T.selBrands][0], B);
+
+    // 選択肢の件数は「自分以外」を掛けた残りから数える（件数が嘘をつかない）
+    fresh();
+    pickSel('br', B);
+    check('chips の件数がブランドに追従する',
+      Number((chipOf(C).match(/ (\d+)$/) || [])[1]), both);
+    check('  ブランド欄の件数はカテゴリに追従する',
+      T.facetPool('brand').length, T.modePool().length);
+    clickChip(C);
+    check('  カテゴリを選ぶとブランド欄が減る',
+      T.facetPool('brand').length, ALLP.filter((p) => p.type === C).length);
+    /* 仕入先でも減ること。カテゴリだけで測っていると、ブランド欄が
+       仕入先を見ていない実装（2026-12-09 以前）でも通ってしまう。 */
+    fresh();
+    pickSel('se', S);
+    check('  仕入先を選ぶとブランド欄が減る',
+      T.facetPool('brand').length, ALLP.filter((p) => p.seller === S).length);
+    const bset = new Set(ALLP.filter((p) => p.seller === S)
+      .map((p) => p.brand).filter(Boolean));
+    const oset = new Set([...dom.els.br.innerHTML.matchAll(/<option value="([^"]+)"/g)]
+      .map((m) => m[1]));
+    check('    欄に出るブランドの数もその仕入先のぶんだけ', oset.size, bset.size);
+
+    // 0件のカテゴリは押せない。押せるものを選んで0件になる道を作らない
+    fresh();
+    pickSel('br', B);
+    const dead = T.getCats().find((c) => !tc[c]);
+    check('そのブランドに無いカテゴリが実際にある', !!dead, 'true');
+    check('  そのカテゴリは押せない', /disabled/.test(chipOf(dead)), 'true');
+    check('  「すべて」は押せる', /disabled/.test(chipOf('')), 'false');
+    let deadClickable = 0, ex = '';
+    for (const c of T.getCats()) {
+      if (/disabled/.test(chipOf(c))) continue;
+      T.selCats.clear(); T.selCats.add(c);
+      if (!T.getFiltered().length) { deadClickable++; ex = ex || c; }
+    }
+    check('押せる chips はすべて1件以上ある', deadClickable + (ex ? ' 例:' + ex : ''), 0);
+
+    // 0件でも、選択中のカテゴリは無効に見せない（現に効いている絞り込み）
+    T.selCats.clear(); T.selCats.add(dead); T.buildChips();
+    check('0件でも選択中のカテゴリは押せる', /disabled/.test(chipOf(dead)), 'false');
+    check('  その chip は on', /class="chip on"/.test(chipOf(dead)), 'true');
+
+    // 0件になったブランドも欄に残す。消すと「すべてのブランド」と出るのに
+    // 実際はそのブランドで絞られている状態になる
+    T.buildBrandSel();
+    const bh = dom.els.br.innerHTML;
+    const bi = bh.indexOf('value="' + B + '" selected');
+    check('0件になっても選択中のブランドが欄に残る', bi >= 0, 'true');
+    check('  （0）と出る', bh.slice(bi, bi + 200).includes('（0）'), 'true');
+    fresh();
   }
 
   // ── 5. モード（品質優先 / コスパ） ──

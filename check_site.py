@@ -641,23 +641,65 @@ if bad:
 else:
     ok("ランダム順の鍵 _r が読み込み時に固定されている")
 
-# (c) chips とセレクトが modePool() を通っているか。
-#     素の ALL を使うと chips の件数が実際に出る数と食い違う
+# (c) chips とセレクトの件数が、正しい母集合を通っているか。
+#     素の ALL を使うと chips の件数が実際に出る数と食い違う。
+#     2026-12-09、3つとも facetPool() 経由にした（自分以外の絞り込みを掛けた
+#     残りから数える）。modePool() への追従は facetPool の中で担保している。
+#     両方見ること: 「3つが自分の次元を except にして facetPool を呼ぶ」だけ、
+#     あるいは「facetPool が modePool を通る」だけでは、片方を直した実装でも通る。
+FACET_OF = (("buildChips", "cat"), ("buildBrandSel", "brand"),
+            ("buildSellerSel", "seller"))
 bad = []
-for fn in ("buildChips", "buildBrandSel", "buildSellerSel"):
+for fn, dim in FACET_OF:
     m = re.search(r"^function " + fn + r"\(\)\{(.*?)^\}", ui, re.M | re.S)
     if not m:
         bad.append("%s が無い" % fn)
         continue
     body = m.group(1)
-    if "modePool()" not in body:
-        bad.append("%s が modePool() を通っていない" % fn)
+    if "facetPool('%s')" % dim not in body:
+        bad.append("%s が facetPool('%s') を通っていない" % (fn, dim))
     if re.search(r"\bALL\b", body):
         bad.append("%s が素の ALL を見ている" % fn)
+m = re.search(r"^function facetPool\(except\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("facetPool が無い")
+elif "modePool()" not in m.group(1):
+    bad.append("facetPool が modePool() を通っていない")
 if bad:
     ng("件数の母集合: %s" % "・".join(bad))
 else:
-    ok("chips・ブランド・セラーの件数が modePool() を通っている")
+    ok("chips・ブランド・セラーの件数が facetPool（自分以外 + modePool）を通っている")
+
+# (c2) 絞り込みを重ねられるか。片方を選び直したときに他方を clear() しない。
+#      2026-12-09 の利用者の指摘「絞り込みをしたまま別の絞り込みを行うと、
+#      最初の絞り込みがリセットされてしまう」。chips のクリックが
+#      selBrands と selSellers を、ブランドの変更が selSellers を消していた。
+#      振る舞いは test_ui.js の「絞り込みが重なるか」で実データで測っているが、
+#      消えやすい1行なのでここでも形で見る。
+#      wireUI の中で許される clear() は「自分の次元を選び直す」1回だけ。
+#      3つが1回ずつでなければ、どこかで他の次元まで外している。
+bad = []
+m = re.search(r"^function wireUI\(\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("wireUI が無い")
+else:
+    for s in ("selCats", "selBrands", "selSellers"):
+        c = m.group(1).count(s + ".clear()")
+        if c != 1:
+            bad.append("wireUI の %s.clear() が %d 回（自分の分の1回だけのはず）" % (s, c))
+for fn, keep in (("pickBrand", ("selCats", "selSellers")),
+                 ("pickCat", ("selBrands", "selSellers"))):
+    m = re.search(r"^function " + fn + r"\(\w+\)\{(.*?)^\}", ui, re.M | re.S)
+    if not m:
+        bad.append("%s が無い" % fn)
+        continue
+    for o in keep:
+        if o + ".clear()" in m.group(1):
+            bad.append("%s がバッジから %s を外している" % (fn, o))
+if bad:
+    ng("絞り込みが重ならない: %s" % "・".join(bad))
+else:
+    ok("絞り込みは重ねられる（片方を選んでも他方を clear() しない）")
 
 # (d) ブランド欄が選びやすくなっているか（116件を名前順に並べるだけだと辛い）
 m = re.search(r"^function buildBrandSel\(\)\{(.*?)^\}", ui, re.M | re.S)

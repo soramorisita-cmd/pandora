@@ -210,22 +210,56 @@ function modeFilters(){
 function modePool(){
   return modeFilters()?ALL.filter(p=>p.yupoo):ALL;
 }
+/* \u3042\u308b\u7d5e\u308a\u8fbc\u307f\u306e\u300c\u9078\u629e\u80a2\u300d\u3092\u6570\u3048\u308b\u3068\u304d\u306e\u6bcd\u96c6\u5408\u3002
+   \u81ea\u5206\u4ee5\u5916\u306e\u7d5e\u308a\u8fbc\u307f\u3092\u639b\u3051\u305f\u6b8b\u308a\u3092\u6570\u3048\u308b\uff08faceted search\uff09\u3002
+
+   3\u3064\uff08\u30ab\u30c6\u30b4\u30ea\u30fb\u30d6\u30e9\u30f3\u30c9\u30fb\u4ed5\u5165\u5148\uff09\u306f\u91cd\u306d\u3089\u308c\u308b\u3002\u91cd\u306d\u3089\u308c\u308b\u306a\u3089\u3001
+   \u4e26\u3093\u3067\u3044\u308b\u9078\u629e\u80a2\u3092\u9078\u3093\u3060\u5148\u304c0\u4ef6\u3067\u3042\u3063\u3066\u306f\u3044\u3051\u306a\u3044\u3002\u81ea\u5206\u4ee5\u5916\u3092\u639b\u3051\u305f
+   \u6b8b\u308a\u304b\u3089\u6570\u3048\u3066\u304a\u3051\u3070\u30011\u4ef6\u4ee5\u4e0a\u3068\u66f8\u3044\u3066\u3042\u308b\u3082\u306e\u3092\u9078\u3093\u3060\u7d50\u679c\u306f\u5fc5\u305a1\u4ef6\u4ee5\u4e0a
+   \u3042\u308b\u30020\u4ef6\u306e\u3082\u306e\u306f\u62bc\u305b\u306a\u304f\u3059\u308b\uff08buildChips\uff09\u304b\u3001\u6b04\u306b\u51fa\u3055\u306a\u3044\uff08select\uff09\u3002
+
+   #ch\uff08\u4ed5\u5165\u5148\u306e\u7a2e\u985e\uff09\u3068\u691c\u7d22\u8a9e\u306f\u3053\u3053\u306b\u5165\u308c\u3066\u3044\u306a\u3044\u3002\u3053\u306e2\u3064\u306f\u9078\u629e\u80a2\u3092
+   \u5916\u3055\u306a\u3044\u306e\u3067\u3001\u5165\u308c\u308b\u3068\u300c\u8ca1\u5e03 1,766\u300d\u304c\u691c\u7d22\u8a9e\u3092\u6253\u3064\u305f\u3073\u306b\u52d5\u3044\u3066\u843d\u3061\u7740\u304b\u306a\u3044\u3002 */
+function facetPool(except){
+  return modePool().filter(p=>
+    (except==='cat'   ||!selCats.size   ||selCats.has(p.type))&&
+    (except==='brand' ||!selBrands.size ||selBrands.has(p.brand||''))&&
+    (except==='seller'||!selSellers.size||selSellers.has(p.seller||'')));
+}
+/* \u9078\u629e\u80a2\u306f\u304a\u4e92\u3044\u306b\u4f9d\u5b58\u3059\u308b\uff08\u30ab\u30c6\u30b4\u30ea\u306e\u4ef6\u6570\u306f\u30d6\u30e9\u30f3\u30c9\u3068\u4ed5\u5165\u5148\u3067\u5909\u308f\u308a\u3001
+   \u30d6\u30e9\u30f3\u30c9\u306e\u4ef6\u6570\u306f\u30ab\u30c6\u30b4\u30ea\u3068\u4ed5\u5165\u5148\u3067\u5909\u308f\u308b\uff09\u3002\u3069\u308c\u3092\u5909\u3048\u3066\u30823\u3064\u7d44\u307f\u76f4\u3059\u3002 */
+function refreshFacets(){
+  buildChips();buildBrandSel();buildSellerSel();applyFilters();
+}
 function buildChips(){
   const el=document.getElementById('chips');
-  const POOL=modePool();
+  const POOL=facetPool('cat');
   const cur=selCats.size?[...selCats][0]:'';
   const counts={};
   POOL.forEach(p=>{if(p.type)counts[p.type]=(counts[p.type]||0)+1;});
   el.innerHTML='<button type="button" class="chip'+(cur?'':' on')+'" data-c="">\u3059\u3079\u3066</button>'
-    +allCats.map(c=>'<button type="button" class="chip'+(c===cur?' on':'')+'" data-c="'+esc(c)+'">'
-      +esc(CAT_JA[c]||c)+(counts[c]?' '+counts[c]:'')+'</button>').join('');
+    +allCats.map(c=>{
+      const n=counts[c]||0,on=c===cur;
+      /* \u3044\u307e\u306e\u7d44\u307f\u5408\u308f\u305b\u306b\u7121\u3044\u30ab\u30c6\u30b4\u30ea\u306f\u62bc\u305b\u306a\u304f\u3059\u308b\u3002\u62bc\u305b\u308b\u3068\u884c\u304d\u5148\u304c
+         \u300c0\u4ef6\u300d\u304b\u30012026-12-09 \u307e\u3067\u306e\u3088\u3046\u306b\u300c\u30d6\u30e9\u30f3\u30c9\u304c\u9ed9\u3063\u3066\u5916\u308c\u308b\u300d\u304b\u306e
+         \u3069\u3061\u3089\u304b\u306b\u306a\u308b\u3002\u9078\u629e\u4e2d\u306e\u3082\u306e\u306f0\u4ef6\u3067\u3082\u62bc\u305b\u308b\u898b\u305f\u76ee\u306e\u307e\u307e\u306b\u3059\u308b
+         \uff08\u3044\u307e\u73fe\u306b\u52b9\u3044\u3066\u3044\u308b\u7d5e\u308a\u8fbc\u307f\u306a\u306e\u3067\u3001\u7121\u52b9\u306b\u898b\u305b\u308b\u3068\u5618\u306b\u306a\u308b\uff09\u3002 */
+      const dead=!n&&!on;
+      return '<button type="button" class="chip'+(on?' on':'')+'" data-c="'+esc(c)+'"'
+        +(dead?' disabled title="\u3053\u306e\u7d44\u307f\u5408\u308f\u305b\u3067\u306f 0 \u4ef6" style="opacity:.38;cursor:not-allowed"':'')
+        +'>'+esc(CAT_JA[c]||c)+(n?' '+n:'')+'</button>';
+    }).join('');
 }
 function buildBrandSel(){
-  const POOL=modePool();
-  const src=selCats.size?POOL.filter(p=>selCats.has(p.type)):POOL;
+  const src=facetPool('brand');
   const n={};src.forEach(p=>{const b=p.brand||'';if(b)n[b]=(n[b]||0)+1;});
   const cur=selBrands.size?[...selBrands][0]:'';
   const el=document.getElementById('br');
+  /* いま効いているブランドが、この組み合わせでは0件になることがある
+     （品質優先に切り替えた直後など）。欄から消すと「すべてのブランド」と
+     表示されるのに実際はそのブランドで絞られている状態になるので、
+     0件でも（0）付きで残す。 */
+  if(cur&&n[cur]===undefined)n[cur]=0;
   /* 116\u30d6\u30e9\u30f3\u30c9\u3092\u540d\u524d\u9806\u306b\u4e26\u3079\u308b\u3060\u3051\u3060\u3068\u63a2\u3057\u306b\u304f\u3044\uff08Louis Vuitton 4,146\u4ef6\u3068
      Chanel 1\u4ef6\u304c\u540c\u3058\u91cd\u3055\u3067\u4e26\u3076\uff09\u3002\u4ef6\u6570\u306e\u591a\u3044\u9806\u306b\u4e0a\u4f4d\u3092\u5206\u3051\u3066\u5148\u306b\u51fa\u3059\u3002
      \u9078\u629e\u4e2d\u306e\u3082\u306e\u306f\u3001\u4e0b\u306e\u4e00\u89a7\u306b\u3057\u304b\u306a\u304f\u3066\u3082\u5fc5\u305a\u4e0a\u306b\u3082\u51fa\u3057\u3066\u8ff7\u5b50\u306b\u3057\u306a\u3044\u3002 */
@@ -245,12 +279,12 @@ function buildBrandSel(){
   el.innerHTML=h;
 }
 function buildSellerSel(){
-  const POOL=modePool();
-  let src=selCats.size?POOL.filter(p=>selCats.has(p.type)):POOL;
-  if(selBrands.size)src=src.filter(p=>selBrands.has(p.brand||''));
+  const src=facetPool('seller');
   const n={};src.forEach(p=>{const s=p.seller||'';if(s)n[s]=(n[s]||0)+1;});
   const cur=selSellers.size?[...selSellers][0]:'';
   const el=document.getElementById('se');
+  // ブランド欄と同じ理由で、0件になった選択中の仕入先も残す
+  if(cur&&n[cur]===undefined)n[cur]=0;
   el.innerHTML='<option value="">\u3059\u3079\u3066</option>'
     +Object.keys(n).sort((a,b)=>n[b]-n[a]).map(s=>'<option value="'+esc(s)+'"'+(s===cur?' selected':'')
       +'>'+esc(s)+'\uff08'+n[s]+'\uff09</option>').join('');
@@ -369,7 +403,7 @@ function resetFilters(){
   try{localStorage.setItem('pdra_mode',DEFAULT_MODE);}catch(e){}
   if(typeof resetPageExtras==='function')resetPageExtras();
   buildModeBar();
-  buildChips();buildBrandSel();buildSellerSel();applyFilters();
+  refreshFacets();
 }
 
 /* ── 操作の配線 ── */
@@ -390,7 +424,7 @@ function setMode(m){
   uiMode=m;
   try{localStorage.setItem('pdra_mode',m);}catch(e){}
   // 品質優先は出す商品を絞るので、chips やセレクトの中身も変わる
-  buildModeBar();buildChips();buildBrandSel();buildSellerSel();applyFilters();
+  buildModeBar();refreshFacets();
 }
 function restoreMode(){
   let m=DEFAULT_MODE;
@@ -406,20 +440,26 @@ function wireUI(){
     const el=e.target.closest('.mode');
     if(el)setMode(el.dataset.m);
   });
+  /* 絞り込みは重ねられる。片方を選び直しても、もう片方は残す。
+     2026-12-09 まではここで他の絞り込みを clear() していたので、
+       ブランドを選んでからカテゴリを押す → ブランドが黙って外れる
+       カテゴリを選んでからブランドを選ぶ → 仕入先が黙って外れる
+     という作りだった（利用者の指摘）。選択肢の件数は facetPool で
+     「自分以外」を掛けた残りから数えているので、並んでいるものを選んで
+     0件になることは無い。clear() を足し直さないこと。 */
   document.getElementById('chips').addEventListener('click',e=>{
     const el=e.target.closest('.chip');if(!el)return;
     const c=el.dataset.c;
     selCats.clear();if(c)selCats.add(c);
-    selBrands.clear();selSellers.clear();
-    buildChips();buildBrandSel();buildSellerSel();applyFilters();
+    refreshFacets();
   });
   document.getElementById('br').addEventListener('change',e=>{
     selBrands.clear();if(e.target.value)selBrands.add(e.target.value);
-    selSellers.clear();buildSellerSel();applyFilters();
+    refreshFacets();
   });
   document.getElementById('se').addEventListener('change',e=>{
     selSellers.clear();if(e.target.value)selSellers.add(e.target.value);
-    applyFilters();
+    refreshFacets();
   });
   ['ch','so'].forEach(id=>
     document.getElementById(id).addEventListener('change',applyFilters));
@@ -432,13 +472,14 @@ function focusBrowse(){
   if(b)b.scrollIntoView({behavior:'smooth'});
   else scrollTo({top:0,behavior:'smooth'});
 }
+/* バッジから絞るときも、いまの絞り込みは残す。
+   バッジは「いま並んでいるカード」の上にしかなく、絞っている間に並ぶのは
+   条件を満たした商品だけなので、残しても必ず1件以上（そのカード自身）残る。 */
 function pickBrand(brand){
-  selCats.clear();selSellers.clear();
   selBrands.clear();selBrands.add(brand);
-  buildChips();buildBrandSel();buildSellerSel();applyFilters();focusBrowse();
+  refreshFacets();focusBrowse();
 }
 function pickCat(type){
   selCats.clear();selCats.add(type);
-  selBrands.clear();selSellers.clear();
-  buildChips();buildBrandSel();buildSellerSel();applyFilters();focusBrowse();
+  refreshFacets();focusBrowse();
 }
