@@ -254,6 +254,10 @@ GENDER_FILTER_HTML = """<div class="gender-bar">
 #   .card-qc         .fromType .QcFrom  500 / 12px / --muted
 #   .card-actions    .defaultBuy    margin-top 12px / space-between
 #   .btn-buy         主ボタン         flex:1 / height 36px / margin-right 10px
+#                                   ※uufinds は .good-channel の中に
+#                                     代理店ロゴ(16px) + 代理店名 を並べる。
+#                                     こちらも Oopbuy のマーク + 「Oopbuy」にした
+#                                     （2026-12-09）。マークは ::before で出す
 #   .btn-qc          .buyList       高さ36px / 1px 罫線 / 地は面色
 #                                   ※uufinds は 36×36 の丸で絵柄だけ。こちらは
 #                                     「QC」の文字を添えた横長の丸（意図的な相違）
@@ -294,8 +298,15 @@ a{color:inherit;text-decoration:none}
 .card-weight{font-weight:500;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap;margin-top:10px}
 .card-weight svg{opacity:.55;flex:0 0 auto}
 .card-actions{margin-top:12px;display:flex;align-items:center;justify-content:space-between}
-.btn-buy{flex:1;height:36px;display:inline-flex;align-items:center;justify-content:center;margin-right:10px;border-radius:23px;font-size:14px;font-weight:700;background:var(--accent);color:var(--on-accent)}
+.btn-buy{flex:1;height:36px;display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-right:10px;border-radius:23px;font-size:14px;font-weight:700;background:var(--accent);color:var(--on-accent)}
 .btn-buy:hover{filter:brightness(1.12)}
+/* 行き先が Oopbuy のときだけマークを出す。uufinds の .good-channel は
+   代理店のロゴ(16px)＋代理店名で、それに合わせた。
+   .oop が付いていないボタンは行き先が Oopbuy ではない（元URLや短縮リンク、
+   78件ある）。**そこにマークと「Oopbuy」を出してはいけない** — 行き先を
+   偽ることになる。だからビルダー側で class と文字を出し分けている。
+   ::before にしてあるのは、カードを組む3箇所の HTML を増やさないため。 */
+.btn-buy.oop::before{content:"";flex:0 0 auto;width:16px;height:16px;background:url(/oopbuy-mark.png) center/contain no-repeat}
 /* uufinds の副ボタンは 36×36 の丸（絵柄だけ）だが、虫眼鏡だけでは何のボタンか
    分からないため「QC」の文字を添えている。意図的な相違点。高さ36pxと角丸23pxは
    .btn-buy と揃えてある。 */
@@ -314,7 +325,8 @@ a{color:inherit;text-decoration:none}
   .chb{right:8px;top:8px}
   /* 2列だとカードの内寸が約160pxしかない。QCの丸を詰めて購入ボタンの幅を残す */
   #grid{padding:0 13px}
-  .btn-buy{margin-right:6px;font-size:13px}
+  .btn-buy{margin-right:6px;gap:4px;font-size:13px}
+  .btn-buy.oop::before{width:14px;height:14px}
   .btn-qc{padding:0 9px;gap:3px;font-size:12px}
   .btn-qc svg{width:12px;height:12px}
 }
@@ -371,6 +383,11 @@ def make_card_html(p, link_to_product=True):
     price  = fmt_price(p)
     cny    = fmt_cny(p)
     buy    = esc(oopbuy.buy_link(p) or "#")
+    # 行き先が Oopbuy のときだけ「Oopbuy」とマークを出す。そうでない 78 件
+    # （元URLしか無い・行き先が無い）は今までどおり「購入」。行き先を偽らない。
+    buy_cls, buy_txt = (("btn-buy oop", "Oopbuy")
+                        if buy.startswith("https://oopbuy.com/")
+                        else ("btn-buy", "購入"))
     qc_url = qc_link(p)
     qc     = esc(qc_url)
     brand  = esc(p.get("brand",""))
@@ -447,7 +464,7 @@ def make_card_html(p, link_to_product=True):
     {qc_html}
     {weight_html}
     <div class="card-actions">
-      <a class="btn-buy" href="{buy}" target="_blank" rel="noopener">購入</a>
+      <a class="{buy_cls}" href="{buy}" target="_blank" rel="noopener">{buy_txt}</a>
       {qc_btn}
     </div>
   </div>
@@ -594,8 +611,10 @@ def build_product_pages(products, out_dir):
 .tag-type{{background:var(--s2);color:var(--muted2);border-color:var(--border)}}
 .product-title{{font-size:20px;font-weight:700;line-height:1.4;margin-bottom:12px;color:var(--text)}}
 .product-price{{font-size:30px;font-weight:800;color:var(--text);margin-bottom:20px;letter-spacing:-.01em}}
-.btn-primary{{display:block;text-align:center;font-size:15px;font-weight:700;color:var(--on-accent);background:var(--accent);padding:13px 20px;border-radius:8px;margin-bottom:10px}}
+.btn-primary{{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:15px;font-weight:700;color:var(--on-accent);background:var(--accent);padding:13px 20px;border-radius:8px;margin-bottom:10px}}
 .btn-primary:hover{{filter:brightness(1.12)}}
+/* 行き先が Oopbuy のときだけマークを出す。カードの .btn-buy.oop と同じ規則 */
+.btn-primary.oop::before{{content:"";flex:0 0 auto;width:18px;height:18px;background:url(/oopbuy-mark.png) center/contain no-repeat}}
 .btn-secondary{{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:11px 20px;border-radius:8px;margin-bottom:24px}}
 .back-link{{font-size:12px;color:var(--muted2);}}
 .back-link:hover{{color:var(--accent)}}
@@ -616,7 +635,7 @@ def build_product_pages(products, out_dir):
     </div>
     <h1 class="product-title">{esc(title)}</h1>
     {f'<div class="product-price">{price}</div>' if price else ''}
-    {f'<a class="btn-primary" href="{esc(buy)}" target="_blank" rel="noopener">Oopbuyで見る →</a>' if buy else ''}
+    {f'<a class="btn-primary{" oop" if buy.startswith("https://oopbuy.com/") else ""}" href="{esc(buy)}" target="_blank" rel="noopener">{"Oopbuyで見る →" if buy.startswith("https://oopbuy.com/") else "購入ページを見る →"}</a>' if buy else ''}
     {f'<a class="btn-secondary" href="{esc(qc)}" target="_blank" rel="noopener">QC写真を見る ({qc_label})</a>' if qc else ''}
     <a class="back-link" href="/catalog?cat={esc(ptype)}">&larr; {esc(ptype)} を全部見る</a>
   </div>
@@ -902,6 +921,9 @@ async function renderPopular(period){{
       const title = item.t || '';
       const price = item.p ? '¥' + Number(item.p).toLocaleString() : '';
       const buy = item.k || '#';
+      // 行き先が Oopbuy のときだけ「Oopbuy」とマークを出す（make_card_html と同じ規則）
+      const buyCls = buy.startsWith('https://oopbuy.com/') ? 'btn-buy oop' : 'btn-buy';
+      const buyTxt = buy.startsWith('https://oopbuy.com/') ? 'Oopbuy' : '購入';
       const qc = item.y || '#';
       const brand = item.b || '';
       const total = (row.clicks || 0) + (row.qc_clicks || 0);
@@ -917,7 +939,7 @@ async function renderPopular(period){{
         +   (price ? '<div class="card-num"><div class="card-price">'
         +              '<span>¥</span>' + price.replace('¥','') + '</div></div>' : '')
         +   '<div class="card-actions">'
-        +     '<a class="btn-buy" href="' + buy + '" target="_blank" rel="noopener">購入</a>'
+        +     '<a class="' + buyCls + '" href="' + buy + '" target="_blank" rel="noopener">' + buyTxt + '</a>'
         +     '<a class="btn-qc" href="' + qc + '" target="_blank" rel="noopener"'
         +       ' title="QC写真を見る" aria-label="QC写真を見る">'
         +       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"'

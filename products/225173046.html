@@ -88,8 +88,10 @@ footer a{color:var(--accent)}
 .tag-type{background:var(--s2);color:var(--muted2);border-color:var(--border)}
 .product-title{font-size:max(14px,calc(20 * var(--ui-unit,1px)));font-weight:700;line-height:1.4;margin-bottom:calc(12 * var(--ui-unit,1px));color:var(--text)}
 .product-price{font-size:max(14px,calc(30 * var(--ui-unit,1px)));font-weight:800;color:var(--text);margin-bottom:calc(20 * var(--ui-unit,1px));letter-spacing:-.01em}
-.btn-primary{display:block;text-align:center;font-size:max(14px,calc(15 * var(--ui-unit,1px)));font-weight:700;color:var(--on-accent);background:var(--accent);padding:calc(13 * var(--ui-unit,1px)) calc(20 * var(--ui-unit,1px));border-radius:calc(8 * var(--ui-unit,1px));margin-bottom:calc(10 * var(--ui-unit,1px))}
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:calc(8 * var(--ui-unit,1px));text-align:center;font-size:max(14px,calc(15 * var(--ui-unit,1px)));font-weight:700;color:var(--on-accent);background:var(--accent);padding:calc(13 * var(--ui-unit,1px)) calc(20 * var(--ui-unit,1px));border-radius:calc(8 * var(--ui-unit,1px));margin-bottom:calc(10 * var(--ui-unit,1px))}
 .btn-primary:hover{filter:brightness(1.12)}
+/* 行き先が Oopbuy のときだけマークを出す。カードの .btn-buy.oop と同じ規則 */
+.btn-primary.oop::before{content:"";flex:0 0 auto;width:calc(18 * var(--ui-unit,1px));height:calc(18 * var(--ui-unit,1px));background:url(/oopbuy-mark.png) center/contain no-repeat}
 .btn-secondary{display:block;text-align:center;font-size:max(13px,calc(13 * var(--ui-unit,1px)));font-weight:700;color:var(--accent);background:var(--accent-soft);padding:calc(11 * var(--ui-unit,1px)) calc(20 * var(--ui-unit,1px));border-radius:calc(8 * var(--ui-unit,1px));margin-bottom:calc(24 * var(--ui-unit,1px))}
 .back-link{font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted2);}
 .back-link:hover{color:var(--accent)}
@@ -121,7 +123,7 @@ footer a{color:var(--accent)}
     </div>
     <h1 class="product-title">Adidas スニーカー IB4523-004</h1>
     <div class="product-price">¥8,102</div>
-    <a class="btn-primary" href="https://oopbuy.com/product/WEIDIAN/7443281854?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuyで見る →</a>
+    <a class="btn-primary oop" href="https://oopbuy.com/product/WEIDIAN/7443281854?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuyで見る →</a>
     <a class="btn-secondary" href="https://repsmaster.x.yupoo.com/albums/225173046?uid=1&amp;isSubCate=true&amp;referrercate=514368" target="_blank" rel="noopener">QC写真を見る (Yupoo)</a>
     <a class="back-link" href="/catalog?cat=SNEAKERS">&larr; SNEAKERS を全部見る</a>
   </div>

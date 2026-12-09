@@ -1058,6 +1058,9 @@ else:
         ('card-num',   "価格行は .card-num で包む"),
         ('btn-qc',     "QCボタンの class"),
         ('</svg>QC<', "QCボタンは虫眼鏡 + 「QC」の文字"),
+        # 2026-12-09。購入ボタンを「Oopbuy」+ マークにしたとき、ここに検査が
+        # 無いと popular のJSだけ「購入」のまま取り残される（12-08 と同じ構図）
+        ('btn-buy oop', "行き先が Oopbuy のときだけ付ける class"),
     ]
     bad = []
     for label, f in BUILDERS:
@@ -1069,9 +1072,14 @@ else:
                 bad.append(f"{label} に {desc}")
     # build_static.py は2つのビルダーを持つので、QCの文字が2回出るはず
     if os.path.exists("build_static.py"):
-        n = read("build_static.py").count("</svg>QC<")
+        src = read("build_static.py")
+        n = src.count("</svg>QC<")
         if n < 2:
             bad.append(f"build_static.py のQCボタンが {n} 箇所しかない"
+                       f"（make_card_html と popular のJS で2箇所）")
+        n = src.count("btn-buy oop")
+        if n < 2:
+            bad.append(f"build_static.py の購入ボタンの出し分けが {n} 箇所しかない"
                        f"（make_card_html と popular のJS で2箇所）")
     if bad:
         ng("カードを組み立てる箇所がずれている: %s" % "・".join(bad))
@@ -1178,7 +1186,10 @@ if pats:
     bad, n_link = [], 0
     for p in smp:
         s = read(p)
-        for m in re.finditer(r'class="btn-(?:buy|primary)" href="([^"]+)"', s):
+        # class は "btn-primary oop" のように修飾が付くことがある。
+        # 2026-12-09、完全一致で書いていたせいで 120 本が 0 本になり、
+        # 「0 本すべて正しい」と空振りで通った。本数の下限も見ること。
+        for m in re.finditer(r'class="btn-(?:buy|primary)[^"]*" href="([^"]+)"', s):
             u = m.group(1).replace("&amp;", "&")
             if "oopbuy.com" not in u:
                 continue  # 変換できず元URLに落ちた商品（約0.4%）
@@ -1187,6 +1198,10 @@ if pats:
                 bad.append("%s: %s" % (os.path.basename(p), u[:90]))
     if bad:
         ng("生成ページの購入リンクの形が違う: %s" % "・".join(bad[:3]))
+    elif n_link < len(smp) * 0.9:
+        # 空振りで通るのを防ぐ。抜き取った枚数の9割は拾えるはず
+        ng("生成ページから購入リンクを %d 本しか拾えなかった（%d 枚を抜き取り）。"
+           "class 名か markup が変わって正規表現が当たっていない" % (n_link, len(smp)))
     else:
         ok("生成ページの購入リンク %d 本すべてが Oopbuy の形（%d 枚を抜き取り）"
            % (n_link, len(smp)))
@@ -1268,9 +1283,31 @@ if bad:
 else:
     ok("価格取得は kakobuy のページを読み続けている（価格の出どころ）")
 
+# (h) 購入ボタンのマーク（2026-12-09）。
+#     ボタンが「Oopbuy」と名乗るのは行き先が Oopbuy のときだけ。
+#     画像が git に無いと Cloudflare Pages はトップページの HTML を 200 で返すので、
+#     壊れた画像がボタンの中に出る（項目17 と同じ罠）。
+#     ファイル名は直書きせず、CSS の url(/...) から引く。
+try:
+    css_src = read("build_static.py") + read("search.html")
+    assets = sorted(set(re.findall(r"url\(/([^)\"']+)\)", css_src)))
+    if not assets:
+        ng("購入ボタンのマークを指す url(/...) がどこにも無い")
+    else:
+        tracked = set(subprocess.run(["git", "-c", "safe.directory=*", "ls-files"],
+                                     capture_output=True, text=True).stdout.split())
+        missing = [a for a in assets if a not in tracked]
+        if missing:
+            ng("CSS が指す画像が git に入っていない: %s" % "・".join(missing))
+        else:
+            ok("CSS が指す画像 %d 件すべて git に入っている（%s）"
+               % (len(assets), "・".join("/" + a for a in assets)))
+except Exception as e:
+    ng("購入ボタンのマークの確認に失敗: %s" % e)
+
 
 # ───────────────────────────────────────────────
-print("\n[17] ページが読む JS が本当に配信されるか")
+print("\n[17] ページが読む JS と画像が本当に配信されるか")
 # ───────────────────────────────────────────────
 # Cloudflare Pages は**存在しないパスに 404 ではなく 200 とトップページの
 # HTML を返す**。だから /oopbuy-link.js が上がり損ねても 404 にはならない。
@@ -1325,7 +1362,13 @@ else:
     import hashlib
     import time
     import urllib.request
-    for j in JS_FILES:
+    # JS だけでなく、CSS が url(/...) で指す画像も見る。同じ罠にかかるため
+    # （上がり損ねると 404 ではなく 200 + HTML が返り、ボタンの中に
+    #  壊れた画像が出る）。ファイル名は直書きせず CSS から引く。
+    _css = read("build_static.py") + (read("search.html") if os.path.exists("search.html") else "")
+    LIVE_FILES = JS_FILES + [a for a in sorted(set(re.findall(r"url\(/([^)\"']+)\)", _css)))
+                             if a not in JS_FILES]
+    for j in LIVE_FILES:
         if not os.path.exists(j):
             continue
         # 比べる相手は**コミットされたバイト列**であって、作業ツリーの
@@ -1351,7 +1394,7 @@ else:
             ng("本番の /%s が取れない: %s" % (j, e))
             continue
         if body[:400].lstrip()[:1] == b"<":
-            ng("本番の /%s が JS ではなく HTML を返している"
+            ng("本番の /%s が中身ではなく HTML を返している"
                "（Pages の身代わりページ）。購入ボタンが死んでいる" % j)
         elif hashlib.sha256(body).hexdigest() != want:
             ng("本番の /%s がコミット済みと違う（デプロイ待ちか失敗）: 本番 %s… / コミット済み %s…"

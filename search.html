@@ -118,6 +118,11 @@ h1{font-size:max(14px,calc(22 * var(--ui-unit,1px)));font-weight:800;letter-spac
   color:var(--on-accent);background:var(--accent);padding:calc(10 * var(--ui-unit,1px)) calc(18 * var(--ui-unit,1px));border-radius:calc(8 * var(--ui-unit,1px));transition:background .15s
 }
 .btn-buy:hover{background:var(--accent2)}
+/* 行き先が Oopbuy のときだけマークを出す。カードCSS（build_static.py の card_css）の
+   同名の規則と揃えてあるが、このページは .btn-buy の形が違う（角丸8pxの四角）ので
+   ==PANDORA:CARD== の流し込み対象外。ここに別に書いている。 */
+.btn-buy.oop{display:inline-flex;align-items:center;gap:calc(6 * var(--ui-unit,1px))}
+.btn-buy.oop::before{content:"";flex:0 0 auto;width:calc(14 * var(--ui-unit,1px));height:calc(14 * var(--ui-unit,1px));background:url(/oopbuy-mark.png) center/contain no-repeat}
 .btn-acbuy{
   font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--qc);
   background:rgba(79,57,217,.08);border:1px solid rgba(79,57,217,.22);
@@ -340,7 +345,10 @@ function renderProductCard(row){
   }
 
   const buy = row[OB] || row[PU];
-  const buyBtn = buy ? `<a class="btn-buy" href="${esc(buy)}" target="_blank" rel="noopener">購入</a>` : '';
+  // 行き先が Oopbuy のときだけ「Oopbuy」とマークを出す（make_card_html と同じ規則）。
+  // ここは row[OB] が空だと row[PU]（元の商品URL）に落ちるので、出し分けが要る。
+  const isOop = (buy || '').startsWith('https://oopbuy.com/');
+  const buyBtn = buy ? `<a class="${isOop ? 'btn-buy oop' : 'btn-buy'}" href="${esc(buy)}" target="_blank" rel="noopener">${isOop ? 'Oopbuy' : '購入'}</a>` : '';
   const acUrl  = buildAcbuyUrl(row[PU]);
   const acBtn  = acUrl   ? `<a class="btn-acbuy" href="${esc(acUrl)}" target="_blank" rel="noopener">ACbuyで確認</a>` : '';
 

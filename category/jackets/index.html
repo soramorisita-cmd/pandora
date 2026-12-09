@@ -111,8 +111,15 @@ a{color:inherit;text-decoration:none}
 .card-weight{font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));overflow:hidden;white-space:nowrap;margin-top:calc(10 * var(--ui-unit,1px))}
 .card-weight svg{opacity:.55;flex:0 0 auto}
 .card-actions{margin-top:calc(12 * var(--ui-unit,1px));display:flex;align-items:center;justify-content:space-between}
-.btn-buy{flex:1;height:calc(36 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;margin-right:calc(10 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:700;background:var(--accent);color:var(--on-accent)}
+.btn-buy{flex:1;height:calc(36 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;gap:calc(6 * var(--ui-unit,1px));margin-right:calc(10 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:700;background:var(--accent);color:var(--on-accent)}
 .btn-buy:hover{filter:brightness(1.12)}
+/* 行き先が Oopbuy のときだけマークを出す。uufinds の .good-channel は
+   代理店のロゴ(16px)＋代理店名で、それに合わせた。
+   .oop が付いていないボタンは行き先が Oopbuy ではない（元URLや短縮リンク、
+   78件ある）。**そこにマークと「Oopbuy」を出してはいけない** — 行き先を
+   偽ることになる。だからビルダー側で class と文字を出し分けている。
+   ::before にしてあるのは、カードを組む3箇所の HTML を増やさないため。 */
+.btn-buy.oop::before{content:"";flex:0 0 auto;width:calc(16 * var(--ui-unit,1px));height:calc(16 * var(--ui-unit,1px));background:url(/oopbuy-mark.png) center/contain no-repeat}
 /* uufinds の副ボタンは 36×36 の丸（絵柄だけ）だが、虫眼鏡だけでは何のボタンか
    分からないため「QC」の文字を添えている。意図的な相違点。高さ36pxと角丸23pxは
    .btn-buy と揃えてある。 */
@@ -131,7 +138,8 @@ a{color:inherit;text-decoration:none}
   .chb{right:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
   /* 2列だとカードの内寸が約160pxしかない。QCの丸を詰めて購入ボタンの幅を残す */
   #grid{padding:0 calc(13 * var(--ui-unit,1px))}
-  .btn-buy{margin-right:calc(6 * var(--ui-unit,1px));font-size:max(13px,calc(13 * var(--ui-unit,1px)))}
+  .btn-buy{margin-right:calc(6 * var(--ui-unit,1px));gap:calc(4 * var(--ui-unit,1px));font-size:max(13px,calc(13 * var(--ui-unit,1px)))}
+  .btn-buy.oop::before{width:calc(14 * var(--ui-unit,1px));height:calc(14 * var(--ui-unit,1px))}
   .btn-qc{padding:0 calc(9 * var(--ui-unit,1px));gap:calc(3 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
   .btn-qc svg{width:calc(12 * var(--ui-unit,1px));height:calc(12 * var(--ui-unit,1px))}
 }
@@ -173,7 +181,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/WEIDIAN/7342479066?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7342479066?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/162362725?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -186,7 +194,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/WEIDIAN/7565456661?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7565456661?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/212324362?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -199,7 +207,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/WEIDIAN/7567769510?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7567769510?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/212324291?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -212,7 +220,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/WEIDIAN/7567765518?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7567765518?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/212324247?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -225,7 +233,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/WEIDIAN/7536192378?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7536192378?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/208274357?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -238,7 +246,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/WEIDIAN/7341534437?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7341534437?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/181107549?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -251,7 +259,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/WEIDIAN/7342536302?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7342536302?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/180189581?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -264,7 +272,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/WEIDIAN/7341514581?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7341514581?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://hotdog-official.x.yupoo.com/albums/158520496?uid=1&amp;isSubCate=false&amp;referrercate=4098105" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -277,7 +285,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/TAOBAO/976710457127?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/TAOBAO/976710457127?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://steven-1989.x.yupoo.com/albums/209941516?uid=1&amp;isSubCate=false&amp;referrercate=3018541" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -290,7 +298,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/TAOBAO/839142902549?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/TAOBAO/839142902549?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://steven-1989.x.yupoo.com/albums/176283729?uid=1&amp;isSubCate=false&amp;referrercate=3018541" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -303,7 +311,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/TAOBAO/839070267856?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/TAOBAO/839070267856?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://steven-1989.x.yupoo.com/albums/176283738?uid=1&amp;isSubCate=false&amp;referrercate=3018541" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -316,7 +324,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/TAOBAO/831707010593?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/TAOBAO/831707010593?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://steven-1989.x.yupoo.com/albums/174165711?uid=1&amp;isSubCate=false&amp;referrercate=3018541" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -329,7 +337,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/TAOBAO/750231704542?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/TAOBAO/750231704542?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://steven-1989.x.yupoo.com/albums/149385127?uid=1&amp;isSubCate=false&amp;referrercate=3018541" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -342,7 +350,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/TAOBAO/668184276952?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/TAOBAO/668184276952?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://steven-1989.x.yupoo.com/albums/109194108?uid=1&amp;isSubCate=false&amp;referrercate=3018541" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -355,7 +363,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/TAOBAO/602530503239?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/TAOBAO/602530503239?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://steven-1989.x.yupoo.com/albums/72112474?uid=1&amp;isSubCate=false&amp;referrercate=3018541" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -368,7 +376,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/WEIDIAN/7492655966?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7492655966?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://kdi220.x.yupoo.com/albums/200300139?uid=1&amp;isSubCate=true&amp;referrercate=273343" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -381,7 +389,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/WEIDIAN/7492601534?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7492601534?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://kdi220.x.yupoo.com/albums/200300074?uid=1&amp;isSubCate=true&amp;referrercate=273343" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -394,7 +402,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/WEIDIAN/7590497626?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7590497626?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://kdi220.x.yupoo.com/albums/215363643?uid=1&amp;isSubCate=true&amp;referrercate=273343" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -407,7 +415,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     <div class="card-qc">QC写真 20,392枚</div>
     <div class="card-weight">♂ メンズ</div>
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/1688/932633882905?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/1688/932633882905?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_932633882905?spuNo=932633882905&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -420,7 +428,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     <div class="card-qc">QC写真 1,006枚</div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/1688/799066824208?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/1688/799066824208?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_799066824208?spuNo=799066824208&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -433,7 +441,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     <div class="card-qc">QC写真 648枚</div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/1688/944423293651?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/1688/944423293651?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_944423293651?spuNo=944423293651&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -446,7 +454,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     <div class="card-qc">QC写真 612枚</div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/1688/835111207140?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/1688/835111207140?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_835111207140?spuNo=835111207140&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -459,7 +467,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     <div class="card-qc">QC写真 549枚</div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/1688/940608013189?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/1688/940608013189?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_940608013189?spuNo=940608013189&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>
@@ -472,7 +480,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     <div class="card-qc">QC写真 500枚</div>
     
     <div class="card-actions">
-      <a class="btn-buy" href="https://oopbuy.com/product/1688/1069897740972?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">購入</a>
+      <a class="btn-buy oop" href="https://oopbuy.com/product/1688/1069897740972?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
       <a class="btn-qc" href="https://www.uufinds.com/goodItemDetail/qc/t_1069897740972?spuNo=1069897740972&amp;channel=alibaba" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
     </div>
   </div>

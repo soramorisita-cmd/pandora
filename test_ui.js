@@ -111,7 +111,7 @@ globalThis.__T = {
   pinFirst,
   pinnedFirst: typeof pinnedFirst === 'function' ? pinnedFirst : null,
   prepData,
-  buyLinkOf, oopbuyUseShortlinks,
+  buyLinkOf, oopbuyUseShortlinks, makeCard,
 };
 
 // build_static.py の split_products_json が data/cat/*.json を書くときに
@@ -773,6 +773,42 @@ async function main() {
     const stale = { kakobuy: bare.find(p => p.kakobuy && /url=/.test(p.kakobuy)).kakobuy };
     check('古いキャッシュの形でも Oopbuy に直る',
       T.buyLinkOf(stale).startsWith('https://oopbuy.com/'), true);
+  }
+
+  // 購入ボタンの文字とマーク（2026-12-09）。
+  // 行き先が Oopbuy のときだけ「Oopbuy」とマークを出す。そうでないボタンに
+  // 出すと行き先を偽ることになるので、そこは「購入」のまま。
+  {
+    const { T } = loadPage('index.html', '');
+    const sl = JSON.parse(fs.readFileSync(path.join(ROOT, 'shortlinks.json'), 'utf8'));
+    T.oopbuyUseShortlinks(sl);
+    const htmlOf = (p) => T.makeCard(p, 0).innerHTML;
+    const btn = (p) => (htmlOf(p).match(/<a class="(btn-buy[^"]*)"[^>]*>([^<]*)</) || []).slice(1);
+
+    const oop = btn({ title: 'x', oopbuy: 'https://oopbuy.com/product/WEIDIAN/1?&a=b' });
+    check('行き先が Oopbuy ならボタンは「Oopbuy」', oop[1], 'Oopbuy');
+    check('  マークを出す class が付く', oop[0], 'btn-buy oop');
+
+    const raw = btn({ title: 'x', purchase: 'https://discord.gg/abc' });
+    check('行き先が Oopbuy でなければ「購入」のまま', raw[1], '購入');
+    check('  マークの class は付かない', raw[0], 'btn-buy');
+
+    const none = btn({ title: 'x' });
+    check('行き先が無いときも「購入」のまま', none[1] + ' / ' + none[0], '購入 / btn-buy');
+
+    // 本番のデータ全件で、マーク付きのボタンの行き先が必ず Oopbuy か。
+    const bare = JSON.parse(fs.readFileSync(path.join(ROOT, 'products.json'), 'utf8')).products;
+    let lying = 0, marked = 0, ex = '';
+    for (const p of bare) {
+      const h = htmlOf(p);
+      const m = h.match(/<a class="(btn-buy[^"]*)" href="([^"]*)"/);
+      if (!m) continue;
+      if (!/\boop\b/.test(m[1])) continue;
+      marked++;
+      if (!m[2].startsWith('https://oopbuy.com/')) { lying++; if (!ex) ex = m[2].slice(0, 50); }
+    }
+    check('マーク付きのボタンが Oopbuy 以外へ行くことは無い', lying + (ex ? ' 例:' + ex : ''), 0);
+    check('  マークが付くのは ' + marked + ' 件', marked > bare.length * 0.99, true);
   }
 
   // 購入リンクを組むページは、短縮リンクの展開表も必ず読むこと。
