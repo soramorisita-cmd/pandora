@@ -397,10 +397,12 @@ def band_css():
 .model-band-body .grid{max-width:none;margin:0;padding:0}
 .tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
 .tag-brand{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.views{display:flex;gap:6px;flex-shrink:0}
-.view{font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap}
-.view:hover{border-color:var(--border2);color:var(--text)}
-.view.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.views{display:inline-flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--s1);flex:0 0 auto}
+.view{appearance:none;font:inherit;font-size:13px;border:0;background:none;color:var(--muted2);padding:7px 14px;cursor:pointer;white-space:nowrap;transition:color .12s}
+.view+.view{border-left:1px solid var(--border)}
+.view:hover{color:var(--accent)}
+.view.on{background:var(--accent);color:var(--on-accent);font-weight:700}
+.view:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .band-note{font-size:12px;color:var(--muted)}
 @media(max-width:768px){
 .model-band-thumb{width:80px;min-width:80px}
