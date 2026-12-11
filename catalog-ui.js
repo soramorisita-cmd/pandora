@@ -200,10 +200,14 @@ function loadMoreItems(){appendPage(document.getElementById('grid'));}
 
 /* ── 絞り込みUIの組み立て ── */
 /* 0件のカテゴリに「 0」と出さない（index.html 側の版） */
-/* いまモードが商品を絞っているか。?new=1 のときは絞らない
-   （新着120件は全部 uufinds 側なので、絞ると必ず0件になる） */
+/* いまモードが商品を絞っているか。
+   2026-12-11、利用者の指示で「新着はすべてコスパモードの商品」に寄せた。
+   それまでは ?new=1 のときだけモードの絞りを迂回していた（新着120件は全部
+   uufinds 側なので、品質優先のまま絞ると必ず0件になるため）。迂回はやめ、
+   代わりに新着で開いたらコスパから始める（restoreMode を見る）。
+   迂回を戻すと「品質優先なのに Yupoo でない商品が出る」に戻る。 */
 function modeFilters(){
-  return !!MODES[uiMode].yupooOnly&&!NEW_MODE;
+  return !!MODES[uiMode].yupooOnly;
 }
 /* モードで絞った母集合。chips やセレクトに出す件数が、実際に並ぶ数と
    食い違わないようにこれを使う（品質優先だと財布は 1,766 ではなく 1,757 件） */
@@ -344,10 +348,11 @@ function getFiltered(){
    後ろの商品を下へ押しのける。トップページの「新着商品」セクションを
    2026-12-08 に畳んで、出していた12件をここに移した。
 
-   モードの絞り込みより後ろで足しているのは意図的。新着は全部 uufinds 側で、
-   既定の「品質優先」は Yupoo の商品だけなので、絞りに任せると消える。
-   セクションだった頃もモードのバーより上にあって常に出ていたので、
-   「そのまま移す」とはモードに関係なく出し続けることを指す。
+   2026-12-11、利用者の指示で「新着はすべてコスパモードの商品」に寄せた。
+   新着は全部 uufinds 側なので、品質優先（Yupoo のセラーだけ）に混ぜると
+   モードの意味が崩れる。品質優先では固定しない＝出さない。
+   それまではモードの絞り込みより後ろで足して、モードに関係なく
+   出し続けていた（トップの「新着商品」セクションだった頃の名残）。
 
    何かで絞っているときは効かせない。検索語を入れたのに無関係な新着が
    先頭に居座ると邪魔になるだけ。
@@ -355,6 +360,7 @@ function getFiltered(){
    同じオブジェクトが入っている）。_i での照合は _i が無い商品で崩れる。 */
 function pinFirst(items){
   if(typeof pinnedFirst!=='function')return items;
+  if(modeFilters())return items;   // 品質優先には新着を混ぜない
   if(selCats.size||selBrands.size||selSellers.size)return items;
   if((document.getElementById('search').value||'').trim())return items;
   if(document.getElementById('ch').value)return items;
@@ -431,6 +437,10 @@ function restoreMode(){
   try{m=localStorage.getItem('pdra_mode')||DEFAULT_MODE;}catch(e){}
   // 以前の 'std' が残っていても既定に落とす
   uiMode=MODES[m]?m:DEFAULT_MODE;
+  /* 新着は全部 uufinds 側＝コスパ側の商品なので、新着で開いたときは
+     コスパから始める。localStorage には書かない（他のページで選んでいた
+     既定を、新着を1回見ただけで書き換えないため） */
+  if(NEW_MODE)uiMode='cospa';
   buildModeBar();
 }
 

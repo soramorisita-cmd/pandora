@@ -701,6 +701,35 @@ if bad:
 else:
     ok("絞り込みは重ねられる（片方を選んでも他方を clear() しない）")
 
+# (c3) 新着はコスパモードの商品。2026-12-11 の利用者の指示
+#      「新着商品はすべてコスパモードの商品へ移動してください」。
+#      それまでは2つの仕掛けで新着を品質優先にも出していた:
+#        - modeFilters() が ?new=1 のときだけモードの絞りを迂回していた
+#        - pinFirst() がモードの絞りより後ろで新着12件を足していた
+#      どちらも戻すと「品質優先 = 選んだ Yupoo セラーの商品だけ」が崩れる。
+#      振る舞いは test_ui.js で実データで測っているが、消えやすい1行なので
+#      ここでも形で見る（迂回を戻す・ガードを消す・コスパ強制を消すの3通り）。
+bad = []
+m = re.search(r"^function modeFilters\(\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("modeFilters が無い")
+elif "NEW_MODE" in m.group(1):
+    bad.append("modeFilters が NEW_MODE で迂回している（新着が品質優先にも出る）")
+m = re.search(r"^function restoreMode\(\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("restoreMode が無い")
+elif "NEW_MODE" not in m.group(1).replace(" ", "") or      "uiMode='cospa'" not in m.group(1).replace(" ", ""):
+    bad.append("restoreMode が新着でコスパから始めていない（新着が0件になる）")
+m = re.search(r"^function pinFirst\(items\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("pinFirst が無い")
+elif "modeFilters()" not in m.group(1):
+    bad.append("pinFirst が品質優先で抜けていない（新着12件が混ざる）")
+if bad:
+    ng("新着とモードの関係: %s" % "・".join(bad))
+else:
+    ok("新着はコスパ側の商品（迂回なし・新着はコスパ開始・品質優先には混ぜない）")
+
 # (d) ブランド欄が選びやすくなっているか（116件を名前順に並べるだけだと辛い）
 m = re.search(r"^function buildBrandSel\(\)\{(.*?)^\}", ui, re.M | re.S)
 bad = []

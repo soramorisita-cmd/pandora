@@ -343,6 +343,14 @@ async function main() {
     await T.init();
     check('末尾120件', T.getALL().length, 120);
     check('件数表示', dom.els.count.textContent, '120');
+    // 2026-12-11、利用者の指示で「新着はすべてコスパモードの商品」に寄せた。
+    // 以前は ?new=1 のときだけモードの絞りを迂回していた。いまは迂回せず
+    // コスパから始める。品質優先のまま絞ると新着は全部 uufinds 側なので0件になる
+    check('  新着はコスパから始まる', T.getMode(), 'cospa');
+    check('  120件すべて出る（モードで消えない）', T.getFiltered().length, 120);
+    T.forceMode('quality');
+    check('  品質優先に切り替えると0件（新着はコスパ側の商品）',
+      T.getFiltered().length, 0);
   }
 
   // ── 4. 操作の配線 ──────────────────────────
@@ -670,6 +678,8 @@ async function main() {
   //   2. 固定分はモードの絞り込みより後ろで足すので、重複除去を忘れると
   //      コスパで同じ商品が2回出る
   //   3. 絞っている間も固定してしまうと、検索語と無関係な12件が居座る
+  //   4. 品質優先に混ぜてしまう。新着は全部 uufinds 側なので、
+  //      「品質優先 = 選んだ Yupoo セラーの商品だけ」が崩れる（2026-12-11）
   console.log(NL + '=== 先頭固定（旧「新着商品」） ===');
   {
     const { dom, T } = loadPage('index.html', '');
@@ -688,16 +698,16 @@ async function main() {
         p => p.image && p.image !== 'null' && p.image.length > 4).map(p => p._i || 0)),
       'true');
 
-    // 既定（品質優先 = Yupoo のみ）でも固定分は出る。
-    // セクションだった頃もモードのバーより上で常に出ていたので、そこは変えない
+    // 2026-12-11、利用者の指示で「新着はすべてコスパモードの商品」に寄せた。
+    // それまでは品質優先でも固定分を出していた（トップの「新着商品」
+    // セクションだった頃の名残）。いまは品質優先には混ぜない。
     check('既定は品質優先', T.getMode(), 'quality');
     let r = T.getFiltered();
-    check('先頭12件が固定の12件',
-      r.slice(0, 12).every((p, i) => p === pins[i]), 'true');
-    check('13件目以降は Yupoo だけ（モードは効いている）',
-      r.slice(12).every(p => p.yupoo), 'true');
-    check('件数は Yupoo件数 + 12',
-      r.length, ALL.filter(p => p.yupoo).length + 12);
+    check('品質優先に新着は出ない',
+      r.some(p => pins.includes(p)), 'false');
+    check('全部 Yupoo（モードが効いている）', r.every(p => p.yupoo), 'true');
+    check('件数は Yupoo件数ちょうど',
+      r.length, ALL.filter(p => p.yupoo).length);
 
     // コスパは母集合に新着が元から居るので、重複除去が効いていないと増える
     T.forceMode('cospa');
