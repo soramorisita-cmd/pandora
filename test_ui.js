@@ -113,6 +113,10 @@ globalThis.__T = {
   prepData,
   buyLinkOf, oopbuyUseShortlinks, makeCard,
   facetPool, refreshFacets, pickBrand, pickCat,
+  buildPageGroups, bandSummary, appendPage, setView, buildViewBar,
+  VIEWS, DEFAULT_VIEW, getView: () => viewMode,
+  forceView: v => { viewMode = v; },
+  getGroups: () => pageGroups,
 };
 
 // build_static.py の split_products_json が data/cat/*.json を書くときに
@@ -745,6 +749,103 @@ async function main() {
       /function\s+renderNewArrivals/.test(html), 'false');
     check('renderNewArrivals の呼び出しが無い',
       /^\s*renderNewArrivals\(/m.test(html), 'false');
+  }
+
+  // ── 6b. モデル（シリーズ）別の帯 ──
+  // 2026-05-18 に作り、2026-12-07 に利用者の指示で削除し、
+  // 2026-12-11 に利用者の指示で復元した。
+  //
+  // 消されたときの理由2つが、復元後に再発していないかを測る:
+  //   1. 「列の途中に横長の帯が挟まって並びが断ち切られる」
+  //      → カード/帯 のトグルがあり、flat にすれば帯が1本も出ないこと
+  //   2. 「件数表示とタイルの数が合わない（19,264 対 17,434）」
+  //      → 件数は商品の実数のままで、タイルの数にすり替わっていないこと。
+  //        食い違いの説明を #band-note に出していること
+  //
+  // 帯が出るのはスニーカーだけ（model を持つ 1,861件のうち 1,782件）。
+  // それが復元の理由そのものなので、スニーカーで必ず帯が出ることも見る。
+  console.log(NL + '=== モデル別の帯（カード / 帯 の切り替え） ===');
+  {
+    const { dom, T } = loadPage('catalog.html', '');
+    await T.init();
+    check('既定は帯', T.getView(), 'groups');
+    T.forceMode('cospa');            // 母集合を全件にして数を安定させる
+    T.applyFilters();
+    const items = T.getFiltered();
+    const groups = T.getGroups();
+    check('全商品が母集合', items.length, 21284);
+    check('タイルは商品より少ない（帯が畳んでいる）', groups.length < items.length, 'true');
+
+    const b = T.bandSummary(groups);
+    check('帯になるシリーズ数', b.series, 12);
+    check('帯が畳んだ商品数', b.folded, 1848);
+    check('タイル数 = 商品数 - 畳んだ分 + シリーズ数',
+      groups.length, items.length - b.folded + b.series);
+
+    // 消された理由2。件数はタイルの数ではなく商品の実数
+    check('件数表示は商品の実数', dom.els.count.textContent, (21284).toLocaleString());
+    check('  タイル数にすり替わっていない',
+      dom.els.count.textContent === groups.length.toLocaleString(), 'false');
+    check('畳んだ内訳を併記している',
+      /1,848 件を 12 シリーズ/.test(dom.els['band-note'].textContent), 'true');
+
+    // 消された理由1。flat にすれば畳まれない
+    T.setView('flat');
+    check('すべてに切り替わる', T.getView(), 'flat');
+    check('  タイル数 = 商品数', T.getGroups().length, items.length);
+    check('  件数は変わらない', dom.els.count.textContent, (21284).toLocaleString());
+    check('  併記は消える', dom.els['band-note'].textContent, '');
+    check('  選んだ並べ方が保存される', global.localStorage.getItem('pdra_view'), 'flat');
+  }
+  {
+    /* 描画そのものは作った母集合で測る。実データだと「1ページ目に帯が来るか」が
+       並び順に左右されて測れない（コスパ順では QC写真を持たない帯の商品が
+       後ろへ回るので、1ページ目に1本も来ない）。並び順に依存する検査は
+       空振りするか、たまに落ちる。 */
+    const { dom, T } = loadPage('catalog.html', '');
+    await T.init();
+    T.forceMode('cospa');
+    T.setALL([
+      { title: 'AF1 白', type: 'SNEAKERS', brand: 'Nike', model: 'AF1',
+        batch: 'LJR Batch', image: 'https://e/1.jpg', price_jpy: 1000, _i: 1 },
+      { title: 'AF1 黒', type: 'SNEAKERS', brand: 'Nike', model: 'AF1',
+        batch: 'PK Batch', image: 'https://e/2.jpg', price_jpy: 1100, _i: 2 },
+      { title: '財布', type: 'WALLETS', brand: 'LV',
+        image: 'https://e/3.jpg', price_jpy: 900, _i: 3 },
+    ]);
+
+    T.forceView('groups');
+    T.applyFilters();
+    check('帯モード: タイルは 帯1本 + カード1枚', T.getGroups().length, 2);
+    let kinds = dom.els.grid.children.map(c => c.className);
+    check('  帯の要素が出ている', kinds.filter(k => k === 'model-group').length, 1);
+    check('  ふつうのカードも出ている', kinds.filter(k => k === 'card').length, 1);
+    check('  件数は商品の実数(3)のまま', dom.els.count.textContent, '3');
+    check('  併記は「2 件を 1 シリーズ」',
+      /2 件を 1 シリーズ/.test(dom.els['band-note'].textContent), 'true');
+
+    T.setView('flat');
+    check('すべてモード: タイル3枚', T.getGroups().length, 3);
+    kinds = dom.els.grid.children.map(c => c.className);
+    check('  帯は1本も出ない', kinds.filter(k => k === 'model-group').length, 0);
+    check('  全部ふつうのカード', kinds.filter(k => k === 'card').length, 3);
+    check('  件数は変わらない', dom.els.count.textContent, '3');
+  }
+  {
+    // 保存した並べ方が復元されるか
+    const { T } = loadPage('catalog.html', '', { pdra_view: 'flat' });
+    await T.init();
+    check('保存した「すべて」が復元される', T.getView(), 'flat');
+  }
+  {
+    // 復元の理由そのもの: スニーカーに絞ったら帯が出る
+    const { T } = loadPage('catalog.html', '?cat=SNEAKERS');
+    await T.init();
+    T.forceMode('cospa');
+    T.applyFilters();
+    const b = T.bandSummary(T.getGroups());
+    check('スニーカーで帯が出る', b.series > 0, 'true');
+    check('  スニーカーの帯が畳む商品数は1,700件超', b.folded > 1700, 'true');
   }
 
   // ── 7. 配色の切り替え（明/暗） ──

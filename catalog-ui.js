@@ -34,9 +34,18 @@ const NEW_LIMIT=120;
    ALL は画面に出す母集合。トップは全件、/catalog は ?cat= のとき
    そのカテゴリだけ。以前トップには ALL と ALL_PRODUCTS の2本があったが、
    init が同じ配列を両方に入れていただけなので1本にした。 */
-let ALL=[],allCats=[],pageItems=[],renderedCount=0;
+let ALL=[],allCats=[],pageItems=[],pageGroups=[],renderedCount=0;
 let selCats=new Set(),selBrands=new Set(),selSellers=new Set();
 let selGender='all';           // 画面からは外したが getFiltered の互換のため残す
+/* 並べ方。groups = 同じ model（シリーズ）の商品を「帯」に畳む / flat = 全部カード。
+   2026-05-18 に作り、2026-12-07 に利用者の指示で削除し、2026-12-11 に
+   利用者の指示で復元した。復元の理由は利用者の言葉で「帯があるのは
+   スニーカーのみだから、スニーカーに絞り込みを行った際に帯で表示しなければ
+   非常に使いにくい」。既定を groups にしてよいのも同じ理由で、model を
+   持つのは 21,284件のうち 1,861件（うち 1,782件が SNEAKERS）だけなので、
+   他のカテゴリでは flat と見た目が変わらない。
+   利用者が選んだら localStorage pdra_view に残す。 */
+let viewMode='groups';
 let uiMode='quality';          // quality | cospa（下の MODES / DEFAULT_MODE を見る）
 let loadedFull=false,NEW_MODE=false,scrollObs=null;
 const _chCache=new WeakMap();  // channelOf の結果を覚える
@@ -63,6 +72,13 @@ const MODES={
        hint:'全商品から、QC写真1枚あたりの価格が安い順に出します。注文の実績があって、なおかつ安いものが上に来ます'},
 };
 const DEFAULT_MODE='quality';
+/* 並べ方（カード / 帯）。モード（品質優先 / コスパ）とは別の軸。
+   モードは「どの商品を出すか」、これは「どう並べるか」。 */
+const VIEWS={
+  groups:{label:'帯', hint:'同じシリーズ（AF1・AJ1・DUNK など）を1本の帯にまとめます。シリーズを持つのはスニーカーだけです'},
+  flat:{label:'すべて', hint:'まとめずに、商品を全部カードで出します'},
+};
+const DEFAULT_VIEW='groups';
 const BRAND_TOP=12;             // ブランド欄の「商品が多いブランド」に出す数
 
 /* ── 題名・価格・リンクの整形 ── */
@@ -174,21 +190,92 @@ function makeCard(p,i){
   return card;
 }
 
+/* ── モデル（シリーズ）別の「帯」 ──
+   同じ model の商品を1枚に畳む。押すと開いて、バッチの切り替えと
+   小さなグリッドを持つ。帯になるのは実データで 12 シリーズだけ
+   （AF1 / AJ1 / DUNK / Air Max / AJ4 / AJ3 / AJ5 / NOCTA / Yeezy Slide …）で、
+   そのほぼ全部が SNEAKERS。CSS の正本は build_static.py の band_css()。 */
+function makeModelGroupCard(modelName,items){
+  const rep=items[0],brand=rep.brand||'';
+  const batches=new Map();
+  items.forEach(p=>{const k=p.batch||'__none__';if(!batches.has(k))batches.set(k,[]);batches.get(k).push(p);});
+  const hasBatches=batches.size>1||(batches.size===1&&!batches.has('__none__'));
+  const wrap=document.createElement('div');wrap.className='model-group';
+  const header=document.createElement('div');header.className='model-band-header';
+  /* サムネイルは createElement で作る。innerHTML に混ぜると読み込みに失敗した
+     ときの差し替えが効かない（2026 の既知のつまずき） */
+  if(rep.image&&rep.image!=='null'&&rep.image.length>4){
+    const img=document.createElement('img');img.className='model-band-thumb';img.src=rep.image;img.alt='';
+    img.addEventListener('error',()=>{img.style.display='none';});
+    header.appendChild(img);
+  }
+  header.insertAdjacentHTML('beforeend',
+    (brand?'<span class="tag tag-brand">'+esc(brand)+'</span>':'')
+    +'<span class="model-band-name">'+esc(modelName)+'</span>'
+    +'<div class="model-band-meta">'
+    +(hasBatches?'<span class="model-band-badge bb-batch">'+batches.size+' バッチ</span>':'')
+    +'<span class="model-band-badge bb-count">'+items.length+'件</span>'
+    +'<span class="model-band-arrow">\u25be</span></div>');
+  const body=document.createElement('div');body.className='model-band-body';
+  const batchBar=document.createElement('div');batchBar.className='model-batch-bar';
+  const gridWrap=document.createElement('div');gridWrap.className='grid';
+  let firstBatch=true;
+  batches.forEach((bItems,bk)=>{
+    const btn=document.createElement('button');btn.type='button';
+    btn.className='model-batch-btn'+(firstBatch?' active':'');
+    btn.textContent=(bk==='__none__'?'すべて':bk)+' '+bItems.length+'件';
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      batchBar.querySelectorAll('.model-batch-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      gridWrap.innerHTML='';
+      bItems.forEach((p,i)=>gridWrap.appendChild(makeCard(p,i)));
+    });
+    if(firstBatch){bItems.forEach((p,i)=>gridWrap.appendChild(makeCard(p,i)));firstBatch=false;}
+    batchBar.appendChild(btn);
+  });
+  body.appendChild(batchBar);body.appendChild(gridWrap);
+  header.addEventListener('click',()=>wrap.classList.toggle('open'));
+  wrap.appendChild(header);wrap.appendChild(body);return wrap;
+}
+
 /* ── 並べて出す（無限スクロール） ──
-   以前は同じ model の商品を「帯」(.model-band-header) に畳んで
-   1枚にしていた。商品の列の途中に横長の帯が挟まって並びが途切れ、
-   しかも件数表示（商品の数）とタイルの数が合わなくなっていたので外した。 */
+   pageGroups は「帯」と「ふつうの商品」が混ざった並び。flat のときは
+   全部 {type:'item'} になる。無限スクロールは pageGroups を数えるので、
+   件数表示（商品の実数 = pageItems.length）とは一致しない。
+   それは正しい。帯が商品を畳んでいる分だけタイルが少ないので、
+   帯モードでは #band-note に「うち N 件を M シリーズにまとめています」と出す。 */
+function buildPageGroups(items){
+  const modelMap=new Map();
+  items.forEach(p=>{if(p.model){if(!modelMap.has(p.model))modelMap.set(p.model,[]);modelMap.get(p.model).push(p);}});
+  const seenModels=new Set();const groups=[];
+  items.forEach(p=>{
+    if(p.model){if(!seenModels.has(p.model)){seenModels.add(p.model);groups.push({type:'group',name:p.model,items:modelMap.get(p.model)});}}
+    else{groups.push({type:'item',product:p});}
+  });
+  return groups;
+}
+/* 帯が畳んでいる商品の数とシリーズの数。件数表示の併記に使う。
+   1件しかない model は帯にしても畳んでいないので数えない。 */
+function bandSummary(groups){
+  let series=0,folded=0;
+  groups.forEach(g=>{if(g.type==='group'&&g.items.length>1){series++;folded+=g.items.length;}});
+  return {series:series,folded:folded};
+}
 function appendPage(grid){
-  const batch=pageItems.slice(renderedCount,renderedCount+PAGE_SIZE);
+  const batch=pageGroups.slice(renderedCount,renderedCount+PAGE_SIZE);
   if(!batch.length)return;
-  batch.forEach((p,i)=>grid.appendChild(makeCard(p,renderedCount+i)));
+  batch.forEach((g,i)=>{
+    if(g.type==='group')grid.appendChild(makeModelGroupCard(g.name,g.items));
+    else grid.appendChild(makeCard(g.product,renderedCount+i));
+  });
   renderedCount+=batch.length;
   syncLoadMoreBtn();
 }
 function syncLoadMoreBtn(){
   if(scrollObs){scrollObs.disconnect();scrollObs=null;}
   const w=document.getElementById('load-more-wrap');if(w)w.remove();
-  if(renderedCount>=pageItems.length)return;
+  if(renderedCount>=pageGroups.length)return;
   const sentinel=document.createElement('div');sentinel.id='load-more-wrap';
   sentinel.style.cssText='height:80px;display:flex;align-items:center;justify-content:center';
   sentinel.innerHTML='<div class="spinner"></div>';
@@ -371,9 +458,23 @@ function pinFirst(items){
 }
 function applyFilters(){
   pageItems=getFiltered();
+  /* 帯に畳むのは groups のときだけ。flat では全部 {type:'item'} にして
+     同じ描画経路を通す（経路を2本にすると片方だけ直す事故が起きる） */
+  pageGroups=viewMode==='groups'?buildPageGroups(pageItems)
+                                :pageItems.map(p=>({type:'item',product:p}));
   renderedCount=0;
   const old=document.getElementById('load-more-wrap');if(old)old.remove();
+  /* 件数は「商品の実数」。タイルの数ではない。帯が畳んだ分だけタイルは
+     少なくなるので、2026-12-07 に「件数 19,264 なのにタイル 17,434」と
+     食い違って見えて帯ごと消された。件数の方は正しかったので、
+     畳んだ内訳を併記して食い違いの説明にする。 */
   document.getElementById('count').textContent=pageItems.length.toLocaleString();
+  const note=document.getElementById('band-note');
+  if(note){
+    const b=bandSummary(pageGroups);
+    note.textContent=b.series?'（うち '+b.folded.toLocaleString()+' 件を '
+      +b.series+' シリーズの帯にまとめています）':'';
+  }
   const grid=document.getElementById('grid');grid.innerHTML='';
   if(!pageItems.length){
     // \u54c1\u8cea\u512a\u5148\u306f Yupoo \u30bb\u30e9\u30fc\u306e\u5546\u54c1\u3060\u3051\u306a\u306e\u3067\u3001\u30d6\u30e9\u30f3\u30c9\u306b\u3088\u3063\u3066\u306f
@@ -425,6 +526,29 @@ function buildModeBar(){
   const h=document.getElementById('mode-hint');
   if(h)h.textContent=MODES[uiMode].hint;
 }
+/* ── 並べ方（カード / 帯）の切り替え ── */
+function buildViewBar(){
+  const el=document.getElementById('views');
+  if(!el)return;
+  el.innerHTML=Object.keys(VIEWS).map(v=>
+    '<button type="button" class="view'+(v===viewMode?' on':'')+'" data-v="'+v+'"'
+    +' title="'+esc(VIEWS[v].hint)+'"'
+    +' aria-pressed="'+(v===viewMode?'true':'false')+'">'
+    +esc(VIEWS[v].label)+'</button>').join('');
+}
+function setView(v){
+  if(!VIEWS[v]||v===viewMode)return;
+  viewMode=v;
+  try{localStorage.setItem('pdra_view',v);}catch(e){}
+  buildViewBar();
+  applyFilters();
+}
+function restoreView(){
+  let v=DEFAULT_VIEW;
+  try{v=localStorage.getItem('pdra_view')||DEFAULT_VIEW;}catch(e){}
+  viewMode=VIEWS[v]?v:DEFAULT_VIEW;
+  buildViewBar();
+}
 function setMode(m){
   if(!MODES[m]||m===uiMode)return;
   uiMode=m;
@@ -473,7 +597,13 @@ function wireUI(){
   });
   ['ch','so'].forEach(id=>
     document.getElementById(id).addEventListener('change',applyFilters));
+  const vb=document.getElementById('views');
+  if(vb)vb.addEventListener('click',e=>{
+    const el=e.target.closest('.view');
+    if(el)setView(el.dataset.v);
+  });
   restoreMode();
+  restoreView();
 }
 
 /* バッジから絞り込む。絞り込みバーがある位置まで戻す */

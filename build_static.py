@@ -340,20 +340,88 @@ MARK = {
                "/* ==PANDORA:TOKENS:END== */"),
     "CARD":   ("/* ==PANDORA:CARD:BEGIN== 機械が書き込む。手で触らない */",
                "/* ==PANDORA:CARD:END== */"),
+    "BAND":   ("/* ==PANDORA:BAND:BEGIN== 機械が書き込む。手で触らない */",
+               "/* ==PANDORA:BAND:END== */"),
 }
 # どの手書きページにどのマーカーを置くか。
 # search.html は商品IDを引く単体ツールでカードのグリッドを持たない（§32.6）ので
 # 配色と拡縮だけ。ツール系（tools.html / converter.html / admin.html /
 # tools/*.html）は独自のダーク配色を持つので対象外にする。
+
+def band_css():
+    """モデル（シリーズ）別の「帯」。index.html と catalog.html の正本。
+
+    2026-05-18 に作り（カード/帯 のトグル付き）、2026-12-07 に利用者の指示で
+    削除し、2026-12-11 に利用者の指示で復元した。復元の理由は利用者の言葉で
+    「帯があるのはスニーカーのみだから、スニーカーに絞り込みを行った際に
+    帯で表示しなければ非常に使いにくい」。
+
+    実データ（2026-12-11 実測）: model を持つのは 21,284件のうち 1,861件だけ。
+    そのうち 1,782件が SNEAKERS。帯になる（2件以上の）シリーズは 12 種
+    （AF1 321 / XLシリーズ+その他 287 / AJ1 284 / DUNK 261 / Air Max 245 /
+    AJ4 240 / AJ3 89 / AJ5 37 / NOCTA 32 / テックフリース 27 /
+    Yeezy Slide 18 / GA2100 7）。残り 19,423件は model が無いので、
+    帯モードでもふつうのカードで出る。
+
+    削除時の理由2つへの対処:
+      1. 「列の途中に横長の帯が挟まって並びが断ち切られる」
+         → カード/帯 のトグルを戻した。帯は選んだときだけ
+      2. 「件数表示とタイルの数が合わない（19,264 対 17,434）」
+         → 件数は商品の実数のままにし（それは正しかった）、帯モードでは
+           「うち N 件を M シリーズにまとめています」を併記する
+
+    配色は素の rgba を書かずトークンを使う。2026-12-07 に入れたダークモードで
+    素の rgba だと暗転しない（削除前の index.html 版は rgba 直書きだった）。
+    .tag / .tag-brand は帯が唯一の出し手。search.html と tools.html は
+    自分の写しを持っているので、そちらは触らない（§31.4 の教訓）。
+    """
+    return fluidize("""
+.model-group{grid-column:1/-1;margin-bottom:2px}
+.model-band-thumb{width:120px;min-width:120px;aspect-ratio:4/3;object-fit:cover;border-radius:8px;flex-shrink:0;background:var(--s2)}
+.model-band-header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--s1);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
+.model-band-header:hover{border-color:var(--border2);background:var(--s2)}
+.model-group.open .model-band-header{border-radius:10px 10px 0 0;border-bottom-color:transparent;border-color:var(--accent);background:var(--s2)}
+.model-band-name{font-size:16px;font-weight:800;color:var(--text);line-height:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model-band-meta{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.model-band-badge{font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.model-band-badge.bb-batch{background:var(--accent-soft);color:var(--accent-dark);border:1px solid var(--border2)}
+.model-band-badge.bb-count{background:var(--s2);color:var(--muted2);border:1px solid var(--border)}
+.model-band-arrow{font-size:16px;color:var(--muted);transition:transform .22s;flex-shrink:0}
+.model-group.open .model-band-arrow{transform:rotate(180deg);color:var(--accent)}
+.model-band-body{display:none;border:1px solid var(--accent);border-top:none;border-radius:0 0 10px 10px;padding:14px 16px 16px;background:var(--s1)}
+.model-group.open .model-band-body{display:block}
+.model-batch-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.model-batch-btn{font-size:11px;font-weight:700;padding:5px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer;transition:all .12s;white-space:nowrap;font-family:inherit}
+.model-batch-btn:hover{border-color:var(--border2);color:var(--text)}
+.model-batch-btn.active{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.model-band-body .grid{max-width:none;margin:0;padding:0}
+.tag{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--border)}
+.tag-brand{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.views{display:flex;gap:6px;flex-shrink:0}
+.view{font-size:12px;font-weight:700;padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--muted2);cursor:pointer;font-family:inherit;transition:all .12s;white-space:nowrap}
+.view:hover{border-color:var(--border2);color:var(--text)}
+.view.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.band-note{font-size:12px;color:var(--muted)}
+@media(max-width:768px){
+.model-band-thumb{width:80px;min-width:80px}
+.model-band-name{font-size:14px}
+.tag{font-size:10px;letter-spacing:0;padding:3px 7px}
+}
+""")
+
 # 「対象外と決めたファイルは対象リストに入れない」— §31.4 のやらかしの教訓。
 HANDWRITTEN = {
-    "catalog.html": ["TOKENS", "CARD"],
-    "index.html":   ["TOKENS", "CARD"],
+    "catalog.html": ["TOKENS", "CARD", "BAND"],
+    "index.html":   ["TOKENS", "CARD", "BAND"],
     "search.html":  ["TOKENS"],
 }
 
 def shared_block(kind):
-    return (UI_UNIT_CSS + TOKENS_CSS) if kind == "TOKENS" else card_css()
+    if kind == "TOKENS":
+        return UI_UNIT_CSS + TOKENS_CSS
+    if kind == "BAND":
+        return band_css()
+    return card_css()
 
 def sync_shared_css():
     """手書きページのマーカー間を正本で上書きする。冪等。"""

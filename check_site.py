@@ -204,21 +204,63 @@ for p in ("index.html", "catalog.html"):
     else:
         ok("%s — 旧レイアウトなし" % p)
 
-# モデル別の「帯」を消した。CSS も JS も残っていないこと。
-# 帯は商品の列の途中に横長で挟まって並びを断ち切り、しかも件数表示
-# （商品の数）とタイルの数が合わなくなっていた（19,264 対 17,434）。
-DEAD = ("model-band", "model-group", "model-batch", "makeModelGroupCard",
-        "buildPageGroups", "pageGroups", "viewMode")
-for p in ("index.html", "catalog.html", "catalog-ui.js"):
-    s = read(p)
-    # catalog-ui.js の説明コメントは対象外
-    s = re.sub(r"/\*.*?\*/", "", s, flags=re.S)
-    s = re.sub(r"^\s*//.*$", "", s, flags=re.M)
-    left = [k for k in DEAD if k in s]
-    if left:
-        ng("%s にモデル別の帯の残骸: %s" % (p, left))
-    else:
-        ok("%s — モデル別の帯の残骸なし" % p)
+# モデル（シリーズ）別の「帯」。2026-05-18 に作り、2026-12-07 に利用者の
+# 指示で削除し、2026-12-11 に利用者の指示で復元した。
+# 復元の理由は利用者の言葉で「帯があるのはスニーカーのみだから、スニーカーに
+# 絞り込みを行った際に帯で表示しなければ非常に使いにくい」。
+#
+# 2026-12-07 に消したときの理由は2つあり、どちらも復元のときに対処した。
+# ここはその対処が消えていないかを見る（＝また消される理由を作らない）。
+#   1. 「列の途中に横長の帯が挟まって並びが断ち切られる」
+#      → カード/帯 のトグルを戻した。#views と setView が要る
+#   2. 「件数表示とタイルの数が合わない（19,264 対 17,434）」
+#      → 件数は商品の実数 pageItems.length のまま（それは正しかった）。
+#        タイルを数える pageGroups.length にすり替えてはいけない。
+#        代わりに #band-note で畳んだ内訳を併記する
+ui = read("catalog-ui.js")
+flat_ui = ui.replace(" ", "")
+bad = []
+for fn in ("makeModelGroupCard", "buildPageGroups", "bandSummary",
+           "buildViewBar", "setView", "restoreView"):
+    if ("function %s(" % fn) not in ui:
+        bad.append("%s が無い" % fn)
+if "VIEWS={" not in flat_ui:
+    bad.append("VIEWS の定義が無い")
+if "DEFAULT_VIEW='groups'" not in flat_ui:
+    bad.append("既定が帯(groups)でない")
+if "pdra_view" not in ui:
+    bad.append("選んだ並べ方を localStorage に残していない")
+# appendPage はタイルを pageGroups から出す（pageItems から出すと帯が消える）
+m = re.search(r"^function appendPage\(grid\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("appendPage が無い")
+elif "pageGroups.slice" not in m.group(1).replace(" ", ""):
+    bad.append("appendPage が pageGroups を並べていない（帯が出ない）")
+# applyFilters: viewMode で pageGroups を作り、件数は pageItems の数を出す
+m = re.search(r"^function applyFilters\(\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("applyFilters が無い")
+else:
+    b = m.group(1).replace(" ", "")
+    if "viewMode==='groups'?buildPageGroups" not in b:
+        bad.append("applyFilters が viewMode を見て帯を作っていない")
+    if "count').textContent=pageItems.length" not in b:
+        bad.append("件数が商品の実数(pageItems.length)でない")
+    if "pageGroups.length.toLocaleString()" in b:
+        bad.append("件数がタイルの数(pageGroups.length)になっている")
+    if "band-note" not in b or "bandSummary" not in b:
+        bad.append("帯で畳んだ内訳(#band-note)を出していない")
+# トグルと併記欄の受け皿が両ページにあるか
+for pg in ("index.html", "catalog.html"):
+    h = read(pg)
+    if 'id="views"' not in h:
+        bad.append("%s に カード/帯 のトグル(#views)が無い" % pg)
+    if 'id="band-note"' not in h:
+        bad.append("%s に #band-note が無い" % pg)
+if bad:
+    ng("モデル別の帯: %s" % "・".join(bad))
+else:
+    ok("モデル別の帯 — トグルあり・件数は商品の実数・畳んだ内訳を併記")
 
 
 # ───────────────────────────────────────────────
