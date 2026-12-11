@@ -299,7 +299,11 @@ a{color:inherit;text-decoration:none}
      高さ40px・角丸10px は uufinds の順位タブ（.qcfinds-mobile-rank-tab）の
      実測値で、.chip のスマホ指定と同じ。 */
   .tabrow{gap:calc(8 * var(--ui-unit,1px));padding-bottom:calc(10 * var(--ui-unit,1px))}
-  .chips{padding-bottom:0}
+  /* 右端で切れるのが「まだ続く」に見えるように薄くする。付けないと
+     絞り込みボタンの手前で文字が途中で切れて、壊れて見える。 */
+  .chips{padding-bottom:0;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - calc(18 * var(--ui-unit,1px))),transparent);
+    mask-image:linear-gradient(to right,#000 calc(100% - calc(18 * var(--ui-unit,1px))),transparent)}
   .filt-btn{display:inline-flex;align-items:center;gap:calc(5 * var(--ui-unit,1px));flex:0 0 auto;appearance:none;
     font:inherit;font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;height:calc(40 * var(--ui-unit,1px));padding:0 calc(11 * var(--ui-unit,1px));cursor:pointer;
     border:1px solid var(--border2);border-radius:calc(10 * var(--ui-unit,1px));background:var(--s1);
