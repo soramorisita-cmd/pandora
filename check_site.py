@@ -165,27 +165,48 @@ for p in ("index.html", "catalog.html"):
         ng("%s にリセットボタンが無い" % p)
 
 # catalog-ui.js が読む要素が両ページに在るか。
-# 共有JSは document.getElementById('x').value のように受け取った物を
-# そのまま使う。部品を1つ消して JS 側を直し忘れると、そこで TypeError に
-# なって一覧が丸ごと白くなる。CONTROLS は「在るべき部品」の表で、消した
-# 部品は表からも外すので、この検査が「JS と markup の食い違い」を見る側。
-# 2026-12-08 に価格（p1/p2）と QC枚数（qc）を消したときに入れた。
+# 共有JSは document.getElementById('x').value のようにそのまま使うことが
+# あり、部品を1つ消して JS 側を直し忘れるとそこで TypeError になって
+# 一覧が丸ごと白くなる。2026-12-08 に価格（p1/p2）と QC枚数（qc）を
+# 消したときに入れた検査。
+#
+# 2026-12-11 に「使い方で分ける」形に変えた。スマホの絞り込み引き出し
+# （filt-btn / bar-rest / sheet-ov / filt-badge / filt-n）は catalog.html
+# だけの部品で、index.html は .drawer の別実装を持っている。以前の形は
+# 「JS が読む id は両ページに在れ」だったので、片方だけの部品を足すと
+# 必ず落ちた。免除の一覧を手で持つと今度は本当の抜けも免除してしまう。
+#
+# そこで JS の書き方から機械的に決める:
+#   getElementById('x'). と直に点を続けている  → 無いと即 TypeError。両方に必須
+#   いったん変数に受けている                   → 門番を書けるので片方でよい
+# 直に点を続けている 8 個（br/ch/chips/count/grid/se/search/so）は今も
+# 両ページに在るので、この変更で緩むものは無い。変数に受けた側も、
+# どちらのページにも無ければ綴り間違いとして落とす。
+# 門番そのものは (c4) で関数ごとに見ている。
 MADE_BY_JS = {"load-more-wrap"}   # JS が自分で作る。無くて当たり前
 if os.path.exists("catalog-ui.js"):
     js = read("catalog-ui.js")
     js = re.sub(r"/\*[\s\S]*?\*/", " ", js)
     js = re.sub(r"(?m)//.*$", "", js)
-    used = sorted(set(re.findall(r"getElementById\('([^']+)'\)", js)) - MADE_BY_JS)
-    for p in ("index.html", "catalog.html"):
-        if not os.path.exists(p):
-            continue
-        s = read(p)
-        gone = [i for i in used if ('id="%s"' % i) not in s]
+    every = set(re.findall(r"getElementById\('([^']+)'\)", js)) - MADE_BY_JS
+    direct = set(re.findall(r"getElementById\('([^']+)'\)\s*\.", js)) - MADE_BY_JS
+    stored = sorted(every - direct)
+    pages = {p: read(p) for p in ("index.html", "catalog.html") if os.path.exists(p)}
+    for p, s in pages.items():
+        gone = [i for i in sorted(direct) if ('id="%s"' % i) not in s]
         if gone:
-            ng("catalog-ui.js が読む要素が %s に無い: %s（消すなら JS も直す）"
+            ng("catalog-ui.js が直に使う要素が %s に無い: %s（消すなら JS も直す）"
                % (p, "・".join(gone)))
         else:
-            ok("%s — catalog-ui.js が読む %d 個の要素はすべて在る" % (p, len(used)))
+            ok("%s — catalog-ui.js が直に使う %d 個の要素はすべて在る"
+               % (p, len(direct)))
+    nowhere = [i for i in stored
+               if not any(('id="%s"' % i) in s for s in pages.values())]
+    if nowhere:
+        ng("catalog-ui.js が探す要素がどのページにも無い: %s（綴り違いか消し忘れ）"
+           % "・".join(nowhere))
+    else:
+        ok("変数に受けている %d 個も、少なくとも片方のページに在る" % len(stored))
 
 
 # ───────────────────────────────────────────────
@@ -771,6 +792,112 @@ if bad:
     ng("新着とモードの関係: %s" % "・".join(bad))
 else:
     ok("新着はコスパ側の商品（迂回なし・新着はコスパ開始・品質優先には混ぜない）")
+
+# (c4) スマホで画面に貼り付く高さ。2026-12-11。
+#      headless Chrome（node measure_ui.mjs）で 390x844 を実測したら、
+#      catalog.html の <header> は 422.5px ＝ 画面の 51% を占めていて、
+#      header 全体が position:sticky なので scrollY 0/300/900/2000 の
+#      どこでも半分覆われたまま、同時に見えるカードは3〜4枚だった。
+#      内訳は .top 160px（ロゴ・件数・hnav・検索が4行に折り返す）＋
+#      chips 46.5px ＋ .bar 215px。
+#      uufinds のスマホで貼り付くのはヘッダー70px と順位タブ1行40px の
+#      2つだけ（110px ＝ 13%）。2026-12-08 の index.html の注記に
+#      「chips を .bar と別の要素に分ける必要がある（マークアップの変更）」と
+#      書いて先送りしてあった分を実施して 165px（20%）・カード6枚にした。
+#      ここで見るのは「元に戻らないこと」。実際の寸法は measure_ui.mjs が測る。
+cat_html = read("catalog.html")
+
+
+def _media(src, cond="max-width:767.98px"):
+    """@media(cond){...} の中身をつないで返す。入れ子の } を数える。"""
+    out = []
+    for m in re.finditer(r"@media\(%s\)\{" % re.escape(cond), src):
+        i = m.end() - 1
+        d = 0
+        j = i
+        while j < len(src):
+            if src[j] == "{":
+                d += 1
+            elif src[j] == "}":
+                d -= 1
+                if d == 0:
+                    break
+            j += 1
+        out.append(src[m.end():j])
+    return chr(10).join(out)
+
+
+bad = []
+cmob = _media(cat_html)
+if "flex-wrap:nowrap" not in cmob:
+    bad.append(".top がスマホで1行に収まっていない")
+if "height:calc(70 " not in cmob:
+    bad.append("1行目が 70px でない（uufinds の実測値）")
+# 引き出しは閉じているとき display:none、開いても position:fixed なので
+# <header> の高さに足されない。static に戻すと開いた瞬間に画面が埋まる。
+if ".bar-rest{display:none}" not in cmob:
+    bad.append("絞り込みがスマホで畳まれていない")
+m = re.search(r"\.bar-rest\.open\{([^}]*)\}", cmob)
+if not m:
+    bad.append(".bar-rest.open が無い")
+elif "position:fixed" not in m.group(1):
+    bad.append("引き出しが position:fixed でない（開くと貼り付く高さが増える）")
+# モードと 帯/すべて は引き出しに入れない。2026-12-11 に利用者の指示で
+# 戻した帯の切り替えがここにあるので、隠すと戻した意味が薄れる。
+m = re.search(r'<div class="bar-primary">([\s\S]*?)</div>\s*<!--', cat_html)
+if not m:
+    bad.append(".bar-primary が無い")
+elif 'id="modes"' not in m.group(1) or 'id="views"' not in m.group(1):
+    bad.append("モードか 帯/すべて が .bar-primary の外に出た（スマホで隠れる）")
+m = re.search(r'<div class="bar-rest" id="bar-rest">([\s\S]*?)\n      </div>', cat_html)
+if m and ('id="modes"' in m.group(1) or 'id="views"' in m.group(1)):
+    bad.append("モードか 帯/すべて が引き出しの中に入った（スマホで隠れる）")
+# モードの説明は <header> の外に置く。中に戻すと貼り付いて 46px 食う。
+head = cat_html[cat_html.index("<header>"):cat_html.index("</header>")]
+if 'id="mode-hint"' in head:
+    bad.append("モードの説明が <header> の中に戻っている（貼り付いて 46px 食う）")
+if 'id="mode-hint"' not in cat_html:
+    bad.append("モードの説明が無くなっている")
+# PC には絞り込みボタンも覆いも出さない。
+if not re.search(r"\.filt-btn,\.sheet-ov,\.sheet-head\{display:none\}", cat_html):
+    bad.append("絞り込みボタン／覆いを PC で消す指定が無い")
+if "display:inline-flex" not in cmob:
+    bad.append("絞り込みボタンがスマホで出ない")
+# 段の順番。これが実際のつまずき: 767.98px のブロックを既存の
+# @media(max-width:680px)（.top{flex-wrap:wrap} を含む）より前に置いたため、
+# 390px では 680px 側が勝って1行にならなかった。
+iwrap = cat_html.find(".top{flex-wrap:wrap")
+imine = cat_html.find(".top{flex-wrap:nowrap")
+if iwrap < 0 or imine < 0:
+    bad.append("段の順番を確かめられない（.top の折り返し指定が見つからない）")
+elif imine < iwrap:
+    bad.append("スマホの1行指定が .top{flex-wrap:wrap より前にある"
+               "（後ろの指定が勝つので390pxで1行にならない）")
+# JS。index.html は #filt-btn を持たない別実装なので、門番が要る。
+m = re.search(r"^function applyFilters\(\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("applyFilters が無い")
+elif m.group(1).count("syncFilterBtn()") < 2:
+    bad.append("applyFilters が syncFilterBtn を呼んでいない"
+               "（0件で抜ける枝も含めて2箇所。件数がボタンに出ない）")
+m = re.search(r"^function toggleFilterSheet\(open\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("toggleFilterSheet が無い")
+elif "return;" not in m.group(1).split(chr(10))[3]:
+    bad.append("toggleFilterSheet に門番が無い（index.html で落ちる）")
+m = re.search(r"^function syncFilterBtn\(\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("syncFilterBtn が無い")
+else:
+    body = m.group(1)
+    if "if(!b)return;" not in body.replace(" ", ""):
+        bad.append("syncFilterBtn に門番が無い（index.html で落ちる）")
+    if "pageItems.length" not in body:
+        bad.append("ボタンに出る件数が商品の実数でない")
+if bad:
+    ng("スマホの貼り付き: %s" % "・".join(bad))
+else:
+    ok("スマホで貼り付くのは1〜3行目だけ（絞り込みは引き出し・モードと帯は出したまま）")
 
 # (d) ブランド欄が選びやすくなっているか（116件を名前順に並べるだけだと辛い）
 m = re.search(r"^function buildBrandSel\(\)\{(.*?)^\}", ui, re.M | re.S)

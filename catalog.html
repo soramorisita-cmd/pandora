@@ -94,6 +94,7 @@ select{max-width:calc(190 * var(--ui-unit,1px))}
 .rst{margin-left:auto;background:none;border:0;color:var(--accent);cursor:pointer;font-size:max(13px,calc(13 * var(--ui-unit,1px)));font-family:inherit;padding:calc(6 * var(--ui-unit,1px))}
 .rst:hover{text-decoration:underline}
 
+
 /* ==PANDORA:CARD:BEGIN== 機械が書き込む。手で触らない */
 
 .gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
@@ -249,6 +250,97 @@ a{color:inherit;text-decoration:none}
   select{max-width:46vw}
   .num{width:calc(66 * var(--ui-unit,1px))}
 }
+/* ── タブ列の殻と、絞り込みの引き出し ──────────────────
+   2026-12-11。headless Chrome で 390×844 を実測したところ、catalog.html の
+   <header> は高さ 422.5px ＝ 画面の 51% を占めていた。内訳は
+   .top 160px（ロゴ・件数・hnav・検索が4行に折り返す）＋ chips 46.5px ＋
+   .bar 215px（モード・帯・選択4つ・リセットが折り返す）。
+   さらに header 全体が position:sticky なので、どこまでスクロールしても
+   半分が覆われたままで、同時に見える商品カードは 3〜4枚しかなかった
+   （scrollY 0 / 300 / 900 / 2000 のどこでも貼り付き高 422.5px）。
+   これは 2026-12-08 に利用者が言った「スマホでスクロールすると絞り込み
+   項目までついてくる」そのもの。あのときは生成ページの .browse だけを
+   直し、catalog.html は index.html の注記に
+   「uufinds と同じ『1行だけ貼り付ける』には chips を .bar と別の要素に
+     分ける必要がある（マークアップの変更）ので、ここでは追従を外す」
+   と書いて先送りしてあった。その先送り分をここで実施する。
+
+   uufinds のスマホで画面に貼り付くのは2つだけ（ヘッダー70px と
+   順位タブ1行 40px、合わせて 110px ＝ 844px の 13%）。
+
+   PC は変えない。.filt-btn / .sheet-ov / .sheet-head は display:none で、
+   .bar-primary と .bar-rest は中身を素通しする flex なので、1430px では
+   今までと同じ並びのまま1行に収まる。 */
+.tabrow{display:flex;align-items:center;gap:calc(10 * var(--ui-unit,1px))}
+.chips{flex:1 1 0;min-width:0}
+.filt-btn,.sheet-ov,.sheet-head{display:none}
+.bar-primary,.bar-rest{display:flex;flex-wrap:wrap;align-items:center;gap:calc(9 * var(--ui-unit,1px))}
+.bar-rest{flex:1 1 auto}
+
+@media(max-width:767.98px){
+  /* 1行目は 70px の1行に収める。uufinds のスマホヘッダーは
+     高さ70px / 左右12px / 間10px / grid 3列
+     （ハンバーガー20px・検索 minmax(0,1fr)・右のアイコン auto）。
+     PANDORA に引き出しメニューは無いので ロゴ / 検索 / 人気 / 配色 の4つ。
+     件数（.cnt）は入らないので絞り込みボタンの脇（#filt-n）へ移す。
+     hnav の文字リンクを隠すのは index.html が ≤900px で .nav-right を
+     隠しているのと同じ扱いで、「人気」だけ残す。 */
+  .top{flex-wrap:nowrap;height:calc(70 * var(--ui-unit,1px));padding:0;gap:calc(8 * var(--ui-unit,1px))}
+  .logo{flex:0 0 auto;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
+  /* 680px の指定が .search{order:3;flex-basis:100%} で検索欄を次の行へ
+     送っているので、order と flex を取り消して1行目に戻す。 */
+  .search{order:0;flex:1 1 0;min-width:0;padding:calc(9 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px))}
+  .cnt{display:none}
+  .hnav{flex:0 0 auto;gap:0}
+  .hnav a{display:none}
+  .hnav a.hn-mob{display:inline-block;font-size:max(12px,calc(12 * var(--ui-unit,1px)));padding:calc(6 * var(--ui-unit,1px)) calc(6 * var(--ui-unit,1px))}
+
+  /* 2行目。chips は横スクロールのまま、絞り込みは右端に貼り付く。
+     高さ40px・角丸10px は uufinds の順位タブ（.qcfinds-mobile-rank-tab）の
+     実測値で、.chip のスマホ指定と同じ。 */
+  .tabrow{gap:calc(8 * var(--ui-unit,1px));padding-bottom:calc(10 * var(--ui-unit,1px))}
+  .chips{padding-bottom:0}
+  .filt-btn{display:inline-flex;align-items:center;gap:calc(5 * var(--ui-unit,1px));flex:0 0 auto;appearance:none;
+    font:inherit;font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;height:calc(40 * var(--ui-unit,1px));padding:0 calc(11 * var(--ui-unit,1px));cursor:pointer;
+    border:1px solid var(--border2);border-radius:calc(10 * var(--ui-unit,1px));background:var(--s1);
+    color:var(--accent);white-space:nowrap}
+  .filt-btn[aria-expanded=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .filt-n{font-weight:400;font-size:max(11px,calc(11 * var(--ui-unit,1px)));color:var(--muted);margin-left:calc(2 * var(--ui-unit,1px))}
+  /* 絞り込みが効いている数。閉じていると中身が見えないので、ここに出さないと
+     「なぜ件数が少ないのか」が分からなくなる。0 のときは空にする。 */
+  .filt-badge:empty{display:none}
+  .filt-badge{min-width:calc(16 * var(--ui-unit,1px));height:calc(16 * var(--ui-unit,1px));
+    display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
+    background:var(--accent);color:var(--on-accent);
+    font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;
+    padding:0 calc(4 * var(--ui-unit,1px))}
+  .filt-btn[aria-expanded=true] .filt-badge{background:var(--on-accent);color:var(--accent)}
+  .filt-btn[aria-expanded=true] .filt-n{color:var(--on-accent)}
+  /* 絞り込みが効いているときは閉じていても分かるようにする。
+     引き出しの中は見えないので、ここで示さないと「なぜ件数が少ないのか」が
+     分からなくなる。 */
+  .filt-btn.has-filter{border-color:var(--accent);background:var(--accent-soft)}
+
+  /* 3行目はモードと 帯/すべて。ここは引き出しに入れない。 */
+  .bar{padding-bottom:calc(10 * var(--ui-unit,1px));gap:calc(8 * var(--ui-unit,1px))}
+  .bar-primary{gap:calc(8 * var(--ui-unit,1px))}
+
+  /* 引き出し（下から出るシート）。position:fixed なので header の高さには
+     足されない。開いている間も貼り付く高さは 1〜3行目のままになる。 */
+  .bar-rest{display:none}
+  .bar-rest.open{display:flex;flex-direction:column;align-items:stretch;gap:calc(12 * var(--ui-unit,1px));
+    position:fixed;left:0;right:0;bottom:0;z-index:2;max-height:78vh;overflow-y:auto;
+    overscroll-behavior:contain;padding:calc(16 * var(--ui-unit,1px)) calc(16 * var(--ui-unit,1px)) calc(24 * var(--ui-unit,1px));background:var(--s1);
+    border-radius:calc(16 * var(--ui-unit,1px)) calc(16 * var(--ui-unit,1px)) 0 0;box-shadow:0 calc(-4 * var(--ui-unit,1px)) calc(24 * var(--ui-unit,1px)) rgba(0,0,0,.18)}
+  .bar-rest.open label{justify-content:space-between;gap:calc(12 * var(--ui-unit,1px))}
+  .bar-rest.open select{flex:1 1 0;min-width:0;max-width:none;height:calc(40 * var(--ui-unit,1px));border-radius:calc(10 * var(--ui-unit,1px))}
+  .bar-rest.open .rst{margin-left:0;align-self:center;padding:calc(10 * var(--ui-unit,1px))}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;
+    font-size:max(14px,calc(15 * var(--ui-unit,1px)));font-weight:800;color:var(--text)}
+  .sheet-x{appearance:none;font:inherit;font-size:max(14px,calc(22 * var(--ui-unit,1px)));line-height:1;border:0;background:none;
+    color:var(--muted);cursor:pointer;padding:calc(4 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px))}
+  .sheet-ov.open{display:block;position:fixed;inset:0;z-index:1;background:rgba(0,0,0,.45)}
+}
 </style>
 </head>
 <body>
@@ -265,7 +357,7 @@ a{color:inherit;text-decoration:none}
       </div>
       <div class="cnt"><strong id="count">0</strong> 件<span class="band-note" id="band-note"></span></div>
       <nav class="hnav">
-        <a href="/popular/">人気</a>
+        <a href="/popular/" class="hn-mob">人気</a>
         <a href="/luxury/" class="gold">LUXURY</a>
         <a href="/search">検索</a>
         <a href="/tools">ツール</a>
@@ -273,28 +365,52 @@ a{color:inherit;text-decoration:none}
       </nav>
     </div>
     <div class="hint" id="catalog-search-hint">購入リンクを検出しました。Enter で Oopbuy の商品ページを開きます</div>
-    <div class="chips" id="chips"></div>
+    <!-- uufinds のスマホは .qcfinds-mobile-rank-tabs-shell =
+         「横スクロールするタブ列 + 脇の固定要素」の形。それに合わせて
+         chips を殻で包み、右端に絞り込みボタンを置く。PC ではボタンが
+         display:none なので、殻は子1つの flex ＝ 今までの chips と同じ。 -->
+    <div class="tabrow">
+      <div class="chips" id="chips"></div>
+      <button class="filt-btn" id="filt-btn" type="button" aria-expanded="false"
+              aria-controls="bar-rest" onclick="toggleFilterSheet()">絞り込み<span class="filt-badge" id="filt-badge"></span><span class="filt-n" id="filt-n"></span></button>
+    </div>
     <div class="bar">
-      <div class="modes" id="modes" role="group" aria-label="並べ方のモード"></div>
-      <div class="views" id="views" role="group" aria-label="並べ方（カード / 帯）"></div>
-      <label>ブランド <select id="br"><option value="">すべて</option></select></label>
-      <label>仕入先 <select id="ch">
-        <option value="">すべて</option><option value="w">Weidian</option>
-        <option value="t">Taobao</option><option value="m">Tmall</option>
-        <option value="a">1688</option></select></label>
-      <label>セラー <select id="se"><option value="">すべて</option></select></label>
-      <label>並び <select id="so">
-        <option value="default">モードの順</option>
-        <option value="qc">QC写真が多い順</option>
-        <option value="pa">価格が安い順</option>
-        <option value="pd">価格が高い順</option>
-        <option value="nw">新着順</option>
-        <option value="rd">ランダム</option></select></label>
-      <button class="rst" id="rst" onclick="resetFilters()">条件をリセット</button>
-      <p class="mode-hint" id="mode-hint"></p>
+      <!-- スマホでも出しておくもの。モードと 帯/すべて は絞り込みではなく
+           「商品の出し方」そのもので、2026-12-11 に利用者が戻した帯の
+           切り替えがここにある。引き出しの中に隠すと戻した意味が薄れる。 -->
+      <div class="bar-primary">
+        <div class="modes" id="modes" role="group" aria-label="並べ方のモード"></div>
+        <div class="views" id="views" role="group" aria-label="並べ方（カード / 帯）"></div>
+      </div>
+      <!-- スマホでは引き出し（下から出るシート）に入るもの。 -->
+      <div class="bar-rest" id="bar-rest">
+        <p class="sheet-head">絞り込み<button class="sheet-x" type="button"
+           onclick="toggleFilterSheet(false)" aria-label="絞り込みを閉じる">×</button></p>
+        <label>ブランド <select id="br"><option value="">すべて</option></select></label>
+        <label>仕入先 <select id="ch">
+          <option value="">すべて</option><option value="w">Weidian</option>
+          <option value="t">Taobao</option><option value="m">Tmall</option>
+          <option value="a">1688</option></select></label>
+        <label>セラー <select id="se"><option value="">すべて</option></select></label>
+        <label>並び <select id="so">
+          <option value="default">モードの順</option>
+          <option value="qc">QC写真が多い順</option>
+          <option value="pa">価格が安い順</option>
+          <option value="pd">価格が高い順</option>
+          <option value="nw">新着順</option>
+          <option value="rd">ランダム</option></select></label>
+        <button class="rst" id="rst" onclick="resetFilters()">条件をリセット</button>
+      </div>
     </div>
   </div>
+  <!-- 覆い。position:fixed の入れ物は header（sticky は包含ブロックを作らない）。
+       header と同じ重ね合わせ文脈に置くので、シートが覆いの上に来る。 -->
+  <div class="sheet-ov" id="sheet-ov" onclick="toggleFilterSheet(false)"></div>
 </header>
+<!-- モードの説明。<header> の中だと貼り付いたままになり、390px では
+     46px（画面の5%）を常に食う。読み終われば用済みの文なので外に出して
+     スクロールで流れるようにする。 -->
+<div class="wrap"><p class="mode-hint" id="mode-hint"></p></div>
 
 <input type="hidden" id="search" value="">
 

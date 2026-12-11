@@ -1,0 +1,303 @@
+/* 画面の寸法を実際に測る。依存ゼロ（Node 26 の組み込み WebSocket と
+   インストール済みの Chrome だけ）。
+
+       node measure_ui.mjs            # preview.py を自分で起こして測る
+       node measure_ui.mjs http://localhost:8777
+       node measure_ui.mjs --json     # 数値だけ出す
+
+   なぜ要るか:
+     check_site.py はファイルの中身を見る検査で、「画面のどこに何px で
+     出るか」は見られない。そのため 2026-12-08 に「uufinds のスマホの
+     実測どおり」と7項目を通したまま、catalog.html のヘッダーが 390px で
+     422.5px（画面の 51%）を占め、header 全体が sticky なのでスクロール
+     しても半分覆われたままで、同時に見える商品カードが3〜4枚しか無い、
+     という状態を3日間見落とした。CSS の文字列は実測値どおりでも、
+     折り返しと貼り付きの結果は測らないと分からない。
+
+   Chrome が無ければ「測れない」と言って exit 0 で終わる（CI で落とさない）。
+   寸法の約束を破ったときだけ exit 1。 */
+
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const JSON_ONLY = process.argv.includes('--json');
+const ARG_URL = process.argv.slice(2).find(a => a.startsWith('http'));
+
+/* ── Chrome を見つける ── */
+function findChrome() {
+  if (process.env.CHROME && existsSync(process.env.CHROME)) return process.env.CHROME;
+  const cand = [
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    process.env.LOCALAPPDATA + '/Google/Chrome/Application/chrome.exe',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+  ].filter(Boolean);
+  return cand.find(p => { try { return existsSync(p); } catch { return false; } }) || null;
+}
+
+/* ── 最小の CDP ── */
+class Page {
+  constructor(t) {
+    this.t = t; this.id = 0; this.pending = new Map(); this.seen = [];
+    this.ready = new Promise((res, rej) => {
+      this.ws = new WebSocket(t.webSocketDebuggerUrl);
+      this.ws.onopen = res;
+      this.ws.onerror = e => rej(new Error('ws: ' + e.message));
+      this.ws.onmessage = m => {
+        const msg = JSON.parse(m.data);
+        if (msg.id === undefined) { this.seen.push(msg.method); return; }
+        const p = this.pending.get(msg.id);
+        if (!p) return;
+        this.pending.delete(msg.id);
+        msg.error ? p.rej(new Error(JSON.stringify(msg.error))) : p.res(msg.result);
+      };
+    });
+  }
+  async send(method, params = {}) {
+    await this.ready;
+    const id = ++this.id;
+    return new Promise((res, rej) => {
+      this.pending.set(id, { res, rej });
+      this.ws.send(JSON.stringify({ id, method, params }));
+    });
+  }
+  async viewport(w, h, mobile) {
+    await this.send('Emulation.setDeviceMetricsOverride',
+      { width: w, height: h, deviceScaleFactor: 2, mobile });
+  }
+  async goto(url) {
+    await this.send('Page.enable');
+    await this.send('Runtime.enable');
+    this.seen.length = 0;
+    await this.send('Page.navigate', { url });
+    for (let i = 0; i < 300; i++) {
+      if (this.seen.includes('Page.loadEventFired')) break;
+      await new Promise(r => setTimeout(r, 100));
+    }
+  }
+  async eval(expr) {
+    const r = await this.send('Runtime.evaluate',
+      { expression: expr, returnByValue: true, awaitPromise: true });
+    if (r.exceptionDetails) {
+      throw new Error('page: ' + (r.exceptionDetails.exception?.description
+        || r.exceptionDetails.text));
+    }
+    return r.result.value;
+  }
+  async waitFor(expr, ms = 40000) {
+    const t0 = Date.now();
+    for (;;) {
+      if (await this.eval('!!(' + expr + ')')) return;
+      if (Date.now() - t0 > ms) throw new Error('timeout: ' + expr);
+      await new Promise(r => setTimeout(r, 120));
+    }
+  }
+  close() { try { this.ws.close(); } catch {} }
+}
+
+/* ── 判定 ── */
+const fails = [];
+const say = (okk, name, got) => {
+  if (!okk) fails.push(name + '（' + got + '）');
+  if (!JSON_ONLY) console.log('  ' + (okk ? 'OK  ' : 'NG  ') + name + ' : ' + got);
+};
+
+/* 画面の上に貼り付いている高さと、同時に見えるカードの枚数。
+   「貼り付き」は position:fixed/sticky で top<=0 の要素の下端の最大。 */
+const PROBE = `(() => {
+  const stuck = [...document.querySelectorAll('body *')].filter(e => {
+    const c = getComputedStyle(e);
+    return c.position === 'sticky' || c.position === 'fixed';
+  }).map(e => {
+    const r = e.getBoundingClientRect();
+    return { name: e.tagName.toLowerCase() + (e.id ? '#' + e.id : ''),
+             h: +r.height.toFixed(1), top: +r.top.toFixed(1) };
+  }).filter(x => x.h > 0 && x.top <= 0.5);
+  const cover = stuck.reduce((m, x) => Math.max(m, x.top + x.h), 0);
+  const cards = [...document.querySelectorAll('.card')].map(c => c.getBoundingClientRect());
+  const fb = document.getElementById('filt-btn');
+  return {
+    vw: innerWidth, vh: innerHeight,
+    stuck, cover: +cover.toFixed(1),
+    visible: cards.filter(r => r.bottom > cover && r.top < innerHeight).length,
+    overflowX: document.documentElement.scrollWidth - innerWidth,
+    filtBtn: fb ? getComputedStyle(fb).display : 'none',
+  };
+})()`;
+
+async function main() {
+  const chrome = findChrome();
+  if (!chrome) {
+    console.log('Chrome が見つからないので測れない（CHROME= で場所を渡せる）');
+    return 0;
+  }
+  let base = ARG_URL, server = null;
+  const port = 8899;
+  if (!base) {
+    base = 'http://localhost:' + port;
+    server = spawn('python', ['preview.py', String(port)],
+      { stdio: 'ignore', detached: false });
+    for (let i = 0; i < 60; i++) {
+      try { if ((await fetch(base + '/catalog')).ok) break; } catch {}
+      await new Promise(r => setTimeout(r, 250));
+    }
+  }
+  const prof = mkdtempSync(join(tmpdir(), 'pandora-ui-'));
+  const cport = 9411;
+  const proc = spawn(chrome, ['--headless=new', '--disable-gpu', '--no-first-run',
+    '--no-default-browser-check', '--remote-debugging-port=' + cport,
+    '--user-data-dir=' + prof, 'about:blank'], { stdio: 'ignore' });
+  const open = async url => {
+    const r = await fetch('http://127.0.0.1:' + cport + '/json/new?' +
+      encodeURIComponent(url), { method: 'PUT' });
+    return new Page(await r.json());
+  };
+  try {
+    for (let i = 0; i < 60; i++) {
+      try { await fetch('http://127.0.0.1:' + cport + '/json/version'); break; } catch {}
+      await new Promise(r => setTimeout(r, 250));
+    }
+    const out = {};
+
+    /* 1) /catalog をスマホで。ここが 2026-12-11 に直した面。
+          uufinds は 110px（ヘッダー70 + タブ1行40）。モードと 帯/すべて の
+          1行を足しているので PANDORA は 165px になる。200px を上限にする。 */
+    {
+      const p = await open('about:blank');
+      await p.viewport(390, 844, true);
+      await p.goto(base + '/catalog');
+      await p.waitFor("document.querySelectorAll('#grid .card').length>0");
+      const m = out.catalog390 = await p.eval(PROBE);
+      say(m.cover <= 200, '/catalog 390px の貼り付き高が 200px 以下', m.cover + 'px');
+      say(m.cover / m.vh < 0.28, '  画面に対する割合が 28% 未満',
+        (m.cover / m.vh * 100).toFixed(0) + '%');
+      /* 一番上では帯（畳んだ見出し 82px）が行を取ることがあるので、
+         枚数の約束はスクロール中の方で見る。ここでは「最初のカードが
+         画面の中に入っている」を見る。直す前は grid の開始が 432.5px
+         だった（画面の 51%）。 */
+      const gridTop = await p.eval(`(()=>{scrollTo(0,0);
+        return +document.querySelector('#grid').getBoundingClientRect().top.toFixed(1);})()`);
+      say(gridTop > 0 && gridTop < m.vh / 3,
+        '  商品の並びが画面の上から1/3以内に始まる（直す前は 432.5px）',
+        gridTop + 'px');
+      /* 枚数は既定の並びでは測らない。品質優先は毎回ランダム順（_r）で、
+         畳んだ帯（見出し 82px）が一番上の画面に何本来るかが毎回変わる。
+         同じ落とし穴に 2026-12-11 の午前にも落ちた（BUILD.md の
+         「並び順に依存する検査」）。枚数は下の「すべて」表示で測る。 */
+      say(m.overflowX <= 0, '  横にはみ出さない', m.overflowX + 'px');
+      say(m.filtBtn !== 'none', '  絞り込みボタンが出る', m.filtBtn);
+
+      /* スクロールしても貼り付き高が変わらない（header 全体が sticky だと
+         ここで一気に増える） */
+      const s = out.catalogScroll = await p.eval(`(async()=>{
+        const o=[];for(const y of [0,400,1200,2400]){scrollTo(0,y);
+        await new Promise(r=>setTimeout(r,200));
+        const m=${PROBE};o.push({y,cover:m.cover,visible:m.visible});}return o;})()`);
+      const worst = Math.max(...s.map(x => x.cover));
+      say(worst <= 200, '  スクロール中もずっと 200px 以下', worst + 'px');
+      say(s.every(x => x.cover === s[0].cover),
+        '  貼り付き高はどの位置でも同じ',
+        JSON.stringify(s.map(x => x.cover)));
+
+      /* 引き出しを開いても貼り付き高が増えない（position:fixed の約束） */
+      const sh = out.sheet = await p.eval(`(async()=>{
+        const hh=()=>+document.querySelector('header').getBoundingClientRect()
+                       .height.toFixed(1);
+        scrollTo(0,0);await new Promise(r=>setTimeout(r,150));
+        const before=hh();
+        document.getElementById('filt-btn').click();
+        await new Promise(r=>setTimeout(r,250));
+        const rest=document.getElementById('bar-rest');
+        const r=rest.getBoundingClientRect();
+        const el=document.elementFromPoint(r.x+r.width/2,r.y+20);
+        return {before,after:hh(),開いた:rest.classList.contains('open'),
+          位置:getComputedStyle(rest).position,
+          下から:+(innerHeight-r.bottom).toFixed(1),
+          覆いの上:!!(el&&rest.contains(el))};})()`);
+      say(sh.開いた, '  絞り込みが開く', String(sh.開いた));
+      say(sh.位置 === 'fixed', '  引き出しは position:fixed', sh.位置);
+      say(sh.after === sh.before, '  開いても header の高さが増えない',
+        sh.before + ' → ' + sh.after);
+      say(sh.下から === 0, '  引き出しは画面の下端に貼り付く', sh.下から + 'px');
+      say(sh.覆いの上, '  引き出しが覆いの上に出る', String(sh.覆いの上));
+      p.close();
+    }
+
+    /* 1b) 枚数の実測。「すべて」表示（帯を畳まない）に固定して測る。
+           直す前は貼り付きが 422.5px あったので、どこでも3〜4枚だった。 */
+    {
+      const p = await open('about:blank');
+      await p.viewport(390, 844, true);
+      await p.goto(base + '/catalog');
+      await p.eval("localStorage.setItem('pdra_view','flat')");
+      await p.goto(base + '/catalog');
+      await p.waitFor("document.querySelectorAll('#grid .card').length>0");
+      await p.waitFor("document.getElementById('bar-rest')!==null");
+      const m = out.flat390 = await p.eval(
+        `(()=>{scrollTo(0,0);const o=${PROBE};
+          o.view=document.querySelector('.view.on')?
+            document.querySelector('.view.on').textContent:'?';return o;})()`);
+      say(m.view === 'すべて', '「すべて」表示に固定できた', m.view);
+      /* 枚数は約束にしない。カードの高さが商品ごとに変わる（QC枚数と
+         重さの行は有る物と無い物がある）ので、画面に入る枚数は母集合次第。
+         約束は寸法の方（貼り付き165px・並びの開始217px）。ここは参考値。 */
+      const series = out.flatScroll = await p.eval(`(async()=>{
+        const o=[];for(const y of [0,400,1200,2400]){scrollTo(0,y);
+        await new Promise(r=>setTimeout(r,200));o.push(${PROBE}.visible);}
+        scrollTo(0,0);return o;})()`);
+      if (!JSON_ONLY) {
+        console.log('  --  参考: 画面に入る商品カード（y=0/400/1200/2400） : '
+          + JSON.stringify(series)
+          + ' 枚。直す前は貼り付きが 422.5px で [4,4,4,3] だった');
+      }
+      say(m.cover <= 200, '  「すべて」表示でも貼り付きは 200px 以下', m.cover + 'px');
+      p.close();
+    }
+
+    /* 2) /catalog を PC で。絞り込みボタンと覆いは出さない */
+    {
+      const p = await open('about:blank');
+      await p.viewport(1440, 900, false);
+      await p.goto(base + '/catalog');
+      await p.waitFor("document.querySelectorAll('#grid .card').length>0");
+      const m = out.catalog1440 = await p.eval(PROBE);
+      say(m.filtBtn === 'none', '/catalog 1440px では絞り込みボタンを出さない', m.filtBtn);
+      say(m.overflowX <= 0, '  横にはみ出さない', m.overflowX + 'px');
+      const cols = await p.eval(
+        "getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ').length");
+      say(cols === 5, '  固定5列（uufinds の実測）', cols + '列');
+      p.close();
+    }
+
+    /* 3) トップと生成ページ。こちらは 2026-12-08 から 71px のまま */
+    for (const [path, label] of [['/', 'トップ'], ['/category/SNEAKERS', '生成ページ']]) {
+      const p = await open('about:blank');
+      await p.viewport(390, 844, true);
+      await p.goto(base + path);
+      await p.waitFor("document.querySelectorAll('.card').length>0");
+      const m = out['m' + path] = await p.eval(PROBE);
+      say(m.cover <= 80, label + ' 390px の貼り付き高が 80px 以下（70px のヘッダー）',
+        m.cover + 'px');
+      say(m.overflowX <= 0, '  横にはみ出さない', m.overflowX + 'px');
+      p.close();
+    }
+
+    if (JSON_ONLY) console.log(JSON.stringify(out, null, 1));
+    return fails.length;
+  } finally {
+    try { proc.kill(); } catch {}
+    try { if (server) server.kill(); } catch {}
+    try { rmSync(prof, { recursive: true, force: true }); } catch {}
+  }
+}
+
+const bad = await main();
+if (!JSON_ONLY) {
+  console.log('');
+  console.log(bad ? '★ ' + bad + ' 件が約束を破っている' : 'すべて通った');
+  fails.forEach(f => console.log('   - ' + f));
+}
+process.exit(bad ? 1 : 0);

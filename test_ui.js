@@ -38,9 +38,21 @@ function makeDom() {
     classList: {
       _s: new Set(),
       add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); },
-      toggle(c, on) { on ? this._s.add(c) : this._s.delete(c); },
+      // 第2引数を省くと「裏返す」のが本来の挙動。省いた呼び方は帯の
+      // 開閉（makeModelGroupCard の header の click）が使っている。
+      toggle(c, on) {
+        const v = (on === undefined) ? !this._s.has(c) : !!on;
+        v ? this._s.add(c) : this._s.delete(c);
+        return v;
+      },
       contains(c) { return this._s.has(c); },
     },
+    // 属性。aria-expanded を読み書きするので要る（2026-12-11）
+    _a: {},
+    setAttribute(k, v) { this._a[k] = String(v); },
+    getAttribute(k) { return (k in this._a) ? this._a[k] : null; },
+    removeAttribute(k) { delete this._a[k]; },
+    hasAttribute(k) { return (k in this._a); },
     style: {}, dataset: {},
     addEventListener(ev, fn) { this._h[ev] = fn; },
     insertAdjacentHTML(_, h) { this.innerHTML += h; },
@@ -56,6 +68,12 @@ function makeDom() {
       createElement() { return mk('new'); },
       querySelector() { return mk('q'); },
       querySelectorAll() { return []; },
+      // 2026-12-11。Esc で絞り込みの引き出しを閉じるため wireUI が
+      // document に直接付ける。無いと wireUI がそこで落ちる。
+      _h: {},
+      addEventListener(ev, fn) { (this._h[ev] = this._h[ev] || []).push(fn); },
+      // テストから Esc を投げるため
+      fire(ev, obj) { (this._h[ev] || []).forEach(fn => fn(obj)); },
     },
   };
 }
@@ -117,6 +135,7 @@ globalThis.__T = {
   VIEWS, DEFAULT_VIEW, getView: () => viewMode,
   forceView: v => { viewMode = v; },
   getGroups: () => pageGroups,
+  sheetFilterCount, syncFilterBtn, toggleFilterSheet,
 };
 
 // build_static.py の split_products_json が data/cat/*.json を書くときに
@@ -846,6 +865,103 @@ async function main() {
     const b = T.bandSummary(T.getGroups());
     check('スニーカーで帯が出る', b.series > 0, 'true');
     check('  スニーカーの帯が畳む商品数は1,700件超', b.folded > 1700, 'true');
+  }
+
+  // ── 6c. スマホの絞り込み引き出し ──
+  // 2026-12-11。headless Chrome で 390x844 を実測したら catalog.html の
+  // <header> が 422.5px（画面の 51%）で、header 全体が sticky なので
+  // どこまでスクロールしても半分覆われ、同時に見えるカードは3〜4枚だった。
+  // 選択4つとリセットを下から出るシートへ移して 165px（20%）にした。
+  // 寸法は node measure_ui.mjs が測る。ここで見るのは状態の移り方。
+  {
+    const { dom, T } = loadPage('catalog.html', '');
+    await T.init();
+    const get = id => dom.document.getElementById(id);
+    const btn = get('filt-btn'), rest = get('bar-rest'),
+          ov = get('sheet-ov'), n = get('filt-n'), badge = get('filt-badge');
+
+    check('はじめは閉じている', rest.classList.contains('open'), 'false');
+    // モックは HTML を解析しないので、初期値はファイルで見る
+    check('  markup の初期値が aria-expanded="false"',
+      fs.readFileSync('catalog.html', 'utf8')
+        .includes('aria-expanded="false"'), 'true');
+    // 件数（.cnt）はスマホの1行目に入らないので隠してある。その代わりに
+    // ボタンへ商品の実数を出す。ここが空だと件数がどこにも出なくなる。
+    check('  ボタンに件数が入る', n.textContent,
+      '· ' + T.getFiltered().length.toLocaleString());
+    check('  絞り込み0件ならバッジは空', badge.textContent, '');
+    check('  絞り込み0件なら has-filter が付かない',
+      btn.classList.contains('has-filter'), 'false');
+
+    T.toggleFilterSheet();
+    check('押すと開く', rest.classList.contains('open'), 'true');
+    check('  覆いも出る', ov.classList.contains('open'), 'true');
+    check('  aria-expanded が true', btn.getAttribute('aria-expanded'), 'true');
+
+    T.toggleFilterSheet();
+    check('もう一度押すと閉じる', rest.classList.contains('open'), 'false');
+    check('  覆いも消える', ov.classList.contains('open'), 'false');
+
+    T.toggleFilterSheet(true);
+    T.toggleFilterSheet(false);
+    check('false を渡すと必ず閉じる', rest.classList.contains('open'), 'false');
+
+    // Esc で閉じる（wireUI が document に付けた handler を直に呼ぶ）
+    T.toggleFilterSheet(true);
+    dom.document.fire('keydown', { key: 'Escape' });
+    check('Esc で閉じる', rest.classList.contains('open'), 'false');
+    T.toggleFilterSheet(true);
+    dom.document.fire('keydown', { key: 'a' });
+    check('  Esc 以外では閉じない', rest.classList.contains('open'), 'true');
+    T.toggleFilterSheet(false);
+
+    // 数えるのは「引き出しの中にあって、閉じていると見えない条件」だけ。
+    // カテゴリと検索語は外に出したままなので数えない。ここを取り違えると
+    // 「絞り込んでいないのにバッジが出る」ことになる。
+    check('はじめの絞り込み数は0', T.sheetFilterCount(), 0);
+    dom.els.ch.value = 'w';
+    T.applyFilters();
+    check('仕入先を選ぶと1', T.sheetFilterCount(), 1);
+    check('  バッジに 1 が出る', badge.textContent, '1');
+    check('  has-filter が付く', btn.classList.contains('has-filter'), 'true');
+    check('  件数も減る', Number(n.textContent.replace(/[^0-9]/g, ''))
+      < T.getALL().length, 'true');
+    dom.els.so.value = 'pa';
+    T.applyFilters();
+    check('並びも数える', T.sheetFilterCount(), 2);
+    dom.els.so.value = 'default';
+    dom.els.ch.value = '';
+    T.applyFilters();
+    check('戻すと0', T.sheetFilterCount(), 0);
+    check('  バッジも空に戻る', badge.textContent, '');
+
+    // カテゴリは引き出しの外にあるので数えない
+    T.pickCat('SNEAKERS');
+    check('カテゴリは数えない（外に出してある）', T.sheetFilterCount(), 0);
+
+    // リセットは引き出しを閉じる（開いたまま条件が消えると何が起きたか
+    // 分からない）
+    T.toggleFilterSheet(true);
+    T.resetFilters();
+    check('リセットで引き出しが閉じる', rest.classList.contains('open'), 'false');
+  }
+
+  // ── 6d. index.html では何もしない ──
+  // catalog-ui.js は index.html にも読まれる。あちらは .drawer の別実装で
+  // #filt-btn を持たないので、上の3つは「何もしない」のが正しい。
+  // 門番を外すと index.html の一覧が丸ごと落ちる（init が wireUI で止まる）。
+  {
+    const { dom, T } = loadPage('index.html', '');
+    await T.init();
+    // モックは getElementById で必ず要素を作ってしまうため、ここでは
+    // 「本物の index.html に id が無い」ことをファイルで見る。
+    const idx = fs.readFileSync('index.html', 'utf8');
+    check('index.html に絞り込みボタンは無い',
+      idx.includes('id="filt-btn"'), 'false');
+    check('  引き出しも無い', idx.includes('id="bar-rest"'), 'false');
+    // それでも一覧は出ている（init が落ちていない証拠）
+    check('  それでも一覧は出る', T.getALL().length > 0, 'true');
+    check('  件数も入る', dom.els.count.textContent.length > 0, 'true');
   }
 
   // ── 7. 配色の切り替え（明/暗） ──

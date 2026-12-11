@@ -495,9 +495,11 @@ function applyFilters(){
       +'<p class="ttl">\u6761\u4ef6\u306b\u4e00\u81f4\u3059\u308b\u5546\u54c1\u304c\u898b\u3064\u304b\u308a\u307e\u305b\u3093\u3067\u3057\u305f</p>'
       +sub+btn
       +'<button onclick="resetFilters()">\u6761\u4ef6\u3092\u30ea\u30bb\u30c3\u30c8</button></div>';
+    syncFilterBtn();
     return;
   }
   appendPage(grid);
+  syncFilterBtn();
 }
 
 /* リセット。ページ固有の後片付けは resetPageExtras() に任せる */
@@ -509,8 +511,60 @@ function resetFilters(){
   uiMode=DEFAULT_MODE;
   try{localStorage.setItem('pdra_mode',DEFAULT_MODE);}catch(e){}
   if(typeof resetPageExtras==='function')resetPageExtras();
+  toggleFilterSheet(false);
   buildModeBar();
   refreshFacets();
+}
+
+
+/* ── スマホの絞り込み引き出し ──────────────────────────
+   2026-12-11。390×844 の実測で catalog.html の <header> が画面の 51%
+   （422.5px）を占め、header 全体が sticky なのでスクロールしても半分
+   覆われたままだった（同時に見えるカードは3〜4枚）。選択4つとリセットを
+   下から出るシートへ移し、貼り付くのを 1〜3行目だけにした。
+
+   PC では #filt-btn が display:none なので、以下はどれも何もしない。
+   index.html は別実装（.drawer / .mobile-filter-btn）で #filt-btn を
+   持たないので、同じ catalog-ui.js を読んでも影響しない。 */
+
+/* 引き出しの中にあって、閉じていると見えない条件の数。
+   カテゴリ（chips）と検索語は外に出したままなので数えない。 */
+function sheetFilterCount(){
+  let n=0;
+  if(typeof selBrands!=='undefined'&&selBrands)n+=selBrands.size;
+  if(typeof selSellers!=='undefined'&&selSellers)n+=selSellers.size;
+  const ch=document.getElementById('ch');if(ch&&ch.value)n++;
+  const so=document.getElementById('so');if(so&&so.value&&so.value!=='default')n++;
+  return n;
+}
+
+/* ボタンの見た目を今の状態に合わせる。
+   件数（.cnt）はスマホの1行目に入らないので隠してある。その代わりを
+   ここが担うので、#filt-n には必ず商品の実数を入れる。 */
+function syncFilterBtn(){
+  const b=document.getElementById('filt-btn');
+  if(!b)return;
+  const n=sheetFilterCount();
+  const badge=document.getElementById('filt-badge');
+  if(badge)badge.textContent=n?String(n):'';
+  const slot=document.getElementById('filt-n');
+  if(slot)slot.textContent='· '+pageItems.length.toLocaleString();
+  b.classList.toggle('has-filter',n>0);
+  b.setAttribute('aria-label',n
+    ?'絞り込み '+n+' 件の条件・該当 '+pageItems.length.toLocaleString()+' 件'
+    :'絞り込み・該当 '+pageItems.length.toLocaleString()+' 件');
+}
+
+/* 開閉。引数なしで呼ぶと裏返す。false で閉じる。 */
+function toggleFilterSheet(open){
+  const b=document.getElementById('filt-btn');
+  const rest=document.getElementById('bar-rest');
+  if(!b||!rest)return;
+  const next=(open===undefined)?!rest.classList.contains('open'):!!open;
+  rest.classList.toggle('open',next);
+  const ov=document.getElementById('sheet-ov');
+  if(ov)ov.classList.toggle('open',next);
+  b.setAttribute('aria-expanded',next?'true':'false');
 }
 
 /* ── 操作の配線 ── */
@@ -601,6 +655,10 @@ function wireUI(){
   if(vb)vb.addEventListener('click',e=>{
     const el=e.target.closest('.view');
     if(el)setView(el.dataset.v);
+  });
+  /* Esc で引き出しを閉じる。覆いを押しても閉じる（onclick は HTML 側）。 */
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')toggleFilterSheet(false);
   });
   restoreMode();
   restoreView();
