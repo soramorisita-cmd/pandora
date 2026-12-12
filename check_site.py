@@ -331,6 +331,62 @@ if bad:
 else:
     ok("帯は絞り込んでいるときだけ出る（トグルもそのときだけ出す）")
 
+# スマホで帯のモデル名が読めるか。2026-12-12、390px で実測したら
+# .model-band-name に渡っていた幅が 0〜20px しか無く（「XLシリーズ+その他」が
+# 消え、「Air Max」が切れていた）、利用者から
+# 「どのモデルか判別できません」と指摘された。
+# 直し方は「見出しの文字側を .model-band-text でひとまとめにして、
+# スマホだけ折り返す」。1段目がブランドとモデル名、2段目がバッジと矢印。
+# 幅そのものは node measure_ui.mjs が測る。ここは何が効いているかを見る。
+def _rule(text, sel, nth=-1):
+    """sel{ … } の中身を返す。nth=-1 で最後のもの（= スマホの上書き）"""
+    idx = [mm.start() for mm in re.finditer(re.escape(sel) + r"\{", text)]
+    if not idx:
+        return None
+    i = idx[nth]
+    return text[i:text.index("}", i)]
+
+bad = []
+# 文字列が「どこかに有る」だけでは通してはいけない。コメントに
+# .model-band-text と書いただけで通る検査になっていた（わざと壊して発見）。
+# makeModelGroupCard が実際に組む markup だけを見る。
+m = re.search(r"^function makeModelGroupCard\(.*?\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("makeModelGroupCard が無い")
+else:
+    _code = re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.S)
+    _code = re.sub(r"(?m)^\s*//.*$", "", _code)
+    if '<div class="model-band-text">' not in _code:
+        bad.append("makeModelGroupCard が .model-band-text で包んでいない")
+    elif "</div></div>" not in _code:
+        bad.append("makeModelGroupCard が .model-band-text を閉じていない")
+for pg in ("index.html", "catalog.html", "build_static.py"):
+    t = read(pg)
+    pc = _rule(t, ".model-band-text", 0)
+    if pc is None:
+        bad.append("%s に .model-band-text が無い" % pg)
+        continue
+    # PC は今までと同じ1行。display:flex と flex:1 が無いと見出しが崩れる
+    if "display:flex" not in pc or "flex:1" not in pc:
+        bad.append("%s の .model-band-text が1行の並びでない" % pg)
+    sp = _rule(t, ".model-band-text", -1)
+    if sp is pc or "flex-wrap:wrap" not in sp:
+        bad.append("%s のスマホで見出しが折り返さない" % pg)
+    nm = _rule(t, ".model-band-name")
+    if nm is None or "white-space:normal" not in nm:
+        bad.append("%s のスマホでモデル名が1行固定のまま" % pg)
+    elif "-webkit-line-clamp:2" not in nm:
+        bad.append("%s のスマホでモデル名が2行まで折り返せない" % pg)
+    mt = _rule(t, ".model-band-meta")
+    if mt is None or "flex:1 1 100%" not in mt:
+        bad.append("%s のスマホでバッジが別の段に降りない" % pg)
+    ar = _rule(t, ".model-band-arrow")
+    if ar is None or "margin-left:auto" not in ar:
+        bad.append("%s のスマホで矢印が右端へ寄らない" % pg)
+if bad:
+    ng("スマホの帯の見出し: %s" % "・".join(bad))
+else:
+    ok("スマホでも帯のモデル名に幅が渡る（見出しを2段にして1段目を明け渡す）")
 
 
 # ───────────────────────────────────────────────

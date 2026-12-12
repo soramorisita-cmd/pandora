@@ -381,6 +381,7 @@ def band_css():
 .model-band-header{display:flex;align-items:center;gap:14px;padding:10px 16px;background:var(--s1);border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s;user-select:none}
 .model-band-header:hover{border-color:var(--border2);background:var(--s2)}
 .model-group.open .model-band-header{border-radius:10px 10px 0 0;border-bottom-color:transparent;border-color:var(--accent);background:var(--s2)}
+.model-band-text{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
 .model-band-name{font-size:16px;font-weight:800;color:var(--text);line-height:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .model-band-meta{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .model-band-badge{font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:999px;white-space:nowrap}
@@ -406,8 +407,12 @@ def band_css():
 .views[hidden]{display:none}
 .band-note{font-size:12px;color:var(--muted)}
 @media(max-width:768px){
-.model-band-thumb{width:80px;min-width:80px}
-.model-band-name{font-size:14px}
+.model-band-thumb{width:72px;min-width:72px}
+.model-band-header{gap:10px;padding:10px 12px}
+.model-band-text{flex-wrap:wrap;gap:6px 8px}
+.model-band-name{font-size:14px;flex:1 1 auto;white-space:normal;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.model-band-meta{flex:1 1 100%;gap:6px}
+.model-band-arrow{margin-left:auto}
 .tag{font-size:10px;letter-spacing:0;padding:3px 7px}
 }
 """)

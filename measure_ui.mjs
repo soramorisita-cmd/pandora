@@ -304,14 +304,61 @@ async function main() {
       const f = out.band390 = await p.eval(`(()=>{
         const v=document.getElementById('views');
         const on=document.querySelector('.view.on');
-        return {bands:document.querySelectorAll('#grid .model-group').length,
-                view:on?on.textContent:'なし',
-                viewsDisplay:v?getComputedStyle(v).display:'なし',
+        const gs=[...document.querySelectorAll('#grid .model-group')].slice(0,12);
+        const names=gs.map(g=>{
+          const n=g.querySelector('.model-band-name'),r=n.getBoundingClientRect();
+          return {t:n.textContent,w:+r.width.toFixed(1),
+                  cut:n.scrollWidth>n.clientWidth+1,
+                  h:+g.querySelector('.model-band-header')
+                      .getBoundingClientRect().height.toFixed(1)};});
+        return {bands:gs.length,view:on?on.textContent:'なし',
+                viewsDisplay:v?getComputedStyle(v).display:'なし',names,
                 overflowX:document.documentElement.scrollWidth-innerWidth};})()`);
       say(f.view === '帯', 'スニーカーに絞ったとき 帯 が選ばれている', f.view);
       say(f.bands > 0, '  帯が出る', f.bands + '本');
       say(f.viewsDisplay !== 'none', '  カード/帯 のトグルも出る', f.viewsDisplay);
+      const narrow = f.names.filter(n => n.w < 110);
+      say(narrow.length === 0, '  モデル名に 110px 以上の幅が渡る（直す前は 0〜20.4px）',
+        narrow.length ? JSON.stringify(narrow)
+                      : Math.min(...f.names.map(n => n.w)) + '〜'
+                        + Math.max(...f.names.map(n => n.w)) + 'px');
+      const cut = f.names.filter(n => n.cut);
+      say(cut.length === 0, '  モデル名が切れていない',
+        cut.length ? cut.map(n => n.t).join('・') : f.names.map(n => n.t).join('・'));
+      say(Math.max(...f.names.map(n => n.h)) <= 90,
+        '  見出しの高さは 90px 以下（2段にしても増やさない。直す前は 82px）',
+        Math.max(...f.names.map(n => n.h)) + 'px');
       say(f.overflowX <= 0, '  横にはみ出さない', f.overflowX + 'px');
+      p.close();
+    }
+
+    /* 4b) PC の帯は寸法を1つも変えていない。1440px の実測（2026-12-12）は
+           見出し 84.5px・サムネ 90px・モデル名 705.1px で、直す前と同じ。 */
+    {
+      const p = await open('about:blank');
+      await p.viewport(1440, 900, false);
+      await p.goto(base + '/catalog?cat=SNEAKERS');
+      await p.waitFor("document.querySelectorAll('#grid .model-group').length>0");
+      const m = out.band1440 = await p.eval(`(()=>{
+        const g=document.querySelector('#grid .model-group');
+        const h=g.querySelector('.model-band-header');
+        const n=g.querySelector('.model-band-name');
+        const t=g.querySelector('.model-band-thumb');
+        /* 同じ段かは上端ではなく「中心」で見る。モデル名は line-height:1 で
+           14px、バッジは 21.5px なので、同じ行に中央揃えで並んでいても
+           上端は 3.7px ずれる（最初この判定で空振りした） */
+        const c=e=>{const r=e.getBoundingClientRect();return r.y+r.height/2;};
+        return {hdr:+h.getBoundingClientRect().height.toFixed(1),
+                name:+n.getBoundingClientRect().width.toFixed(1),
+                thumb:t?+t.getBoundingClientRect().width.toFixed(1):0,
+                段ずれ:+Math.abs(c(n)-c(g.querySelector('.model-band-meta')))
+                          .toFixed(1)};})()`);
+      say(m.hdr > 80 && m.hdr < 90, '/catalog 1440px の帯の見出しは 84.5px のまま',
+        m.hdr + 'px');
+      say(m.thumb === 90, '  サムネイルは 90px のまま', m.thumb + 'px');
+      say(m.name > 600, '  モデル名の幅は 600px 超', m.name + 'px');
+      say(m.段ずれ < 2, '  PC は1段のまま（モデル名とバッジの中心が揃う）',
+        m.段ずれ + 'px のずれ');
       p.close();
     }
 

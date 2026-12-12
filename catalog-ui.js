@@ -209,13 +209,20 @@ function makeModelGroupCard(modelName,items){
     img.addEventListener('error',()=>{img.style.display='none';});
     header.appendChild(img);
   }
+  /* ブランド・モデル名・バッジは .model-band-text でひとまとめにする。
+     PC では今までと同じ1行（header の gap も同じ）。スマホでは
+     .model-band-text が折り返して、1段目をブランドとモデル名に
+     明け渡す。2026-12-12、390px の実測でモデル名に渡っていた幅が
+     20.4px しか無く、利用者から「どのモデルか判別できません」と
+     指摘された（「XLシリーズ+その他」が「X…」になっていた）。 */
   header.insertAdjacentHTML('beforeend',
-    (brand?'<span class="tag tag-brand">'+esc(brand)+'</span>':'')
+    '<div class="model-band-text">'
+    +(brand?'<span class="tag tag-brand">'+esc(brand)+'</span>':'')
     +'<span class="model-band-name">'+esc(modelName)+'</span>'
     +'<div class="model-band-meta">'
     +(hasBatches?'<span class="model-band-badge bb-batch">'+batches.size+' バッチ</span>':'')
     +'<span class="model-band-badge bb-count">'+items.length+'件</span>'
-    +'<span class="model-band-arrow">\u25be</span></div>');
+    +'<span class="model-band-arrow">\u25be</span></div></div>');
   const body=document.createElement('div');body.className='model-band-body';
   const batchBar=document.createElement('div');batchBar.className='model-batch-bar';
   const gridWrap=document.createElement('div');gridWrap.className='grid';
