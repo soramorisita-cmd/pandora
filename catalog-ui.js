@@ -79,6 +79,8 @@ const VIEWS={
   flat:{label:'すべて', hint:'まとめずに、商品を全部カードで出します'},
 };
 const DEFAULT_VIEW='groups';
+/* シリーズの付いていない商品をまとめる帯の名前（2026-12-12 の利用者の指示） */
+const REST_BAND='未分類';
 const BRAND_TOP=12;             // ブランド欄の「商品が多いブランド」に出す数
 
 /* ── 題名・価格・リンクの整形 ── */
@@ -194,17 +196,33 @@ function makeCard(p,i){
    同じ model の商品を1枚に畳む。押すと開いて、バッチの切り替えと
    小さなグリッドを持つ。帯になるのは実データで 12 シリーズだけ
    （AF1 / AJ1 / DUNK / Air Max / AJ4 / AJ3 / AJ5 / NOCTA / Yeezy Slide …）で、
-   そのほぼ全部が SNEAKERS。CSS の正本は build_static.py の band_css()。 */
-function makeModelGroupCard(modelName,items){
-  const rep=items[0],brand=rep.brand||'';
+   そのほぼ全部が SNEAKERS。CSS の正本は build_static.py の band_css()。
+
+   isRest=true は「未分類」の帯（シリーズの付いていない商品のまとめ）。
+   サムネイルもブランドタグもバッチの切り替えも出さない。
+   ・サムネイル … 寄せ集めなので1枚選ぶと「その商品の帯」に見える
+   ・ブランドタグ … 同じ理由。先頭の商品のブランドを名乗ってしまう
+   ・バッチ … シリーズ分けされていないスニーカーのバッチは実データで
+              24種あり（うち 1,058件が無記名）、並べても選ぶ意味が無い
+
+   中のカードは**開いたときに作る**。2026-12-12 に「未分類」を足して、
+   スニーカーの帯表示が 1,290タイル → 14タイルになった。48件ずつの
+   無限スクロールが効かなくなるので、全部先に作ると最初の描画で
+   786〜1,277枚のカードを組むことになる。 */
+function makeModelGroupCard(modelName,items,isRest){
+  const rep=items[0],brand=isRest?'':(rep.brand||'');
   const batches=new Map();
-  items.forEach(p=>{const k=p.batch||'__none__';if(!batches.has(k))batches.set(k,[]);batches.get(k).push(p);});
-  const hasBatches=batches.size>1||(batches.size===1&&!batches.has('__none__'));
-  const wrap=document.createElement('div');wrap.className='model-group';
+  if(isRest){
+    batches.set('__none__',items);
+  }else{
+    items.forEach(p=>{const k=p.batch||'__none__';if(!batches.has(k))batches.set(k,[]);batches.get(k).push(p);});
+  }
+  const hasBatches=!isRest&&(batches.size>1||(batches.size===1&&!batches.has('__none__')));
+  const wrap=document.createElement('div');wrap.className='model-group'+(isRest?' model-group-rest':'');
   const header=document.createElement('div');header.className='model-band-header';
   /* サムネイルは createElement で作る。innerHTML に混ぜると読み込みに失敗した
      ときの差し替えが効かない（2026 の既知のつまずき） */
-  if(rep.image&&rep.image!=='null'&&rep.image.length>4){
+  if(!isRest&&rep.image&&rep.image!=='null'&&rep.image.length>4){
     const img=document.createElement('img');img.className='model-band-thumb';img.src=rep.image;img.alt='';
     img.addEventListener('error',()=>{img.style.display='none';});
     header.appendChild(img);
@@ -221,13 +239,21 @@ function makeModelGroupCard(modelName,items){
     +'<span class="model-band-name">'+esc(modelName)+'</span>'
     +'<div class="model-band-meta">'
     +(hasBatches?'<span class="model-band-badge bb-batch">'+batches.size+' バッチ</span>':'')
-    +'<span class="model-band-badge bb-count">'+items.length+'件</span>'
+    +'<span class="model-band-badge bb-count">'+items.length.toLocaleString()+'件</span>'
     +'<span class="model-band-arrow">\u25be</span></div></div>');
   const body=document.createElement('div');body.className='model-band-body';
   const batchBar=document.createElement('div');batchBar.className='model-batch-bar';
   const gridWrap=document.createElement('div');gridWrap.className='grid';
+  /* 開いたときに中身を作る。shown はいま出すべき商品、filled は作ったか */
+  let shown=batches.values().next().value,filled=false;
+  const fill=()=>{
+    gridWrap.innerHTML='';
+    shown.forEach((p,i)=>gridWrap.appendChild(makeCard(p,i)));
+    filled=true;
+  };
   let firstBatch=true;
   batches.forEach((bItems,bk)=>{
+    if(isRest)return;                       // 未分類はバッチで分けない
     const btn=document.createElement('button');btn.type='button';
     btn.className='model-batch-btn'+(firstBatch?' active':'');
     btn.textContent=(bk==='__none__'?'すべて':bk)+' '+bItems.length+'件';
@@ -235,14 +261,16 @@ function makeModelGroupCard(modelName,items){
       e.stopPropagation();
       batchBar.querySelectorAll('.model-batch-btn').forEach(b=>b.classList.remove('active'));
       btn.classList.add('active');
-      gridWrap.innerHTML='';
-      bItems.forEach((p,i)=>gridWrap.appendChild(makeCard(p,i)));
+      shown=bItems;fill();
     });
-    if(firstBatch){bItems.forEach((p,i)=>gridWrap.appendChild(makeCard(p,i)));firstBatch=false;}
+    firstBatch=false;
     batchBar.appendChild(btn);
   });
   body.appendChild(batchBar);body.appendChild(gridWrap);
-  header.addEventListener('click',()=>wrap.classList.toggle('open'));
+  header.addEventListener('click',()=>{
+    const open=wrap.classList.toggle('open');
+    if(open&&!filled)fill();
+  });
   wrap.appendChild(header);wrap.appendChild(body);return wrap;
 }
 
@@ -255,25 +283,53 @@ function makeModelGroupCard(modelName,items){
 function buildPageGroups(items){
   const modelMap=new Map();
   items.forEach(p=>{if(p.model){if(!modelMap.has(p.model))modelMap.set(p.model,[]);modelMap.get(p.model).push(p);}});
-  const seenModels=new Set();const groups=[];
+  /* 「シリーズ」は2件以上そろった model だけ。1件しかない model は
+     シリーズではないので「未分類」へ入れる（「NB530 1件」という帯を
+     押させるのは無駄）。 */
+  let folded=0;
+  modelMap.forEach(v=>{if(v.length>1)folded+=v.length;});
+  /* シリーズに入っている商品の方が少なければ、そもそも畳まない。
+     model を持つのは 21,284件のうち 1,861件で、ほぼ SNEAKERS。
+     Tシャツは 2,985件のうちシリーズに入るのが6件しかないので、畳むと
+     「帯1本 + 未分類2,979件」になって商品が1つも見えなくなる。
+     畳む値打ちがあるのは実データでは SNEAKERS だけ（1,778 対 1,281）。
+     ここを通らなければ 帯 と すべて は同じ見た目になる。それは
+     2026-05-18 に帯を作ったときからの決まり。 */
+  if(folded<items.length-folded)
+    return items.map(p=>({type:'item',product:p}));
+
+  const seenModels=new Set();const groups=[];const rest=[];
   items.forEach(p=>{
-    if(p.model){if(!seenModels.has(p.model)){seenModels.add(p.model);groups.push({type:'group',name:p.model,items:modelMap.get(p.model)});}}
-    else{groups.push({type:'item',product:p});}
+    const g=p.model?modelMap.get(p.model):null;
+    if(g&&g.length>1){
+      if(!seenModels.has(p.model)){seenModels.add(p.model);groups.push({type:'group',name:p.model,items:g});}
+    }else{rest.push(p);}
   });
+  /* シリーズの付いていない商品は「未分類」の帯にまとめて一番下へ置く。
+     2026-12-12 の利用者の指示「シリーズ分けされていないスニーカーは
+     帯表示に切り替えた際に浮いてしまいます。新たに未分類という帯を
+     作成し、一番下に表示してください」。 */
+  if(rest.length)
+    groups.push({type:'group',name:REST_BAND,items:rest,rest:true});
   return groups;
 }
 /* 帯が畳んでいる商品の数とシリーズの数。件数表示の併記に使う。
-   1件しかない model は帯にしても畳んでいないので数えない。 */
+   1件しかない model は帯にしても畳んでいないので数えない。
+   「未分類」はシリーズではないので series には数えず、rest で別に返す。 */
 function bandSummary(groups){
-  let series=0,folded=0;
-  groups.forEach(g=>{if(g.type==='group'&&g.items.length>1){series++;folded+=g.items.length;}});
-  return {series:series,folded:folded};
+  let series=0,folded=0,rest=0;
+  groups.forEach(g=>{
+    if(g.type!=='group')return;
+    if(g.rest){rest+=g.items.length;return;}
+    if(g.items.length>1){series++;folded+=g.items.length;}
+  });
+  return {series:series,folded:folded,rest:rest};
 }
 function appendPage(grid){
   const batch=pageGroups.slice(renderedCount,renderedCount+PAGE_SIZE);
   if(!batch.length)return;
   batch.forEach((g,i)=>{
-    if(g.type==='group')grid.appendChild(makeModelGroupCard(g.name,g.items));
+    if(g.type==='group')grid.appendChild(makeModelGroupCard(g.name,g.items,g.rest));
     else grid.appendChild(makeCard(g.product,renderedCount+i));
   });
   renderedCount+=batch.length;
@@ -505,8 +561,11 @@ function applyFilters(){
   const note=document.getElementById('band-note');
   if(note){
     const b=bandSummary(pageGroups);
-    note.textContent=b.series?'（うち '+b.folded.toLocaleString()+' 件を '
-      +b.series+' シリーズの帯にまとめています）':'';
+    note.textContent=b.series
+      ?'（うち '+b.folded.toLocaleString()+' 件を '+b.series+' シリーズの帯に'
+        +(b.rest?'、'+b.rest.toLocaleString()+' 件を「'+REST_BAND+'」の帯に':'')
+        +'まとめています）'
+      :'';
   }
   const grid=document.getElementById('grid');grid.innerHTML='';
   if(!pageItems.length){

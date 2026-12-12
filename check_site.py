@@ -388,6 +388,85 @@ if bad:
 else:
     ok("スマホでも帯のモデル名に幅が渡る（見出しを2段にして1段目を明け渡す）")
 
+# 「未分類」の帯。2026-12-12 の利用者の指示
+# 「シリーズ分けされていないスニーカーは帯表示に切り替えた際に浮いて
+#   しまいます。新たに未分類という帯を作成し、一番下に表示してください」
+# 帯が1本も無いとき（バッグ・財布など model を持たないカテゴリ）は作らない。
+# 作ると帯が1本あるだけで商品が1つも見えない画面になる。
+bad = []
+if "REST_BAND='未分類'" not in ui.replace(" ", ""):
+    bad.append("REST_BAND='未分類' が無い")
+m = re.search(r"^function buildPageGroups\(items\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("buildPageGroups が無い")
+else:
+    b = m.group(1).replace(" ", "").replace("\n", "")
+    if "rest.push(p)" not in b:
+        bad.append("シリーズの無い商品を取り分けていない")
+    if "groups.push({type:'group',name:REST_BAND,items:rest,rest:true})" not in b:
+        bad.append("「未分類」の帯を作っていない")
+    elif b.index("items.forEach") > b.index("name:REST_BAND"):
+        bad.append("「未分類」を並びの途中に入れている（一番下に置くこと）")
+    # 1件しかない model はシリーズではない（「NB530 1件」の帯を作らない）
+    if "if(v.length>1)folded+=v.length" not in b:
+        bad.append("1件しかない model をシリーズとして数えている")
+    if "if(g&&g.length>1)" not in b:
+        bad.append("1件しかない model を帯にしている（未分類へ入れること）")
+    # シリーズに入る商品の方が少なければ畳まない。Tシャツ 2,985件のうち
+    # シリーズは6件しかないので、畳むと「帯1本 + 未分類2,979件」になる
+    if "if(folded<items.length-folded)" not in b:
+        bad.append("シリーズが少数でも畳んでいる（商品が1つも見えない画面になる）")
+    if "returnitems.map(p=>({type:'item',product:p}))" not in b:
+        bad.append("畳まないときにふつうのカードへ戻していない")
+m = re.search(r"^function bandSummary\(groups\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("bandSummary が無い")
+else:
+    b = m.group(1).replace(" ", "")
+    if "g.rest" not in b or "rest+=" not in b:
+        bad.append("bandSummary が「未分類」を別に数えていない")
+    if "series++" in b and "if(g.rest)" not in b:
+        bad.append("「未分類」をシリーズとして数えている")
+m = re.search(r"^function appendPage\(grid\)\{(.*?)^\}", ui, re.M | re.S)
+if m and "makeModelGroupCard(g.name,g.items,g.rest)" not in m.group(1).replace(" ", ""):
+    bad.append("appendPage が「未分類」の印を渡していない")
+m = re.search(r"^function makeModelGroupCard\(.*?\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("makeModelGroupCard が無い")
+else:
+    b = m.group(1).replace(" ", "")
+    if "isRest" not in b:
+        bad.append("makeModelGroupCard が「未分類」を区別していない")
+    if "if(!isRest&&rep.image" not in b:
+        bad.append("「未分類」にサムネイルを出そうとしている（寄せ集めの1枚になる）")
+    if "brand=isRest?'':" not in b:
+        bad.append("「未分類」にブランドタグを出そうとしている")
+    if "if(isRest)return;" not in b:
+        bad.append("「未分類」にバッチの切り替えを出そうとしている")
+    # 中のカードは開いたときに作る。未分類を足してタイルが 1,290→14 になり、
+    # 48件ずつの無限スクロールが効かなくなったので、先に全部作ると
+    # 最初の描画で 709〜1,277枚を組むことになる
+    if "if(open&&!filled)fill();" not in b:
+        bad.append("帯の中のカードを開いたときに作っていない")
+    if "if(firstBatch){bItems.forEach" in b:
+        bad.append("帯の中のカードを先に全部作っている（最初の描画が重くなる）")
+m = re.search(r"^function applyFilters\(\)\{(.*?)^\}", ui, re.M | re.S)
+if m and "b.rest" not in m.group(1):
+    bad.append("#band-note に「未分類」の件数を併記していない")
+for pg in ("index.html", "catalog.html", "build_static.py"):
+    t = read(pg)
+    if ".model-group-rest .model-band-header{border-style:dashed}" not in t:
+        bad.append("%s に「未分類」の帯の見分け（破線）が無い" % pg)
+    # 開いたときは実線。破線の見出しに実線の本体がぶら下がると雑に見える
+    if ".model-group-rest.open .model-band-header{border-style:solid}" not in t:
+        bad.append("%s で開いた「未分類」の枠が破線のまま" % pg)
+    if ".model-batch-bar:empty{display:none}" not in t:
+        bad.append("%s で空のバッチ欄が場所を取る" % pg)
+if bad:
+    ng("「未分類」の帯: %s" % "・".join(bad))
+else:
+    ok("シリーズの無い商品は「未分類」の帯にまとめて一番下に置く（中身は開いたときに作る）")
+
 
 # ───────────────────────────────────────────────
 print("\n[5] 定義されていない関数を呼んでいないか")

@@ -329,6 +329,65 @@ async function main() {
         '  見出しの高さは 90px 以下（2段にしても増やさない。直す前は 82px）',
         Math.max(...f.names.map(n => n.h)) + 'px');
       say(f.overflowX <= 0, '  横にはみ出さない', f.overflowX + 'px');
+      /* 「未分類」の帯。2026-12-12 の利用者の指示「シリーズ分けされて
+         いないスニーカーは帯表示に切り替えた際に浮いてしまいます。
+         新たに未分類という帯を作成し、一番下に表示してください」。 */
+      const r = out.rest390 = await p.eval(`(async()=>{
+        const kids=[...document.getElementById('grid').children];
+        const last=kids[kids.length-1];
+        const rest=document.querySelector('.model-group-rest');
+        const before=document.querySelectorAll('#grid .card').length;
+        const t0=performance.now();
+        if(rest)rest.querySelector('.model-band-header').click();
+        const ms=performance.now()-t0;
+        await new Promise(x=>setTimeout(x,300));
+        return {
+          loose:kids.filter(e=>e.classList.contains('card')).length,
+          isLast:!!(rest&&last===rest),
+          name:rest?rest.querySelector('.model-band-name').textContent:'なし',
+          count:rest?rest.querySelector('.bb-count').textContent:'なし',
+          thumb:rest?!!rest.querySelector('.model-band-thumb'):null,
+          tag:rest?!!rest.querySelector('.tag'):null,
+          batchBtns:rest?rest.querySelectorAll('.model-batch-btn').length:-1,
+          hdrH:rest?+rest.querySelector('.model-band-header')
+                      .getBoundingClientRect().height.toFixed(1):0,
+          before,after:document.querySelectorAll('#grid .card').length,ms:+ms.toFixed(1)};})()`);
+      say(r.loose === 0, '  シリーズの無い商品が裸のカードで浮いていない',
+        r.loose + '枚');
+      say(r.isLast, '  「未分類」の帯が一番下にある', r.name + '・' + r.count);
+      say(!r.thumb && !r.tag && r.batchBtns === 0,
+        '  「未分類」にはサムネもブランドタグもバッチも出さない',
+        'サムネ' + r.thumb + '/タグ' + r.tag + '/バッチ' + r.batchBtns);
+      say(r.hdrH > 0 && r.hdrH <= 90, '  「未分類」の見出しも 90px 以下',
+        r.hdrH + 'px');
+      /* 中のカードは開いたときに作る。未分類を足してタイルが 1,290→10 に
+         なり、48件ずつの無限スクロールが効かなくなったので、先に全部
+         作ると最初の描画で 709〜1,281枚のカードを組むことになる。 */
+      say(r.before === 0, '  帯の中のカードは開くまで作らない', r.before + '枚');
+      say(r.after > 100, '  開くと作られる', r.after + '枚');
+      say(r.ms < 400, '  開くのにかかる時間', r.ms + 'ms');
+      p.close();
+    }
+
+    /* 4c) シリーズに入る商品の方が少ないカテゴリは畳まない。
+           Tシャツは 2,985件のうちシリーズに入るのが6件しかないので、
+           畳むと「帯1本 + 未分類2,979件」になって商品が1つも見えない。 */
+    {
+      const p = await open('about:blank');
+      await p.viewport(390, 844, true);
+      await p.goto(base + '/catalog?cat=T-SHIRTS');
+      await p.waitFor("document.querySelectorAll('#grid > *').length>0");
+      const m = out.tshirt390 = await p.eval(`(()=>{
+        const on=document.querySelector('.view.on');
+        return {view:on?on.textContent:'なし',
+                bands:document.querySelectorAll('#grid .model-group').length,
+                cards:document.querySelectorAll('#grid > .card').length,
+                note:(document.getElementById('band-note')||{}).textContent};})()`);
+      say(m.view === '帯', 'Tシャツでも 帯 が選ばれている', m.view);
+      say(m.bands === 0, '  それでも帯は1本も出ない（未分類も作らない）',
+        m.bands + '本');
+      say(m.cards > 0, '  ふつうのカードが並ぶ', m.cards + '枚');
+      say(m.note === '', '  畳んだ内訳も出さない', JSON.stringify(m.note));
       p.close();
     }
 

@@ -136,7 +136,7 @@ globalThis.__T = {
   forceView: v => { viewMode = v; },
   getGroups: () => pageGroups,
   sheetFilterCount, syncFilterBtn, toggleFilterSheet,
-  hasFilter, bandsOn, syncViewBar,
+  hasFilter, bandsOn, syncViewBar, REST_BAND,
 };
 
 // build_static.py の split_products_json が data/cat/*.json を書くときに
@@ -818,8 +818,15 @@ async function main() {
     const b = T.bandSummary(groups);
     check('  帯になるシリーズ数', b.series, 9);
     check('  帯が畳んだ商品数', b.folded, 1778);
-    check('  タイル数 = 商品数 - 畳んだ分 + シリーズ数',
-      groups.length, sitems.length - b.folded + b.series);
+    /* 2026-12-12 からシリーズの付いていない商品は「未分類」1本にまとまる。
+       「シリーズ」は2件以上そろった model だけ。SNEAKERS の model は
+       13種あるが、2件以上は9種。残り4種（1件ずつ）と model を持たない
+       1,277件、合わせて 1,281件が「未分類」へ入る。 */
+    check('  タイル数 = シリーズ9 + 未分類1本', groups.length, 10);
+    check('  いちばん下が「未分類」', groups[groups.length - 1].name, '未分類');
+    check('  未分類が畳む商品数（1件だけの model 4件を含む）', b.rest, 1281);
+    check('  どの商品もどれか1つのタイルに入る',
+      groups.reduce((n, g) => n + (g.items ? g.items.length : 1), 0), sitems.length);
 
     // 消された理由2。件数はタイルの数ではなく商品の実数
     check('  件数表示は商品の実数', dom.els.count.textContent, (3059).toLocaleString());
@@ -827,6 +834,8 @@ async function main() {
       dom.els.count.textContent === groups.length.toLocaleString(), 'false');
     check('  畳んだ内訳を併記している',
       /1,778 件を 9 シリーズ/.test(dom.els['band-note'].textContent), 'true');
+    check('  未分類の分も併記している',
+      /1,281 件を「未分類」/.test(dom.els['band-note'].textContent), 'true');
 
     // 消された理由1。flat にすれば畳まれない
     T.setView('flat');
@@ -882,20 +891,105 @@ async function main() {
 
     T.forceView('groups');
     T.applyFilters();
-    check('帯モード: タイルは 帯1本 + カード1枚', T.getGroups().length, 2);
+    check('帯モード: タイルは 帯1本 + 未分類1本', T.getGroups().length, 2);
     let kinds = dom.els.grid.children.map(c => c.className);
-    check('  帯の要素が出ている', kinds.filter(k => k === 'model-group').length, 1);
-    check('  ふつうのカードも出ている', kinds.filter(k => k === 'card').length, 1);
+    check('  帯の要素が2本', kinds.filter(k => k.startsWith('model-group')).length, 2);
+    check('  ふつうのカードは出ない（未分類にまとまる）',
+      kinds.filter(k => k === 'card').length, 0);
+    check('  いちばん下が未分類', kinds[kinds.length - 1], 'model-group model-group-rest');
     check('  件数は商品の実数(3)のまま', dom.els.count.textContent, '3');
-    check('  併記は「2 件を 1 シリーズ」',
-      /2 件を 1 シリーズ/.test(dom.els['band-note'].textContent), 'true');
+    check('  併記は「2 件を 1 シリーズ」と「1 件を「未分類」」',
+      /2 件を 1 シリーズ.*1 件を「未分類」/.test(dom.els['band-note'].textContent), 'true');
+    /* 中のカードは開いたときに作る。スニーカーの帯表示は 1,290タイル →
+       14タイルになったので、全部先に作ると最初の描画で 709〜1,277枚の
+       カードを組むことになる（実測 45.5ms / 709枚） */
+    const band = dom.els.grid.children[0];
+    const inBand = band.children[1].children[1];
+    check('  中のカードは開くまで作らない', inBand.children.length, 0);
+    band.children[0]._h.click();
+    // 2件は別々のバッチ（LJR / PK）なので、開いて出るのは最初のバッチの1枚
+    check('  開くと最初のバッチの分が作られる', inBand.children.length, 1);
+    check('  未分類にも中身が入る（開くと1枚）', (() => {
+      const r = dom.els.grid.children[1];
+      r.children[0]._h.click();
+      return r.children[1].children[1].children.length;
+    })(), 1);
 
     T.setView('flat');
     check('すべてモード: タイル3枚', T.getGroups().length, 3);
     kinds = dom.els.grid.children.map(c => c.className);
-    check('  帯は1本も出ない', kinds.filter(k => k === 'model-group').length, 0);
+    check('  帯は1本も出ない', kinds.filter(k => k.startsWith('model-group')).length, 0);
     check('  全部ふつうのカード', kinds.filter(k => k === 'card').length, 3);
     check('  件数は変わらない', dom.els.count.textContent, '3');
+  }
+  {
+    /* シリーズが1本も無いときは「未分類」を作らない。
+       model を持つのは 21,284件のうち 1,861件（ほぼ SNEAKERS）だけなので、
+       バッグや財布に絞ると全部がシリーズ無しになる。それを1本に畳むと
+       帯が1本あるだけで商品が1つも見えなくなる。 */
+    const { dom, T } = loadPage('catalog.html', '');
+    await T.init();
+    T.forceMode('cospa');
+    T.setALL([
+      { title: '財布A', type: 'WALLETS', brand: 'LV', seller: 'その店',
+        image: 'https://e/1.jpg', price_jpy: 900, _i: 1 },
+      { title: '財布B', type: 'WALLETS', brand: 'LV', seller: 'その店',
+        image: 'https://e/2.jpg', price_jpy: 950, _i: 2 },
+    ]);
+    T.selSellers.add('その店');
+    T.forceView('groups');
+    T.applyFilters();
+    check('シリーズが無ければ未分類も作らない', T.getGroups().length, 2);
+    check('  全部ふつうのカード',
+      dom.els.grid.children.filter(c => c.className === 'card').length, 2);
+    check('  併記も出ない', dom.els['band-note'].textContent, '');
+  }
+  {
+    /* シリーズに入る商品の方が少なければ、そもそも畳まない。
+       Tシャツは 2,985件のうちシリーズ（2件以上の model）に入るのが
+       6件しかない。畳むと「帯1本 + 未分類2,979件」になって商品が
+       1つも見えなくなる。 */
+    const { dom, T } = loadPage('catalog.html', '');
+    await T.init();
+    T.forceMode('cospa');
+    T.selCats.add('T-SHIRTS');
+    T.applyFilters();
+    const items = T.getFiltered();
+    check('Tシャツ: 件数', items.length, 2985);
+    check('  シリーズが少数なので畳まない', T.getGroups().length, items.length);
+    check('  未分類も作らない', T.getGroups().filter(g => g.rest).length, 0);
+    check('  併記も出ない', dom.els['band-note'].textContent, '');
+  }
+  {
+    /* 畳むかどうかの境目。シリーズに入る数 >= 入らない数 のとき畳む。 */
+    const mk = (i, model) => ({
+      title: 'x' + i, type: 'SNEAKERS', brand: 'Nike', model: model,
+      seller: 'その店', image: 'https://e/' + i + '.jpg', price_jpy: 1000 + i, _i: i,
+    });
+    const run = (all) => {
+      const { T } = loadPage('catalog.html', '');
+      return T.init().then(() => {
+        T.forceMode('cospa');
+        T.setALL(all);
+        T.selSellers.add('その店');
+        T.forceView('groups');
+        T.applyFilters();
+        return T.getGroups();
+      });
+    };
+    // シリーズ2件 + シリーズ無し2件 → 2 >= 2 なので畳む（帯1 + 未分類1）
+    let g = await run([mk(1, 'AF1'), mk(2, 'AF1'), mk(3), mk(4)]);
+    check('境目: シリーズ2 対 その他2 なら畳む', g.length, 2);
+    check('  うち1本が未分類', g.filter(x => x.rest).length, 1);
+    // シリーズ2件 + シリーズ無し3件 → 2 < 3 なので畳まない
+    g = await run([mk(1, 'AF1'), mk(2, 'AF1'), mk(3), mk(4), mk(5)]);
+    check('境目: シリーズ2 対 その他3 なら畳まない', g.length, 5);
+    check('  帯は1本も無い', g.filter(x => x.type === 'group').length, 0);
+    // 1件しかない model はシリーズではない → 未分類へ
+    g = await run([mk(1, 'AF1'), mk(2, 'AF1'), mk(3, 'NB530'), mk(4)]);
+    check('1件だけの model はシリーズに数えない', g.length, 2);
+    check('  未分類に2件（NB530 と model 無し）',
+      g[g.length - 1].items.length, 2);
   }
   {
     // 保存した並べ方が復元されるか
