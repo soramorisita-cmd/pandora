@@ -263,8 +263,8 @@ if not m:
     bad.append("applyFilters が無い")
 else:
     b = m.group(1).replace(" ", "")
-    if "viewMode==='groups'?buildPageGroups" not in b:
-        bad.append("applyFilters が viewMode を見て帯を作っていない")
+    if "bandsOn()?buildPageGroups" not in b:
+        bad.append("applyFilters が bandsOn() を見て帯を作っていない")
     if "count').textContent=pageItems.length" not in b:
         bad.append("件数が商品の実数(pageItems.length)でない")
     if "pageGroups.length.toLocaleString()" in b:
@@ -282,6 +282,55 @@ if bad:
     ng("モデル別の帯: %s" % "・".join(bad))
 else:
     ok("モデル別の帯 — トグルあり・件数は商品の実数・畳んだ内訳を併記")
+
+# 帯は「絞り込んでいるとき」だけ出す。2026-12-12 の利用者の指示
+# 「帯は絞り込みをしていない状態で表示しないでください」。
+# 絞り込まずに眺めている最中に横長の帯が列に挟まると並びが断ち切られる。
+# それは 2026-12-07 に帯ごと消されたときの理由1そのものだった。
+# 絞り込んでいなければ カード/帯 のトグルも押す意味が無いので出さない。
+bad = []
+m = re.search(r"^function hasFilter\(\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("hasFilter() が無い")
+else:
+    body = m.group(1)
+    for need, why in (("selCats", "カテゴリ"), ("selBrands", "ブランド"),
+                      ("selSellers", "仕入先"), ("'search'", "検索語"),
+                      ("'ch'", "仕入先の経路")):
+        if need not in body:
+            bad.append("hasFilter が%sを見ていない" % why)
+    # 並び(#so)は絞り込みではない。数えると「並べ替えただけで帯が出る」
+    if "'so'" in body:
+        bad.append("hasFilter が並び(#so)を数えている")
+m = re.search(r"^function bandsOn\(\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("bandsOn() が無い")
+else:
+    b = m.group(1).replace(" ", "")
+    if "viewMode==='groups'" not in b:
+        bad.append("bandsOn が カード/帯 の選択を見ていない")
+    if "hasFilter()" not in b:
+        bad.append("bandsOn が絞り込みの有無を見ていない")
+m = re.search(r"^function syncViewBar\(\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("syncViewBar() が無い")
+elif "hidden=!hasFilter()" not in m.group(1).replace(" ", ""):
+    bad.append("syncViewBar が hidden を絞り込みの有無から決めていない")
+m = re.search(r"^function applyFilters\(\)\{(.*?)^\}", ui, re.M | re.S)
+if m and "syncViewBar()" not in m.group(1):
+    bad.append("applyFilters が syncViewBar を呼んでいない（トグルが残る）")
+m = re.search(r"^function pinFirst\(items\)\{(.*?)^\}", ui, re.M | re.S)
+if m and "hasFilter()" not in m.group(1):
+    bad.append("pinFirst が hasFilter を使っていない（同じ3条件の書き写しが戻った）")
+# hidden 属性だけでは .views の display:inline-flex に負ける
+for pg in ("index.html", "catalog.html", "build_static.py"):
+    if ".views[hidden]{display:none}" not in read(pg):
+        bad.append("%s に .views[hidden]{display:none} が無い" % pg)
+if bad:
+    ng("帯は絞り込み中だけ: %s" % "・".join(bad))
+else:
+    ok("帯は絞り込んでいるときだけ出る（トグルもそのときだけ出す）")
+
 
 
 # ───────────────────────────────────────────────

@@ -136,6 +136,7 @@ globalThis.__T = {
   forceView: v => { viewMode = v; },
   getGroups: () => pageGroups,
   sheetFilterCount, syncFilterBtn, toggleFilterSheet,
+  hasFilter, bandsOn, syncViewBar,
 };
 
 // build_static.py の split_products_json が data/cat/*.json を書くときに
@@ -787,34 +788,76 @@ async function main() {
   {
     const { dom, T } = loadPage('catalog.html', '');
     await T.init();
+    const views = () => dom.document.getElementById('views');
     check('既定は帯', T.getView(), 'groups');
     T.forceMode('cospa');            // 母集合を全件にして数を安定させる
     T.applyFilters();
     const items = T.getFiltered();
-    const groups = T.getGroups();
     check('全商品が母集合', items.length, 21284);
-    check('タイルは商品より少ない（帯が畳んでいる）', groups.length < items.length, 'true');
 
+    /* 2026-12-12 の利用者の指示
+       「帯は絞り込みをしていない状態で表示しないでください」。
+       絞り込む前は1本も畳まない。 */
+    check('絞り込む前は「絞り込みなし」', T.hasFilter(), 'false');
+    check('  帯は出ない', T.bandsOn(), 'false');
+    check('  タイル数 = 商品数', T.getGroups().length, items.length);
+    check('  畳んだ内訳も出ない', dom.els['band-note'].textContent, '');
+    check('  カード/帯 のトグルを隠している', views().hidden, 'true');
+
+    /* スニーカーに絞ると帯が出る（復元の理由そのもの）。
+       SNEAKERS は 3,059件。2件以上のシリーズは9本で 1,778件を畳む。 */
+    T.selCats.add('SNEAKERS');
+    T.applyFilters();
+    check('絞り込むと「絞り込みあり」', T.hasFilter(), 'true');
+    check('  帯が出る', T.bandsOn(), 'true');
+    check('  トグルを出す', views().hidden, 'false');
+    const sitems = T.getFiltered(), groups = T.getGroups();
+    check('  スニーカーの件数', sitems.length, 3059);
+    check('  タイルは商品より少ない（帯が畳んでいる）',
+      groups.length < sitems.length, 'true');
     const b = T.bandSummary(groups);
-    check('帯になるシリーズ数', b.series, 12);
-    check('帯が畳んだ商品数', b.folded, 1848);
-    check('タイル数 = 商品数 - 畳んだ分 + シリーズ数',
-      groups.length, items.length - b.folded + b.series);
+    check('  帯になるシリーズ数', b.series, 9);
+    check('  帯が畳んだ商品数', b.folded, 1778);
+    check('  タイル数 = 商品数 - 畳んだ分 + シリーズ数',
+      groups.length, sitems.length - b.folded + b.series);
 
     // 消された理由2。件数はタイルの数ではなく商品の実数
-    check('件数表示は商品の実数', dom.els.count.textContent, (21284).toLocaleString());
+    check('  件数表示は商品の実数', dom.els.count.textContent, (3059).toLocaleString());
     check('  タイル数にすり替わっていない',
       dom.els.count.textContent === groups.length.toLocaleString(), 'false');
-    check('畳んだ内訳を併記している',
-      /1,848 件を 12 シリーズ/.test(dom.els['band-note'].textContent), 'true');
+    check('  畳んだ内訳を併記している',
+      /1,778 件を 9 シリーズ/.test(dom.els['band-note'].textContent), 'true');
 
     // 消された理由1。flat にすれば畳まれない
     T.setView('flat');
     check('すべてに切り替わる', T.getView(), 'flat');
-    check('  タイル数 = 商品数', T.getGroups().length, items.length);
-    check('  件数は変わらない', dom.els.count.textContent, (21284).toLocaleString());
+    check('  絞り込んでいても帯は出ない', T.bandsOn(), 'false');
+    check('  タイル数 = 商品数', T.getGroups().length, sitems.length);
+    check('  件数は変わらない', dom.els.count.textContent, (3059).toLocaleString());
     check('  併記は消える', dom.els['band-note'].textContent, '');
+    check('  トグルは出たまま（帯に戻せる）', views().hidden, 'false');
     check('  選んだ並べ方が保存される', global.localStorage.getItem('pdra_view'), 'flat');
+
+    // 絞り込みを外したらトグルも引っ込む
+    T.setView('groups');
+    T.selCats.clear();
+    T.applyFilters();
+    check('絞り込みを外すとトグルが引っ込む', views().hidden, 'true');
+    check('  帯も引っ込む', T.getGroups().length, items.length);
+  }
+  {
+    // トップページ。ここが「絞り込まずに眺める」面なので、
+    // 列の途中に帯が挟まっていたのは主にこのページ
+    const { dom, T } = loadPage('index.html', '');
+    await T.init();
+    check('トップ: 絞り込みなしで始まる', T.hasFilter(), 'false');
+    check('  帯は出ない', T.bandsOn(), 'false');
+    check('  帯の要素が1本も無い',
+      dom.els.grid.children.filter(c => c.className === 'model-group').length, 0);
+    check('  トグルを隠している', dom.document.getElementById('views').hidden, 'true');
+    T.pickCat('SNEAKERS');
+    check('  スニーカーに絞ると帯が出る', T.bandsOn(), 'true');
+    check('  トグルも出る', dom.document.getElementById('views').hidden, 'false');
   }
   {
     /* 描画そのものは作った母集合で測る。実データだと「1ページ目に帯が来るか」が
@@ -826,12 +869,16 @@ async function main() {
     T.forceMode('cospa');
     T.setALL([
       { title: 'AF1 白', type: 'SNEAKERS', brand: 'Nike', model: 'AF1',
-        batch: 'LJR Batch', image: 'https://e/1.jpg', price_jpy: 1000, _i: 1 },
+        seller: 'その店', batch: 'LJR Batch', image: 'https://e/1.jpg', price_jpy: 1000, _i: 1 },
       { title: 'AF1 黒', type: 'SNEAKERS', brand: 'Nike', model: 'AF1',
-        batch: 'PK Batch', image: 'https://e/2.jpg', price_jpy: 1100, _i: 2 },
+        seller: 'その店', batch: 'PK Batch', image: 'https://e/2.jpg', price_jpy: 1100, _i: 2 },
       { title: '財布', type: 'WALLETS', brand: 'LV',
-        image: 'https://e/3.jpg', price_jpy: 900, _i: 3 },
+        seller: 'その店', image: 'https://e/3.jpg', price_jpy: 900, _i: 3 },
     ]);
+    /* 帯が出るのは絞り込んでいるときだけ（2026-12-12）。3件を残したまま
+       絞るために、全部に同じ仕入先を持たせて仕入先で絞る
+       （カテゴリで絞ると財布が落ちる） */
+    T.selSellers.add('その店');
 
     T.forceView('groups');
     T.applyFilters();

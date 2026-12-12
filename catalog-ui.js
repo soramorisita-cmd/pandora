@@ -448,20 +448,46 @@ function getFiltered(){
 function pinFirst(items){
   if(typeof pinnedFirst!=='function')return items;
   if(modeFilters())return items;   // 品質優先には新着を混ぜない
-  if(selCats.size||selBrands.size||selSellers.size)return items;
-  if((document.getElementById('search').value||'').trim())return items;
-  if(document.getElementById('ch').value)return items;
+  if(hasFilter())return items;     // 何かで絞っているときは混ぜない
   const pins=pinnedFirst(ALL)||[];
   if(!pins.length)return items;
   const seen=new Set(pins);
   return pins.concat(items.filter(p=>!seen.has(p)));
 }
+/* ── 絞り込みをしているか ──
+   「利用者が母集合を狭めたか」。狭める手は5つ（カテゴリ chips・
+   ブランド・仕入先・検索語・セラー）で、?cat= / ?brand= で開いたときも
+   init が selCats / selBrands に入れるのでここが true になる。
+
+   並び（#so）は数えない。並べ替えても出る商品は変わらないので
+   「絞り込み」ではない。モード（品質優先 / コスパ）も数えない。
+   既定が品質優先なので、数えると「何も触っていないのに絞り込み済み」に
+   なってしまう。 */
+function hasFilter(){
+  if(selCats.size||selBrands.size||selSellers.size)return true;
+  const s=document.getElementById('search');
+  if(s&&(s.value||'').trim())return true;
+  const ch=document.getElementById('ch');
+  if(ch&&ch.value)return true;
+  return false;
+}
+/* 帯（モデル別のまとめ）に畳むか。
+   2026-12-12 の利用者の指示「帯は絞り込みをしていない状態で表示しないで
+   ください」。帯が要るのは「スニーカーに絞ったとき」で、全商品を
+   眺めている最中に横長の帯が列に挟まると並びが断ち切られる。それは
+   2026-12-07 に帯ごと消されたときの理由1そのものだった。
+   カード/帯 のトグルで「カード」を選んでいれば、絞り込んでいても畳まない。 */
+function bandsOn(){
+  return viewMode==='groups'&&hasFilter();
+}
 function applyFilters(){
   pageItems=getFiltered();
-  /* 帯に畳むのは groups のときだけ。flat では全部 {type:'item'} にして
-     同じ描画経路を通す（経路を2本にすると片方だけ直す事故が起きる） */
-  pageGroups=viewMode==='groups'?buildPageGroups(pageItems)
-                                :pageItems.map(p=>({type:'item',product:p}));
+  /* 帯に畳むのは bandsOn() のときだけ（帯を選んでいて、かつ絞り込んで
+     いるとき）。それ以外は全部 {type:'item'} にして同じ描画経路を通す
+     （経路を2本にすると片方だけ直す事故が起きる） */
+  pageGroups=bandsOn()?buildPageGroups(pageItems)
+                      :pageItems.map(p=>({type:'item',product:p}));
+  syncViewBar();
   renderedCount=0;
   const old=document.getElementById('load-more-wrap');if(old)old.remove();
   /* 件数は「商品の実数」。タイルの数ではない。帯が畳んだ分だけタイルは
@@ -589,6 +615,16 @@ function buildViewBar(){
     +' title="'+esc(VIEWS[v].hint)+'"'
     +' aria-pressed="'+(v===viewMode?'true':'false')+'">'
     +esc(VIEWS[v].label)+'</button>').join('');
+  syncViewBar();
+}
+/* 絞り込んでいないときは帯そのものを出さない（bandsOn）。そのとき
+   カード/帯 のトグルは押しても何も変わらないので、出さない。
+   display を直に触らず hidden 属性にする。
+   .views[hidden]{display:none} は band_css() の正本にある
+   （hidden だけでは .views の display:inline-flex に負ける）。 */
+function syncViewBar(){
+  const el=document.getElementById('views');
+  if(el)el.hidden=!hasFilter();
 }
 function setView(v){
   if(!VIEWS[v]||v===viewMode)return;

@@ -403,6 +403,7 @@ def band_css():
 .view:hover{color:var(--accent)}
 .view.on{background:var(--accent);color:var(--on-accent);font-weight:700}
 .view:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.views[hidden]{display:none}
 .band-note{font-size:12px;color:var(--muted)}
 @media(max-width:768px){
 .model-band-thumb{width:80px;min-width:80px}

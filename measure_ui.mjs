@@ -272,6 +272,49 @@ async function main() {
       p.close();
     }
 
+    /* 4) 帯（モデル別のまとめ）。2026-12-12 の利用者の指摘2つ。
+            「帯は絞り込みをしていない状態で表示しないでください」
+            「スマホでは商品のモデルが横幅足りずに表示しきれていないため、
+              どのモデルか判別できません」
+          直す前の実測（390px）は .model-band-name の幅が 0〜20.4px で、
+          「XLシリーズ+その他」が丸ごと消え「Air Max」が切れていた。
+          check_site.py は CSS の文字列しか見られないので、幅はここで測る。 */
+    {
+      const p = await open('about:blank');
+      await p.viewport(390, 844, true);
+      /* 1b) が同じプロファイルの localStorage を 'flat' にしているので戻す */
+      await p.goto(base + '/catalog');
+      await p.eval("localStorage.setItem('pdra_view','groups')");
+
+      await p.goto(base + '/catalog');
+      await p.waitFor("document.querySelectorAll('#grid .card').length>0");
+      const u = out.band390plain = await p.eval(`(()=>{
+        const v=document.getElementById('views');
+        const on=document.querySelector('.view.on');
+        return {bands:document.querySelectorAll('#grid .model-group').length,
+                view:on?on.textContent:'なし',
+                viewsDisplay:v?getComputedStyle(v).display:'なし',
+                note:(document.getElementById('band-note')||{}).textContent};})()`);
+      say(u.bands === 0, '絞り込んでいない /catalog に帯は1本も出ない', u.bands + '本');
+      say(u.viewsDisplay === 'none', '  カード/帯 のトグルも出さない', u.viewsDisplay);
+      say(u.note === '', '  畳んだ内訳も出さない', JSON.stringify(u.note));
+
+      await p.goto(base + '/catalog?cat=SNEAKERS');
+      await p.waitFor("document.querySelectorAll('#grid .model-group').length>0");
+      const f = out.band390 = await p.eval(`(()=>{
+        const v=document.getElementById('views');
+        const on=document.querySelector('.view.on');
+        return {bands:document.querySelectorAll('#grid .model-group').length,
+                view:on?on.textContent:'なし',
+                viewsDisplay:v?getComputedStyle(v).display:'なし',
+                overflowX:document.documentElement.scrollWidth-innerWidth};})()`);
+      say(f.view === '帯', 'スニーカーに絞ったとき 帯 が選ばれている', f.view);
+      say(f.bands > 0, '  帯が出る', f.bands + '本');
+      say(f.viewsDisplay !== 'none', '  カード/帯 のトグルも出る', f.viewsDisplay);
+      say(f.overflowX <= 0, '  横にはみ出さない', f.overflowX + 'px');
+      p.close();
+    }
+
     /* 3) トップと生成ページ。こちらは 2026-12-08 から 71px のまま */
     for (const [path, label] of [['/', 'トップ'], ['/category/SNEAKERS', '生成ページ']]) {
       const p = await open('about:blank');

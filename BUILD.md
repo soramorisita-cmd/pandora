@@ -267,7 +267,7 @@ WebSocket と、インストール済みの Chrome に CDP でつなぐだけ）
 Chrome が見つからなければ「測れない」と言って exit 0 で終わる。
 
 ```bash
-node measure_ui.mjs                     # 18項目を測って OK/NG
+node measure_ui.mjs                     # 35項目を測って OK/NG
 node measure_ui.mjs --json              # 数値だけ
 node measure_ui.mjs http://localhost:8777   # 立ててあるサーバーを使う
 CHROME=/path/to/chrome node measure_ui.mjs  # Chrome の場所を渡す
@@ -794,8 +794,9 @@ python check_site.py           # push 前。ローカルだけを見る
 python check_site.py --live    # push とデプロイのあと。本番の配信も見る
 ```
 
-**98項目**（2026-12-09 時点）。壊れていたら終了コード1。中で `node test_ui.js`（197項目）も
-呼ぶ（node が無ければその項目だけ飛ばす）。`--live` を付けると **102項目**。
+**101項目**（2026-12-12 時点）。壊れていたら終了コード1。中で `node test_ui.js`（272項目）も
+呼ぶ（node が無ければその項目だけ飛ばす）。`--live` を付けると **105項目**。
+寸法は見られないので `node measure_ui.mjs`（35項目）と組で使う。
 
 本番を見る検査を既定で走らせないのは、落ちた理由が「自分の変更」なのか
 「まだデプロイされていない」のか区別できなくなるため。push 前の検査は外に出ない。
@@ -1238,6 +1239,34 @@ CSSは**マーカーの中**なので手で書き換えても次のビルドで�
 `.tag` / `.tag-brand` は帯が唯一の出し手。`search.html` と `tools.html` は
 自分の写しを持っているので、そちらは触らない（§31.4 の教訓）。
 
+### 帯を出す条件 — 絞り込み中だけ（2026-12-12）
+
+利用者の指示「**帯は絞り込みをしていない状態で表示しないでください**」。
+
+戻した理由（「スニーカーに絞り込みを行った際に帯で表示しなければ非常に
+使いにくい」）と、消した理由1（「列の途中に横長の帯が挟まって並びが
+断ち切られる」）は**同じコインの裏表**で、分けるのは「絞り込んでいるか」
+だった。トグルだけでは足りない — 既定が帯なので、トップページを開いた
+時点で帯が列に挟まる。
+
+```js
+function hasFilter(){ selCats / selBrands / selSellers / #search / #ch }
+function bandsOn(){ return viewMode==='groups' && hasFilter(); }
+```
+
+| 数えるもの | 数えないもの |
+|---|---|
+| カテゴリ（chips）・ブランド・仕入先・検索語・セラー | **並び（`#so`）** 並べ替えても出る商品は変わらない |
+| `?cat=` `?brand=`（init が selCats / selBrands に入れる） | **モード（品質優先 / コスパ）** 既定が品質優先なので、数えると「何も触っていないのに絞り込み済み」になる |
+
+`pinFirst()` が持っていた同じ3条件の書き写しも `hasFilter()` に寄せた。
+
+**カード / 帯 のトグル（`#views`）も絞り込み中だけ出す。** 絞り込んで
+いなければ押しても何も変わらないため。`hidden` 属性で隠すので
+`band_css()` に `.views[hidden]{display:none}` が要る（`hidden` だけでは
+`.views` の `display:inline-flex` に負ける）。切り替えは
+`syncViewBar()` で、`applyFilters()` が毎回呼ぶ。
+
 ### 検査
 
 **検査項目4** が「帯が無いこと」ではなく「**トグルがあり、件数が商品の実数で、
@@ -1251,6 +1280,27 @@ CSSは**マーカーの中**なので手で書き換えても次のビルドで�
 `appendPage` を `pageItems` にする / 件数を `pageGroups.length` にする /
 `#views` を取り去る / `#band-note` の更新をやめる /
 ページの帯CSSを手で書き換える。
+
+2026-12-12 に**検査項目「帯は絞り込み中だけ」が増えた**（計100件）。
+`hasFilter` が5つの条件を見て並び(`#so`)を数えないこと・`bandsOn` が
+並べ方と絞り込みの両方を見ること・`syncViewBar` が `hidden` を決めること・
+`applyFilters` がそれを呼ぶこと・`pinFirst` が `hasFilter` を使うこと・
+3ファイルに `.views[hidden]` があることを見る。
+
+**出る / 出ないは `node measure_ui.mjs` が測る**（21→25項目）。
+
+```
+絞り込んでいない /catalog に帯は1本も出ない（0本）
+  カード/帯 のトグルも出さない（display:none）
+  畳んだ内訳も出さない
+スニーカーに絞ると帯が出る（9本）・トグルも出る
+```
+
+次の7通りもわざと壊して、別々のメッセージで落ちることを確認済み:
+`applyFilters` が `bandsOn()` を見ない / `syncViewBar` を呼ばない /
+`bandsOn` が絞り込みを見ない / `hasFilter` が並びを数える /
+`hasFilter` が仕入先を見ない / `syncViewBar` が隠さない /
+`pinFirst` が `hasFilter` を使わない。
 
 ## ブランド欄
 
