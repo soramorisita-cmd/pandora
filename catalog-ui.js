@@ -488,9 +488,94 @@ function buildSellerSel(){
       +'>'+esc(s)+'\uff08'+n[s]+'\uff09</option>').join('');
 }
 
+/* ── 日本語で引けるようにする（2026-12-13）──
+   それまで検索は cleanTitle(title)+type+brand+seller の素の includes だった。
+   データはブランドもモデルも Latin なので、日本語のサイトなのに
+
+     ナイキ 0件 / NIKE 1,789件      ジョーダン 0件
+     シュプリーム 0件 / Supreme 271件   ダンク 0件 / DUNK 144件
+     エアフォース 0件               黒 0件 / black 486件
+
+   という状態だった。商品タイトルの42%（8,992件）は日本語を1文字も含まない。
+   0件のときの案内が「検索語を短くしてください」なので、短くしても当たらない。
+
+   直し方は3つ重ねている。
+     (1) 探す場所に CAT_JA[type]（日本語のカテゴリ名）と model を足す
+         → 「スニーカー」で SNEAKERS 3,059件、「AF1」で model が AF1 の 321件
+     (2) カナ→Latin の別名表。ブランドは116種しか無いので表で足りる
+     (3) 全角→半角・ひらがな→カタカナに正規化してから引く
+   別名は前方一致でも効かせる。IME で打っている途中（「ナイ」）でも
+   件数が近づいていき、確定した瞬間に 0 から跳ねない。 */
+const JA_ALIAS={
+  /* ブランド。値は実データの brand の綴り。| で複数 */
+  'ルイヴィトン':'louis vuitton','ヴィトン':'louis vuitton','ルイビトン':'louis vuitton',
+  'ディオール':'dior','ナイキ':'nike','ステューシー':'stussy','ステューシ':'stussy',
+  'プラダ':'prada','アディダス':'adidas','エルメス':'hermes',
+  'クロムハーツ':'chrome hearts','ベイプ':'bape','エイプ':'bape',
+  'アークテリクス':"arc'teryx",'バレンシアガ':'balenciaga','コルテイズ':'corteiz',
+  'シュプリーム':'supreme','アミリ':'amiri','パープルブランド':'purple brand',
+  'シナワールド':'syna world','ラルフローレン':'ralph lauren','ラルフ':'ralph lauren',
+  'エッセンシャルズ':'essentials','スパイダー':'sp5der','リプレゼント':'represent',
+  'ヘルスター':'hellstar','ラコステ':'lacoste','ブロークンプラネット':'broken planet',
+  'モンクレール':'moncler','クスビ':'kusubi','オフホワイト':'off-white',
+  'ジョーダン':'jordan','フィアオブゴッド':'fear of god','フィアーオブゴッド':'fear of god',
+  'バーバリー':'burberry','ニューバランス':'new balance','カルバンクライン':'calvin klein',
+  'ギャラリーデプト':'gallery dept','リックオウエンス':'rick owens','リックオーエンス':'rick owens',
+  'トラップスター':'trapstar','グッチ':'gucci','デニムティアーズ':'denim tears',
+  'カサブランカ':'casablanca','エリックエマニュエル':'eric emanuel','シャネル':'chanel',
+  'アクネ':'acne studios','アクネストゥディオズ':'acne studios','ヴァンクリーフ':'van cleef',
+  'ディースクエアード':'dsquared2','マルジェラ':'maison margiela','メゾンマルジェラ':'maison margiela',
+  'アミパリス':'ami paris','ルード':'rhude','アグ':'ugg','アシックス':'asics',
+  'カナダグース':'canada goose','イージー':'yeezy','ロレックス':'rolex','ランバン':'lanvin',
+  'ゴルフワン':'golf wang','ヴェトモン':'vetements','アローヨガ':'alo yoga','ノクタ':'nocta',
+  'ノースフェイス':'the north face','アーダーエラー':'ader error','パームエンジェルス':'palm angels',
+  'パラジャンパーズ':'parajumpers','ヘロンプレストン':'heron preston','カシオ':'casio',
+  'コムデギャルソン':'comme des','サンローラン':'saint laurent','ストーンアイランド':'stone island',
+  'カルティエ':'cartier','ヒューマンメイド':'human made','トラヴィススコット':'travis scott',
+  'トラビススコット':'travis scott','ヴィーロン':'vlone','ジャックムス':'jacquemus',
+  'ルルレモン':'lululemon','クロックス':'crocs','カーハート':'carhartt',
+  'ボッテガ':'bottega veneta','パレス':'palace','マスターマインド':'mastermind',
+  'チャンピオン':'champion','ロロピアーナ':'loro piana','ヴェルサーチ':'versace',
+  'バンズ':'vans','ニードルス':'needles','サロモン':'salomon','セリーヌ':'celine',
+  'リーボック':'reebok','コンバース':'converse','プーマ':'puma','アンブッシュ':'ambush',
+  'ロエベ':'loewe','キャピタル':'kapital',
+  /* モデル */
+  'ダンク':'dunk','エアフォース':'af1','エアフォースワン':'af1','エアマックス':'air max',
+  'エアジョーダン':'jordan','イージースライド':'yeezy slide',
+  /* 色。データは英語で書いてある */
+  '黒':'black','白':'white','赤':'red','青':'blue','緑':'green','黄':'yellow',
+  '茶':'brown','灰':'grey|gray','桃':'pink','紫':'purple','金':'gold','銀':'silver','橙':'orange',
+};
+/* 全角英数→半角、ひらがな→カタカナ、小文字化。
+   「ないき」でも「ＮＩＫＥ」でも同じところに着く */
+function normQuery(s){
+  return String(s||'')
+    .replace(/[Ａ-Ｚａ-ｚ０-９]/g,
+             c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60))
+    .toLowerCase().trim();
+}
+/* 打たれた言葉から、実際に探す言葉の一覧を作る。
+   打った言葉そのものは必ず残す（Latin で打つ人を壊さない） */
+function searchTerms(q){
+  const n=normQuery(q);
+  if(!n)return [];
+  const out=[n];
+  const key=n.replace(/[・\s]/g,'');
+  for(const k in JA_ALIAS){
+    const kk=k.toLowerCase();
+    /* 2文字以上なら前方一致。1文字の別名（色）は完全一致だけ */
+    if(kk===key||(key.length>=2&&kk.startsWith(key)))
+      JA_ALIAS[k].split('|').forEach(v=>out.push(v));
+  }
+  return [...new Set(out)];
+}
+
 /* ── 絞り込みの実行 ── */
 function getFiltered(){
-  const q=(document.getElementById('search').value||'').toLowerCase();
+  /* 打たれた言葉から、実際に探す言葉の一覧を作る（カナ→Latin の別名表）。
+     ここで1回だけ作る。商品ごとに作ると 21,284 回走る */
+  const terms=searchTerms(document.getElementById('search').value);
   const ch=document.getElementById('ch').value;
   let items=ALL.filter(p=>{
     // 品質優先は Yupoo セラーの商品だけ（もとから追加してあったもの）。
@@ -505,7 +590,16 @@ function getFiltered(){
        2026-12-08 に利用者の指示で消した。価格は「並び」の『価格が安い順』
        『価格が高い順』で、QC枚数は『QC写真が多い順』で代わりになる。
        price_jpy と qc_photos はデータにも card にも残っている。 */
-    if(q&&!(cleanTitle(p.title)+' '+p.type+' '+(p.brand||'')+' '+(p.seller||'')).toLowerCase().includes(q))return false;
+    /* 探す場所に CAT_JA[type]（日本語のカテゴリ名）と model を足してある。
+       「スニーカー」で SNEAKERS が、「AF1」で model が AF1 の 321件が出る */
+    if(terms.length){
+      /* 1商品につき1回だけ組んで持っておく。1打ごとに 21,284 回
+         組み直すと 43ms かかっていた（実測）。持たせると 10ms 台 */
+      const hay=p._hay||(p._hay=(cleanTitle(p.title)+' '+p.type+' '
+        +(CAT_JA[p.type]||'')+' '+(p.model||'')+' '+(p.brand||'')+' '
+        +(p.seller||'')).toLowerCase());
+      if(!terms.some(t=>hay.includes(t)))return false;
+    }
     return true;
   });
   /* 並び。「並び」を明示したらそれが優先し、

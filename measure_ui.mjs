@@ -480,6 +480,46 @@ async function main() {
       p.close();
     }
 
+    /* 6) 本物のブラウザで、日本語の検索が当たること（2026-12-13）。
+          test_ui.js は最小DOMで getFiltered を直接呼ぶので、
+          検索窓 → oninput → applyFilters → 件数表示 の配線は見られない。 */
+    {
+      const p = await open('about:blank');
+      await p.viewport(390, 844, true);
+      await p.goto(base + '/catalog');
+      await p.waitFor("document.querySelectorAll('#grid > *').length>0");
+      const hit = await p.eval(`(async()=>{
+        const s=document.getElementById('catalog-search');
+        const cnt=()=>+document.getElementById('count').textContent.replace(/[^0-9]/g,'');
+        const o={};
+        for(const q of ['ナイキ','NIKE','ダンク','ジョーダン','シュプリーム','黒',
+                        'エッセンシャルズ','ルイヴィトン','スニーカー','ないき']){
+          s.value=q;s.dispatchEvent(new Event('input',{bubbles:true}));
+          await new Promise(r=>setTimeout(r,450));
+          o[q]=cnt();}
+        /* 1打ごとの重さ。IME で打っている途中もこれが毎回走る */
+        s.value='';s.dispatchEvent(new Event('input',{bubbles:true}));
+        await new Promise(r=>setTimeout(r,300));
+        const ms=[];
+        for(const st of ['ナ','ナイ','ナイキ']){
+          const t0=performance.now();
+          s.value=st;s.dispatchEvent(new Event('input',{bubbles:true}));
+          ms.push(+(performance.now()-t0).toFixed(1));
+          await new Promise(r=>setTimeout(r,250));}
+        o._ms=ms;
+        return o;})()`);
+      const zero = Object.entries(hit).filter(([k, v]) => k[0] !== '_' && !v).map(([k]) => k);
+      say(zero.length === 0, '日本語で検索して0件になる言葉が無い', zero.join(',') || 'なし');
+      say(hit['ナイキ'] === hit['NIKE'], '  ナイキ と NIKE が同じ件数',
+        hit['ナイキ'] + ' / ' + hit['NIKE']);
+      say(hit['ないき'] === hit['NIKE'], '  ひらがなでも同じ', hit['ないき']);
+      say(hit['ダンク'] > 200, '  ダンク（model も探すので DUNK の題名より多い）', hit['ダンク']);
+      say(hit['スニーカー'] > 2000, '  日本語のカテゴリ名でも引ける', hit['スニーカー']);
+      /* 打鍵の途中で 0 に落ちないこと。前方一致が効いていれば落ちない */
+      say(Math.max(...hit._ms) < 150, '  1打ごとの重さ', hit._ms.join(' / ') + ' ms');
+      p.close();
+    }
+
     if (JSON_ONLY) console.log(JSON.stringify(out, null, 1));
     return fails.length;
   } finally {

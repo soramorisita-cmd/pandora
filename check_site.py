@@ -467,6 +467,47 @@ if bad:
 else:
     ok("シリーズの無い商品は「未分類」の帯にまとめて一番下に置く（中身は開いたときに作る）")
 
+# 日本語で引けること。2026-12-13 の UX 監査。
+# それまで検索は cleanTitle(title)+type+brand+seller の素の includes で、
+# データはブランドもモデルも Latin。日本語のサイトなのに
+#   ナイキ 0件 / NIKE 1,789件   ジョーダン 0件   シュプリーム 0件
+#   ダンク 0件 / DUNK 144件     エアフォース 0件  黒 0件 / black 486件
+# だった。商品タイトルの42%（8,992件）は日本語を1文字も含まない。
+bad = []
+for name in ("normQuery", "searchTerms"):
+    if ("function %s(" % name) not in ui:
+        bad.append("%s が無い" % name)
+if "constJA_ALIAS={" not in ui.replace(" ", ""):
+    bad.append("JA_ALIAS が無い")
+else:
+    m = re.search(r"const JA_ALIAS=\{(.*?)\n\};", ui, re.S)
+    n = len(re.findall(r"'[^']+':'", m.group(1))) if m else 0
+    if n < 100:
+        bad.append("別名が %d 語しか無い（ブランドだけで116種ある）" % n)
+# getFiltered の中身で見る。コメントに同じ字があっても通らないように
+m = re.search(r"^function getFiltered\(\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("getFiltered が無い")
+else:
+    code = re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.S)
+    code = re.sub(r"(?m)^\s*//.*$", "", code)
+    flat = code.replace(" ", "").replace("\n", "").replace("\r", "")
+    if "constterms=searchTerms(" not in flat:
+        bad.append("getFiltered が searchTerms を使っていない")
+    if "terms.some(t=>hay.includes(t))" not in flat:
+        bad.append("別名のどれかに当たるかを見ていない")
+    if "CAT_JA[p.type]" not in flat:
+        bad.append("日本語のカテゴリ名を探していない（「スニーカー」が0件になる）")
+    if "(p.model||'')" not in flat:
+        bad.append("model を探していない（「AF1」が3件になる）")
+    # 1打ごとに組み直さない（21,284回 × 6連結で 43ms かかっていた）
+    if "p._hay||(p._hay=" not in flat:
+        bad.append("探す文字列を持ち回っていない（1打ごとに組み直すと 43ms）")
+if bad:
+    ng("日本語の検索: %s" % "・".join(bad))
+else:
+    ok("カナ・ひらがな・全角でも引ける（別名表＋日本語のカテゴリ名＋model）")
+
 # 一覧のカードから商品ページへ行けること。2026-12-13 の UX 監査。
 # それまで /catalog と / のカードは <div> で、中のリンクは Oopbuy（外部）と
 # QC（外部）の2本だけだった。19,217枚ある商品ページがサイトの導線から

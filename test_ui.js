@@ -138,6 +138,7 @@ globalThis.__T = {
   sheetFilterCount, syncFilterBtn, toggleFilterSheet,
   hasFilter, bandsOn, syncViewBar, REST_BAND,
   productUid, productUrl, loadProductPages,
+  JA_ALIAS, normQuery, searchTerms,
   setPageIds: v => { PAGE_IDS = v; }, getPageIds: () => PAGE_IDS,
 };
 
@@ -228,7 +229,14 @@ const CASES = [
 //         これは Weidian の出品者管理画面で、商品ページではない。
 //         旧判定は weidian.com を含むだけで w に数えていた。
 const BASELINE = {
-  '条件なし': 21284, '検索「財布」': 1766, '検索「腕時計」': 55, '検索「nike」': 2096,
+  // 「財布」は 2026-12-13 に 1766 → 1767 へ。探す場所に CAT_JA[type]
+  // （日本語のカテゴリ名）を足したので、題名に「財布」と書いていない
+  // WALLETS も当たるようになった。増えた1件は type が WALLETS でない
+  // のに題名に「財布」と書いてある商品。
+  // カテゴリで WALLETS を選んだときの件数は別物。2026-12-13 まで
+  // 「検索『財布』」と同じ 1766 だったので1つの数を2箇所で使っていた。
+  '条件なし': 21284, '検索「財布」': 1767, 'カテゴリ WALLETS': 1766,
+  '検索「腕時計」': 55, '検索「nike」': 2096,
   '仕入先 Weidian': 14092, '仕入先 Taobao': 6207, '仕入先 1688': 715,
 };
 
@@ -395,7 +403,7 @@ async function main() {
     dom.els.chips._h.click({ target: { closest: () => chip },
       preventDefault() {}, stopPropagation() {} });
     check('chips で財布を選ぶ', [...T.selCats][0], 'WALLETS');
-    check('財布の件数', T.getFiltered().length, BASELINE['検索「財布」']);
+    check('財布の件数', T.getFiltered().length, BASELINE['カテゴリ WALLETS']);
     check('件数表示が変わる', dom.els.count.textContent, '1,766');
     check('ブランド select が連動して減る',
       (dom.els.br.innerHTML.match(/<option/g) || []).length < 117, 'true');
@@ -1307,6 +1315,64 @@ async function main() {
     }
     check('マーク付きのボタンが Oopbuy 以外へ行くことは無い', lying + (ex ? ' 例:' + ex : ''), 0);
     check('  マークが付くのは ' + marked + ' 件', marked > bare.length * 0.99, true);
+  }
+
+  // 日本語で引けること（2026-12-13）。
+  // それまで検索は素の includes で、データはブランドもモデルも Latin なので
+  //   ナイキ 0 / NIKE 1,789   ジョーダン 0   シュプリーム 0
+  //   ダンク 0 / DUNK 144     エアフォース 0   黒 0 / black 486
+  // だった。日本語のサイトで日本語のブランド名が1件も引けない状態。
+  {
+    const { dom, T } = loadPage('catalog.html', '');
+    await T.init();
+    T.forceMode('cospa');          // 全件を母集合にする（品質優先は yupoo のみ）
+    T.buildChips(); T.buildBrandSel(); T.buildSellerSel();
+
+    check('ひらがなはカタカナに寄せる', T.normQuery('ないき'), 'ナイキ');
+    check('  全角英字は半角小文字に', T.normQuery('ＮＩＫＥ'), 'nike');
+    check('  前後の空白は落とす', T.normQuery('  NIKE  '), 'nike');
+    check('カナから Latin の別名が出る', T.searchTerms('ナイキ').includes('nike'), true);
+    check('  打っている途中（前方一致）でも出る', T.searchTerms('ナイ').includes('nike'), true);
+    check('  ひらがなで打っても出る', T.searchTerms('ないき').includes('nike'), true);
+    check('  打った言葉そのものは必ず残る', T.searchTerms('NIKE')[0], 'nike');
+    check('  1文字の別名は完全一致だけ',
+      T.searchTerms('黒').includes('black') && !T.searchTerms('黒い').includes('black'), true);
+    check('  灰のように綴りが2つあるものは両方',
+      T.searchTerms('灰').includes('grey') && T.searchTerms('灰').includes('gray'), true);
+    check('  空なら何も探さない', T.searchTerms('  ').length, 0);
+
+    T.getFiltered();               // els.search を作らせる（遅延生成）
+    const n = (q) => { dom.els.search.value = q; return T.getFiltered().length; };
+    const was0 = ['ナイキ', 'ジョーダン', 'シュプリーム', 'ダンク', 'エアフォース',
+                  '黒', 'エッセンシャルズ', 'ルイヴィトン', 'クロムハーツ', 'イージー'];
+    const zero = was0.filter(q => n(q) === 0);
+    check('前は0件だった言葉がすべて当たる', zero.join(',') || 'なし', 'なし');
+    check('  ナイキ = NIKE', n('ナイキ'), n('NIKE'));
+    check('  ないき = NIKE', n('ないき'), n('NIKE'));
+    check('  ヴィトン = ルイヴィトン', n('ヴィトン'), n('ルイヴィトン'));
+
+    // model を探すようにしたぶん増える
+    check('model も探す: AF1 は 300件超', n('AF1') > 300, true);
+    check('  ダンクは DUNK と同じ', n('ダンク'), n('DUNK'));
+    // 日本語のカテゴリ名も探す
+    check('日本語のカテゴリ名で引ける: スニーカー', n('スニーカー') > 3000, true);
+    check('  バッグ', n('バッグ') > 4900, true);
+    // Latin で打つ人を壊していない
+    check('Latin はそのまま効く: supreme', n('supreme'), n('Supreme'));
+
+    // 死んだ別名を作らない。表の綴りが実データのどこにも無ければ無意味
+    const bare = JSON.parse(fs.readFileSync(path.join(ROOT, 'products.json'), 'utf8')).products;
+    const hay = bare.map(p => (T.cleanTitle(p.title) + ' ' + p.type + ' ' +
+      (p.model || '') + ' ' + (p.brand || '') + ' ' + (p.seller || '')).toLowerCase());
+    const dead = [];
+    for (const k of Object.keys(T.JA_ALIAS)) {
+      for (const v of T.JA_ALIAS[k].split('|')) {
+        if (!hay.some(h => h.includes(v))) dead.push(k + '→' + v);
+      }
+    }
+    check('どの別名も実データに当たる', dead.join(' ') || 'なし', 'なし');
+    check('  別名は ' + Object.keys(T.JA_ALIAS).length + ' 語',
+      Object.keys(T.JA_ALIAS).length >= 100, true);
   }
 
   // 一覧のカードから商品ページへ行けること（2026-12-13）。
