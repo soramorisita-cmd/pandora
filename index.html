@@ -380,6 +380,15 @@ footer a{color:var(--accent-dark);text-decoration:none}
 .browse{position:sticky;top:calc(58 * var(--ui-unit,1px));z-index:150;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 calc(1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.04);margin-bottom:calc(4 * var(--ui-unit,1px))}
 .browse .wrap{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:calc(11 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px)) 0}
 .chips{display:flex;gap:calc(7 * var(--ui-unit,1px));overflow-x:auto;padding:0 0 calc(11 * var(--ui-unit,1px));scrollbar-width:none}
+/* 横に送れることを画面で見せる（2026-12-13）。.chips は overflow-x:auto で
+   横に送れるが scrollbar-width:none でつまみを消してあるので、続きがあることが
+   分からなかった。1440px の PC でカテゴリ20本のうち 7本（759px 分）が画面の外に
+   あり、その中に 財布1,757件 ソックス626件 ジーンズ764件 が居た。
+   端を薄くして「まだ続く」を出す。覆いではなく mask なので、隣の絞り込みボタンに
+   かぶらない。送れる側だけに付ける（catalog-ui.js の markScrollers） */
+.chips.sc-right{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28 * var(--ui-unit,1px)),transparent 100%);mask-image:linear-gradient(to right,#000 calc(100% - 28 * var(--ui-unit,1px)),transparent 100%)}
+.chips.sc-left{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)));mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)))}
+.chips.sc-left.sc-right{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)),#000 calc(100% - 28 * var(--ui-unit,1px)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)),#000 calc(100% - 28 * var(--ui-unit,1px)),transparent 100%)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;appearance:none;font:inherit;font-size:max(13px,calc(13 * var(--ui-unit,1px)));text-align:center;padding:calc(7 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);background:var(--s1);font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);cursor:pointer;white-space:nowrap;user-select:none;transition:border-color .12s,color .12s}
 .chip:hover{border-color:var(--accent);color:var(--accent)}

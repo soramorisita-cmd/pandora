@@ -467,6 +467,46 @@ if bad:
 else:
     ok("シリーズの無い商品は「未分類」の帯にまとめて一番下に置く（中身は開いたときに作る）")
 
+# 横に送れる列の端を薄くする。2026-12-13 の UX 監査。
+# .chips は overflow-x:auto で横に送れるが scrollbar-width:none で
+# つまみを消してあるので、続きがあることが画面から分からなかった。
+# 1440px の PC でカテゴリ20本のうち7本（759px 分）が画面の外に居て、
+# その中に 財布1,757件・ジーンズ764件・ソックス626件 があった。
+bad = []
+if "function markScrollers(" not in ui:
+    bad.append("markScrollers が無い")
+else:
+    m = re.search(r"^function markScrollers\(\)\{(.*?)^\}", ui, re.M | re.S)
+    code = re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.S) if m else ""
+    flat = code.replace(" ", "").replace("\n", "").replace("\r", "")
+    if "classList.toggle('sc-right'" not in flat:
+        bad.append("右端の印を付けていない")
+    if "classList.toggle('sc-left'" not in flat:
+        bad.append("左端の印を付けていない")
+    # 端まで送ったら消すこと（いつも薄いと「送れる」の合図にならない）
+    if "max-x>4" not in flat:
+        bad.append("末尾まで送っても右端が薄いまま")
+if "markScrollers();" not in ui:
+    bad.append("buildChips が markScrollers を呼んでいない")
+if "addEventListener('scroll',markScrollers)" not in ui.replace(" ", ""):
+    bad.append("送っている最中に付け替えていない")
+for pg in ("index.html", "catalog.html"):
+    t = read(pg)
+    if ".chips.sc-right{" not in t:
+        bad.append("%s に右端を薄くする規則が無い" % pg)
+    if ".chips.sc-left{" not in t:
+        bad.append("%s に左端を薄くする規則が無い" % pg)
+    # 覆いではなく mask。隣の絞り込みボタンにかぶらないため
+    if ".chips.sc-right{-webkit-mask-image:linear-gradient" not in t:
+        bad.append("%s が mask ではない" % pg)
+    # 素の px を書かない（正本は fluid_css.py）
+    if re.search(r"\.chips\.sc-right\{[^}]*\b28px\b", t):
+        bad.append("%s が素の px を書いている" % pg)
+if bad:
+    ng("横に送れる列の端: %s" % "・".join(bad))
+else:
+    ok("横に送れる列は端が薄くなる（送れる側だけ。PC でカテゴリ7本が隠れていた）")
+
 # 日本語で引けること。2026-12-13 の UX 監査。
 # それまで検索は cleanTitle(title)+type+brand+seller の素の includes で、
 # データはブランドもモデルも Latin。日本語のサイトなのに

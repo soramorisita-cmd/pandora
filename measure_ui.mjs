@@ -520,6 +520,43 @@ async function main() {
       p.close();
     }
 
+    /* 7) 横に送れる列の端が薄くなること（2026-12-13）。
+          .chips は overflow-x:auto だが scrollbar-width:none でつまみを
+          消してあるので、1440px の PC でカテゴリ20本のうち7本（759px分）が
+          画面の外に居ることに気づけなかった。 */
+    for (const [w, h, mob, label] of [[1440, 900, false, 'PC'], [390, 844, true, 'スマホ']]) {
+      const p = await open('about:blank');
+      await p.viewport(w, h, mob);
+      await p.goto(base + '/catalog');
+      await p.waitFor("document.querySelectorAll('#chips .chip').length>0");
+      await new Promise(r => setTimeout(r, 400));
+      const r = await p.eval(`(async()=>{
+        const el=document.getElementById('chips');
+        const mask=()=>getComputedStyle(el).maskImage||getComputedStyle(el).webkitMaskImage;
+        const hidden=el.scrollWidth-el.clientWidth;
+        const atStart={right:el.classList.contains('sc-right'),
+                       left:el.classList.contains('sc-left'),mask:mask()};
+        el.scrollLeft=el.scrollWidth;
+        el.dispatchEvent(new Event('scroll'));
+        await new Promise(r=>setTimeout(r,120));
+        const atEnd={right:el.classList.contains('sc-right'),
+                     left:el.classList.contains('sc-left')};
+        el.scrollLeft=0;el.dispatchEvent(new Event('scroll'));
+        await new Promise(r=>setTimeout(r,120));
+        return {hidden, n:el.querySelectorAll('.chip').length, atStart, atEnd,
+          見えている:[...el.querySelectorAll('.chip')]
+            .filter(c=>c.getBoundingClientRect().right<=el.getBoundingClientRect().right+1).length};})()`);
+      say(r.hidden > 0, label + ' のカテゴリ列は横に送れる（' + r.n + '本中 '
+        + r.見えている + '本が見えている）', r.hidden + 'px が外');
+      say(r.atStart.right === true, '  先頭では右端が薄い（まだ続く）', String(r.atStart.right));
+      say(r.atStart.left === false, '  先頭では左端は薄くしない', String(r.atStart.left));
+      say(/gradient/.test(r.atStart.mask || ''), '  実際に mask が効いている',
+        (r.atStart.mask || 'なし').slice(0, 40));
+      say(r.atEnd.right === false, '  末尾まで送ると右端の薄さが消える', String(r.atEnd.right));
+      say(r.atEnd.left === true, '  末尾では左端が薄い（戻れる）', String(r.atEnd.left));
+      p.close();
+    }
+
     if (JSON_ONLY) console.log(JSON.stringify(out, null, 1));
     return fails.length;
   } finally {

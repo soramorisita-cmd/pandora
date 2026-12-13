@@ -447,6 +447,22 @@ function buildChips(){
         +(dead?' disabled title="\u3053\u306e\u7d44\u307f\u5408\u308f\u305b\u3067\u306f 0 \u4ef6" style="opacity:.38;cursor:not-allowed"':'')
         +'>'+esc(CAT_JA[c]||c)+(n?' '+n:'')+'</button>';
     }).join('');
+  markScrollers();
+}
+
+/* 横に送れる列の端を薄くする（2026-12-13）。
+   .chips は overflow-x:auto だが scrollbar-width:none でつまみを消して
+   あるので、続きがあることが画面から分からなかった。1440px の PC で
+   カテゴリ20本のうち7本（759px 分）が外に居て、その中に 財布1,757件・
+   ジーンズ764件・ソックス626件 があった。送れる側にだけ付ける。 */
+function markScrollers(){
+  document.querySelectorAll('.chips').forEach(el=>{
+    if(!el.classList)return;
+    const x=Math.round(el.scrollLeft||0);
+    const max=(el.scrollWidth||0)-(el.clientWidth||0);
+    el.classList.toggle('sc-left',x>4);
+    el.classList.toggle('sc-right',max-x>4);
+  });
 }
 function buildBrandSel(){
   const src=facetPool('brand');
@@ -875,6 +891,10 @@ function wireUI(){
      という作りだった（利用者の指摘）。選択肢の件数は facetPool で
      「自分以外」を掛けた残りから数えているので、並んでいるものを選んで
      0件になることは無い。clear() を足し直さないこと。 */
+  /* 送っている最中・画面幅が変わったときに端の薄さを付け替える */
+  const ch=document.getElementById('chips');
+  if(ch&&ch.addEventListener)ch.addEventListener('scroll',markScrollers);
+  if(typeof addEventListener==='function')addEventListener('resize',markScrollers);
   document.getElementById('chips').addEventListener('click',e=>{
     const el=e.target.closest('.chip');if(!el)return;
     const c=el.dataset.c;
