@@ -434,6 +434,52 @@ async function main() {
       p.close();
     }
 
+    /* 5) 一覧のカードから商品ページへ行けること（2026-12-13）。
+          それまで /catalog と / のカードは <div> で、中のリンクは Oopbuy と
+          QC の2本（どちらも外部）だけだった。19,217枚の商品ページが
+          サイトの導線から参照されておらず、カードを押しても何も起きない。
+          生成ページのカードは最初からリンクなので、同じ見た目のカードが
+          場所によって押せたり押せなかったりしていた。 */
+    for (const [path, label] of [['/catalog', '一覧'], ['/', 'トップ']]) {
+      const p = await open('about:blank');
+      await p.viewport(390, 844, true);
+      await p.goto(base + path);
+      await p.waitFor("document.querySelectorAll('#grid .card').length>0");
+      /* 商品ページの一覧（data/product-pages.json）が届くのを待つ。
+         products.json の方が20倍重いのでふつうは先に届いている。 */
+      await p.waitFor("PAGE_IDS && PAGE_IDS.size>0", 20000);
+      await new Promise(r => setTimeout(r, 400));
+      const c = await p.eval(`(()=>{
+        const cards=[...document.querySelectorAll('#grid .card')];
+        const ph=cards.filter(c=>c.querySelector('a.card-ph[href^="/products/"]')).length;
+        const ti=cards.filter(c=>c.querySelector('.card-title a[href^="/products/"]')).length;
+        const a=cards[0].querySelector('a.card-ph');
+        return {n:cards.length, ph, ti, href:a?a.getAttribute('href'):'',
+          ids:PAGE_IDS.size,
+          /* 写真のリンクの当たり判定。押せる大きさか */
+          w:a?Math.round(a.getBoundingClientRect().width):0,
+          h:a?Math.round(a.getBoundingClientRect().height):0};})()`);
+      say(c.ph >= c.n * 0.85, label + ' のカードの写真が商品ページへのリンク',
+        c.ph + '/' + c.n + '枚');
+      say(c.ti === c.ph, '  題名も同じ数だけリンク', c.ti + '枚');
+      say(/^\/products\/\d+$/.test(c.href), '  行き先は /products/<id>', c.href);
+      say(c.w >= 100 && c.h >= 100, '  写真の当たり判定', c.w + '×' + c.h + 'px');
+      say(c.ids > 18000, '  ページの一覧を読んでいる', c.ids.toLocaleString() + '件');
+      /* 本当に開けるか（404 を作っていないか） */
+      const res = await fetch(base + c.href);
+      say(res.ok, '  その先が開く', res.status);
+      /* ブランドのバッジはリンクの中にあるが、押しても移らずに絞り込む。
+         ここは最小DOMでは見られない（querySelector が null を返すため）。 */
+      const b = await p.eval(`(async()=>{const u0=location.href;
+        const bb=document.querySelector('#grid .card .brb');
+        if(!bb)return {moved:null};
+        bb.click();await new Promise(r=>setTimeout(r,600));
+        return {moved:location.href!==u0, picked:[...selBrands].join(',')};})()`);
+      say(b.moved === false, '  バッジを押しても移らない', String(b.moved));
+      say(!!b.picked, '  そのブランドで絞られる', b.picked);
+      p.close();
+    }
+
     if (JSON_ONLY) console.log(JSON.stringify(out, null, 1));
     return fails.length;
   } finally {

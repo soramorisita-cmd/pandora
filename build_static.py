@@ -593,6 +593,29 @@ def select_product_pages(products, limit):
     return sel
 
 
+def build_product_index(products_dir, out_path):
+    """カタログのカードから商品ページへリンクするための一覧（2026-12-13）。
+
+    どの商品にページがあるかは select_product_pages() と
+    --product-page-limit（既定 19,800）で決まるので、ブラウザ側では計算できない。
+    実データでは yupoo の album_id 18,668 のうち 1,471 にページが無い。
+    当て推量でリンクすると既定の表示（品質優先＝yupoo のみ）の 8% が 404 になる。
+
+    `made`（そのビルドで書いたもの）ではなく **products/ の実ファイル**から作る。
+    過去に中断したビルドの取りこぼしがあっても嘘をつかないため。
+    いまの中身は yupoo 17,197 + uufinds 2,020 = 19,217 で、
+    これは select_product_pages() が今日選ぶ組み合わせとは違う。
+
+    197KB（転送 69KB）。products.json の転送 1.36MB に対して 5%。
+    """
+    ids = sorted(p.stem for p in products_dir.glob("*.html"))
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(
+        json.dumps({"ids": ",".join(ids)}, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8")
+    return ids
+
+
 def build_product_pages(products, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     made = set()
@@ -1709,6 +1732,7 @@ def main():
         print(f"  (商品ページ上限 {args.product_page_limit} のため {skipped} 件はページ化せず"
               f"、カタログ側のみで表示)")
     made = build_product_pages(targets, ROOT / "products")
+    build_product_index(ROOT / "products", ROOT / "data" / "product-pages.json")
     sync_shared_css()      # 手書きページの配色・カードCSSを正本に合わせる
     build_category_pages(products, ROOT / "category")
     build_brand_pages(products, ROOT / "brand")

@@ -161,6 +161,45 @@ function buyLinkOf(p){
     ||p.purchase||oopbuyInnerUrl(p.kakobuy||'')||'#';
 }
 
+/* ── 商品ページへのリンク ──
+   2026-12-13。一覧のカードは <div> で、中のリンクは Oopbuy（外部）と
+   QC（外部）の2本だけだった。つまり 19,217枚ある商品ページは
+   サイトの導線から一度も参照されておらず、カードを押しても何も起きない。
+   生成ページ（/category/ /brand/ /popular/ /luxury/）のカードは
+   最初から <a class="card-ph" href="/products/..."> を持っていたので、
+   同じ見た目のカードが場所によって押せたり押せなかったりしていた。
+
+   どの商品にページがあるかは JS では計算できない。
+   build_static.py の select_product_pages() が --product-page-limit
+   （既定 19,800。Cloudflare Pages 無料枠はファイル 20,000 まで）で
+   対象を選ぶため。実データでは yupoo の album_id 18,668 のうち
+   1,471 にページが無い。当て推量でリンクすると 8% が 404 になる。
+   そこで build_product_index() が products/ の実ファイルから
+   data/product-pages.json を書き、ここではその一覧に載っているものだけを
+   リンクにする。 */
+let PAGE_IDS=null;
+function productUid(p){
+  const m=/\/albums\/(\d+)/.exec(p.yupoo||'');
+  if(m)return m[1];
+  return p.pid?String(p.pid):'';
+}
+function productUrl(p){
+  const u=productUid(p);
+  return (u&&PAGE_IDS&&PAGE_IDS.has(u))?'/products/'+u:'';
+}
+/* products.json は 16.3MB（転送 1.36MB）あり、この一覧は 197KB（転送 69KB）。
+   先に届くことが多いが、保証は無いので届いた時点で描き直す。 */
+function loadProductPages(){
+  return fetch('/data/product-pages.json')
+    .then(r=>r.ok?r.json():null)
+    .then(d=>{
+      if(!d)return;
+      PAGE_IDS=new Set(String(d.ids||'').split(',').filter(Boolean));
+      if(renderedCount)applyFilters();
+    })
+    .catch(()=>{});
+}
+
 /* ── カード ── */
 function makeCard(p,i){
   const title=cleanTitle(p.title),price=extractJPY(p),cny=extractCNY(p);
@@ -170,6 +209,8 @@ function makeCard(p,i){
   const isOop=buyLink.startsWith('https://oopbuy.com/');
   const buyCls=isOop?'btn-buy oop':'btn-buy',buyTxt=isOop?'Oopbuy':'購入';
   const qcLink=p.yupoo||p.qc||'#';
+  /* 商品ページがある商品だけリンクにする。生成ページのカードと同じ形 */
+  const purl=productUrl(p);
   const brand=p.brand||'',type=p.type||'',qcn=Number(p.qc_photos)||0;
   const card=document.createElement('div');card.className='card';card.style.animationDelay=Math.min(i,24)*.018+'s';
   const imgHtml=p.image&&p.image!=='null'&&p.image.length>4
@@ -186,7 +227,10 @@ function makeCard(p,i){
   /* QC枚数は uufinds と同じく details の中に文字で出す（.fromType .QcFrom）。
      画像の上のバッジ（旧 .qcb）は廃止した */
   const qcHtml=qcn?`<div class="card-qc">QC写真 ${qcn.toLocaleString()}枚</div>`:'';
-  card.innerHTML=`<div class="card-ph">${imgHtml}${brand?`<div class="brb" style="cursor:pointer" title="${esc(brand)}で絞り込む">${esc(brand)}</div>`:''}${type?`<div class="chb" style="cursor:pointer" title="${esc(CAT_JA[type]||type)}で絞り込む">${esc(CAT_JA[type]||type)}</div>`:''}</div><div class="card-body"><div class="card-title">${esc(title)}</div>${priceHtml}${qcHtml}<div class="card-actions"><a class="${buyCls}" href="${esc(buyLink)}" target="_blank" rel="noopener">${buyTxt}</a><a class="btn-qc" href="${esc(qcLink)}" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a></div></div>`;
+  const phA=purl?`<a class="card-ph" href="${esc(purl)}">`:'<div class="card-ph">';
+  const phZ=purl?'</a>':'</div>';
+  const titleHtml=purl?`<a href="${esc(purl)}">${esc(title)}</a>`:esc(title);
+  card.innerHTML=`${phA}${imgHtml}${brand?`<div class="brb" style="cursor:pointer" title="${esc(brand)}で絞り込む">${esc(brand)}</div>`:''}${type?`<div class="chb" style="cursor:pointer" title="${esc(CAT_JA[type]||type)}で絞り込む">${esc(CAT_JA[type]||type)}</div>`:''}${phZ}<div class="card-body"><div class="card-title">${titleHtml}</div>${priceHtml}${qcHtml}<div class="card-actions"><a class="${buyCls}" href="${esc(buyLink)}" target="_blank" rel="noopener">${buyTxt}</a><a class="btn-qc" href="${esc(qcLink)}" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a></div></div>`;
   if(brand){const bt=card.querySelector('.brb');if(bt){bt.style.cursor='pointer';bt.title=brand+'で絞り込む';bt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pickBrand(brand);});}}
   if(type){const tt=card.querySelector('.chb');if(tt){tt.style.cursor='pointer';tt.title=(CAT_JA[type]||type)+'で絞り込む';tt.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();pickCat(type);});}}
   return card;
@@ -783,3 +827,7 @@ function pickCat(type){
   selCats.clear();selCats.add(type);
   refreshFacets();focusBrowse();
 }
+
+/* 商品ページの一覧はここで取り始める。products.json よりずっと軽いので、
+   ふつうはカードが描かれる前に届く。遅れたときは届いた時点で描き直す */
+loadProductPages();

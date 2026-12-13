@@ -467,6 +467,77 @@ if bad:
 else:
     ok("シリーズの無い商品は「未分類」の帯にまとめて一番下に置く（中身は開いたときに作る）")
 
+# 一覧のカードから商品ページへ行けること。2026-12-13 の UX 監査。
+# それまで /catalog と / のカードは <div> で、中のリンクは Oopbuy（外部）と
+# QC（外部）の2本だけだった。19,217枚ある商品ページがサイトの導線から
+# 一度も参照されず、カードを押しても何も起きなかった。生成ページ
+# （/category/ など）のカードは最初からリンクだったので、同じ見た目の
+# カードが場所によって押せたり押せなかったりしていた。
+#
+# どの商品にページがあるかは JS では計算できない（select_product_pages が
+# --product-page-limit で選ぶ）。実ファイルから作った一覧に載っているものだけ
+# をリンクにする。一覧が実態とずれると 404 を量産するので、ここで突き合わせる。
+bad = []
+for name in ("productUid", "productUrl", "loadProductPages"):
+    if ("function %s(" % name) not in ui:
+        bad.append("%s が無い" % name)
+if "PAGE_IDS" not in ui:
+    bad.append("PAGE_IDS が無い")
+# ページがあると分かっているものだけをリンクにする
+if "PAGE_IDS.has(u)" not in ui.replace(" ", ""):
+    bad.append("ページの有無を見ずにリンクしている（404 を作る）")
+# 一覧が届く前にリンクを作らない
+if "PAGE_IDS=null" not in ui.replace(" ", ""):
+    bad.append("PAGE_IDS の初期値が null でない")
+# 届いたあとに描き直す
+if "if(renderedCount)applyFilters()" not in ui.replace(" ", ""):
+    bad.append("一覧が遅れて届いたときに描き直していない")
+# makeCard の中身で見る。コメントに同じ字があっても通らないように
+m = re.search(r"^function makeCard\(p,i\)\{(.*?)^\}", ui, re.M | re.S)
+if not m:
+    bad.append("makeCard が無い")
+else:
+    code = re.sub(r"/\*.*?\*/", "", m.group(1), flags=re.S)
+    code = re.sub(r"(?m)^\s*//.*$", "", code)
+    if 'a class="card-ph" href=' not in code:
+        bad.append("makeCard が写真をリンクにしていない")
+    if "constpurl=productUrl(p)" not in code.replace(" ", ""):
+        bad.append("makeCard が productUrl を使っていない")
+    if '<div class="card-title">${titleHtml}</div>' not in code:
+        bad.append("makeCard が題名をリンクにしていない")
+    # リンクにできないときは今までどおり div のまま
+    if "'<div class=\"card-ph\">'" not in code:
+        bad.append("ページが無い商品まで <a> にしている")
+# 生成する側
+bs = read("build_static.py")
+if "def build_product_index(" not in bs:
+    bad.append("build_static.py に build_product_index が無い")
+if not re.search(r'^[ 	]*build_product_index\(ROOT / "products"', bs, re.M):
+    bad.append("build_static.py が build_product_index を呼んでいない")
+# 一覧の中身が products/ の実ファイルと一致しているか
+idx = os.path.join(ROOT, "data", "product-pages.json")
+if not os.path.exists(idx):
+    bad.append("data/product-pages.json が無い（python -c \"import build_static as b;"
+               " b.build_product_index(b.ROOT/'products', b.ROOT/'data'/'product-pages.json')\"）")
+else:
+    try:
+        listed = set(json.load(io.open(idx, encoding="utf-8"))["ids"].split(","))
+    except Exception as e:
+        listed = set()
+        bad.append("data/product-pages.json が読めない（%s）" % e)
+    actual = set(os.path.basename(f)[:-5]
+                 for f in glob.glob(os.path.join(ROOT, "products", "*.html")))
+    if listed and listed != actual:
+        bad.append("一覧が products/ とずれている（一覧にだけある %d 件・"
+                   "ファイルにだけある %d 件）"
+                   % (len(listed - actual), len(actual - listed)))
+if bad:
+    ng("カードから商品ページへ: %s" % "・".join(bad))
+else:
+    ok("一覧のカードは写真も題名も商品ページへのリンク"
+       "（ページがある %s 件だけ。生成ページのカードと同じ形）"
+       % format(len(glob.glob(os.path.join(ROOT, "products", "*.html"))), ","))
+
 
 # ───────────────────────────────────────────────
 print("\n[5] 定義されていない関数を呼んでいないか")

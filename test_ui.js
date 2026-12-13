@@ -137,6 +137,8 @@ globalThis.__T = {
   getGroups: () => pageGroups,
   sheetFilterCount, syncFilterBtn, toggleFilterSheet,
   hasFilter, bandsOn, syncViewBar, REST_BAND,
+  productUid, productUrl, loadProductPages,
+  setPageIds: v => { PAGE_IDS = v; }, getPageIds: () => PAGE_IDS,
 };
 
 // build_static.py の split_products_json が data/cat/*.json を書くときに
@@ -1305,6 +1307,70 @@ async function main() {
     }
     check('マーク付きのボタンが Oopbuy 以外へ行くことは無い', lying + (ex ? ' 例:' + ex : ''), 0);
     check('  マークが付くのは ' + marked + ' 件', marked > bare.length * 0.99, true);
+  }
+
+  // 一覧のカードから商品ページへ行けること（2026-12-13）。
+  // それまで /catalog と / のカードは <div> で、中のリンクは Oopbuy（外部）と
+  // QC（外部）の2本だけだった。19,217枚ある商品ページがサイトの導線から
+  // 一度も参照されておらず、カードを押しても何も起きなかった。
+  // 生成ページ（/category/ など）のカードは最初からリンクだったので、
+  // 同じ見た目のカードが場所によって押せたり押せなかったりしていた。
+  {
+    const { T } = loadPage('catalog.html', '');
+    const mk = (y, pid) => ({ title: 'テスト品', brand: 'NIKE', type: 'SNEAKERS',
+      yupoo: y || '', pid: pid || undefined, image: 'https://x/y.jpg' });
+
+    check('album_id を yupoo の URL から読む',
+      T.productUid(mk('https://a.x.yupoo.com/albums/123456?uid=1')), '123456');
+    check('  yupoo が無ければ pid', T.productUid(mk('', 'uu-9')), 'uu-9');
+    check('  どちらも無ければ空', T.productUid(mk('', '')), '');
+
+    // ページの一覧を読む前はリンクにしない（404 を作らない）
+    T.setPageIds(null);
+    check('一覧が届く前はリンクにしない',
+      T.productUrl(mk('https://a.x.yupoo.com/albums/123456')), '');
+
+    T.setPageIds(new Set(['123456']));
+    check('ページがある商品はリンクになる',
+      T.productUrl(mk('https://a.x.yupoo.com/albums/123456')), '/products/123456');
+    check('  ページが無い商品はリンクにしない',
+      T.productUrl(mk('https://a.x.yupoo.com/albums/999999')), '');
+
+    const html = T.makeCard(mk('https://a.x.yupoo.com/albums/123456'), 0).innerHTML;
+    check('  写真が <a class="card-ph"> になる',
+      /<a class="card-ph" href="\/products\/123456">/.test(html), true);
+    check('  題名もリンクになる',
+      /<div class="card-title"><a href="\/products\/123456">/.test(html), true);
+    check('  写真のリンクは閉じている', (html.match(/<\/a>/g) || []).length >= 3, true);
+    check('  購入ボタンは外部のまま',
+      /<a class="btn-buy[^"]*" href="[^"]*" target="_blank"/.test(html), true);
+
+    const html2 = T.makeCard(mk('https://a.x.yupoo.com/albums/999999'), 0).innerHTML;
+    check('ページが無ければ今までどおり <div class="card-ph">',
+      /<div class="card-ph">/.test(html2) && !/<a class="card-ph"/.test(html2), true);
+    check('  題名も素のまま', /<div class="card-title">テスト品<\/div>/.test(html2), true);
+
+    // バッジが「押しても遷移しない」ことはここでは見られない。最小DOMの
+    // querySelector が null を返すので makeCard の配線自体が走らない。
+    // 本物のブラウザで measure_ui.mjs が見る（「バッジを押しても移らない」）。
+
+    // 実データ。既定の表示（品質優先＝yupoo のみ）でリンクが付く割合
+    const ids = new Set(JSON.parse(fs.readFileSync(
+      path.join(ROOT, 'data', 'product-pages.json'), 'utf8')).ids.split(','));
+    T.setPageIds(ids);
+    const bare = JSON.parse(fs.readFileSync(path.join(ROOT, 'products.json'), 'utf8')).products;
+    const yup = bare.filter(p => /\/albums\/\d+/.test(p.yupoo || ''));
+    const linked = yup.filter(p => T.productUrl(p)).length;
+    check('実データ: yupoo 商品の 9割以上にページがある',
+      linked > yup.length * 0.9, true);
+    check('  リンクが付くのは ' + linked.toLocaleString() + ' / ' + yup.length.toLocaleString(),
+      linked > 17000, true);
+    // 嘘のリンクを作らないこと
+    const liars = bare.filter(p => {
+      const u = T.productUrl(p);
+      return u && !ids.has(u.replace('/products/', ''));
+    }).length;
+    check('一覧に無い商品へリンクしない', liars, 0);
   }
 
   // 購入リンクを組むページは、短縮リンクの展開表も必ず読むこと。

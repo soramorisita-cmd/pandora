@@ -267,7 +267,7 @@ WebSocket と、インストール済みの Chrome に CDP でつなぐだけ）
 Chrome が見つからなければ「測れない」と言って exit 0 で終わる。
 
 ```bash
-node measure_ui.mjs                     # 46項目を測って OK/NG
+node measure_ui.mjs                     # 62項目を測って OK/NG
 node measure_ui.mjs --json              # 数値だけ
 node measure_ui.mjs http://localhost:8777   # 立ててあるサーバーを使う
 CHROME=/path/to/chrome node measure_ui.mjs  # Chrome の場所を渡す
@@ -780,6 +780,100 @@ rate = r.json()["rates"].get("JPY", CNY_TO_JPY)   # ← 旧（危険）
 運用で、`merge_uufinds.py` が uufinds 商品の `price_jpy` を作るときに使う。
 ここは実レートを取らない。変えると次の merge で価格が動く。
 
+## 一覧のカードから商品ページへ（2026-12-13）
+
+2026-12-13 の UX 監査で見つけたもののうち、一番大きかった。
+
+それまで `/catalog` と `/` のカードは `<div class="card">` で、`href` も
+`onclick` も無く `cursor:auto` だった。カードの中にあるリンクは
+**Oopbuy（外部・`_blank`）と QC（Yupoo・`_blank`）の2本だけ**。
+
+一方、生成ページ（`/category/` `/brand/` `/popular/` `/luxury/`）のカードは
+最初から `<a class="card-ph" href="/products/...">` と題名のリンクを持っていた。
+
+```html
+<!-- category/sneakers/index.html。ずっとこうだった -->
+<a class="card-ph" href="/products/199754476"><img …></a>
+<div class="card-title"><a href="/products/199754476">Adidas スニーカー FV8425</a></div>
+```
+
+つまり **19,217枚ある商品ページは、サイトの主な導線からは一度も参照されて
+いなかった**。Google から直接来た人しか見ない。そして一覧でカードに対して
+できる唯一の操作が「サイトの外へ出る」だった。
+同じ見た目のカードが、カテゴリページでは反応してカタログでは無反応なので、
+利用者からは「反応が悪いサイト」に見える。
+
+### なぜ JS 側で URL を計算できないか
+
+商品ページの URL は `/products/{product_uid(p)}` で、`product_uid` は
+`yupoo` の `/albums/(\d+)` か `pid`。ここまでは JS でも出せる。
+**作られているとは限らない**のが問題で、
+
+| | 数 |
+|---|---:|
+| yupoo の一意 album_id | 18,668 |
+| うち `products/*.html` がある | 17,197 |
+| **無い** | **1,471** |
+| uufinds の pid | 2,020（全部ある） |
+| ページの合計 | 19,217 |
+
+`select_product_pages()` が `--product-page-limit`（既定 19,800。Cloudflare
+Pages 無料枠はファイル 20,000 まで）で対象を選ぶため、
+当て推量でリンクすると既定の表示（品質優先＝yupoo のみ）の **8% が 404** になる。
+
+さらに、いま `products/` にあるものは今日の `select_product_pages()` が選ぶ
+組み合わせとも違う（uufinds が 2,020 件ぜんぶある。本来は 536 件しか枠が無い）。
+過去の中断ビルドの名残。**だから「選ぶ規則」ではなく「実ファイル」を正本にする。**
+
+### 作り
+
+`build_static.py` の `build_product_index()` が `products/*.html` を数えて
+`data/product-pages.json` を書く。中身は id をカンマでつないだ1本の文字列。
+
+```json
+{"ids":"100743016,100743017,…"}
+```
+
+197KB（転送 69KB）。`products.json` の転送 1.36MB に対して 5%。
+`build_product_pages()` の直後に呼ぶ。フルビルドをしないで作り直すなら：
+
+```
+python -c "import build_static as b; b.build_product_index(b.ROOT/'products', b.ROOT/'data'/'product-pages.json')"
+```
+
+`catalog-ui.js` 側は `PAGE_IDS`（`Set`）に読み込み、`productUrl(p)` が
+**一覧に載っているときだけ** `/products/<id>` を返す。載っていなければ空文字で、
+カードは今までどおり `<div class="card-ph">` と素の題名になる。
+
+`loadProductPages()` はスクリプトの末尾で呼ぶ。`products.json` より20倍軽いので
+ふつうはカードが描かれる前に届くが、**保証が無いので届いた時点で
+`renderedCount` を見て描き直す**。
+
+ブランド／カテゴリのバッジは `.card-ph` のリンクの中に入ったが、
+`preventDefault()` + `stopPropagation()` を元から持っているので遷移しない
+（実測で確認：押しても URL が変わらず、そのブランドで絞られる）。
+
+### 検査
+
+- `check_site.py`「カードから商品ページへ」… `productUrl` が `PAGE_IDS.has()` を
+  見ているか、`makeCard` が写真と題名をリンクにしているか、
+  **`data/product-pages.json` の中身が `products/` の実ファイルと一致するか**。
+  一覧が実態とずれると 404 を量産するので、ここが本体。
+- `test_ui.js`（15項目）… `productUid` の解釈、一覧が届く前はリンクにしないこと、
+  実データで yupoo 商品の 17,788/19,264 にリンクが付くこと、
+  **一覧に無い商品へリンクしないこと（0件）**。
+- `measure_ui.mjs`（16項目）… 本物のブラウザで `/catalog` と `/` の
+  43/48枚がリンクになること、行き先が実際に 200 で開くこと、
+  写真の当たり判定が 176×176px あること、バッジを押しても移らないこと。
+
+12通りわざと壊して確かめた（`scratchpad/breakit6.py`）。うち2つは最初
+**黙って通った**ので直した：
+
+- `titleHtml` が「宣言されているか」だけ見ていた → `${esc(title)}` に戻しても通る。
+  `<div class="card-title">${titleHtml}</div>` の形で見るようにした。
+- `build_product_index(...)` の呼び出しを `#` でコメントアウトしても、
+  文字列としては残るので通る。行頭から始まる呼び出しだけを数えるようにした。
+
 ## 検査
 
 `python check_site.py` がファイルの中身を見る検査、`node measure_ui.mjs` が
@@ -794,9 +888,9 @@ python check_site.py           # push 前。ローカルだけを見る
 python check_site.py --live    # push とデプロイのあと。本番の配信も見る
 ```
 
-**102項目**（2026-12-12 時点）。壊れていたら終了コード1。中で `node test_ui.js`（293項目）も
-呼ぶ（node が無ければその項目だけ飛ばす）。`--live` を付けると **106項目**。
-寸法は見られないので `node measure_ui.mjs`（46項目）と組で使う。
+**103項目**（2026-12-13 時点）。壊れていたら終了コード1。中で `node test_ui.js`（308項目）も
+呼ぶ（node が無ければその項目だけ飛ばす）。`--live` を付けると **107項目**。
+寸法は見られないので `node measure_ui.mjs`（62項目）と組で使う。
 
 本番を見る検査を既定で走らせないのは、落ちた理由が「自分の変更」なのか
 「まだデプロイされていない」のか区別できなくなるため。push 前の検査は外に出ない。
