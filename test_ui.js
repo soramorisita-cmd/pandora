@@ -137,7 +137,7 @@ globalThis.__T = {
   getGroups: () => pageGroups,
   sheetFilterCount, syncFilterBtn, toggleFilterSheet,
   hasFilter, bandsOn, syncViewBar, REST_BAND,
-  productUid, productUrl, loadProductPages,
+  productUid, productUrl, loadProductPages, isDeadListing, dropDeadListings,
   JA_ALIAS, normQuery, searchTerms,
   setPageIds: v => { PAGE_IDS = v; }, getPageIds: () => PAGE_IDS,
 };
@@ -229,15 +229,23 @@ const CASES = [
 //         これは Weidian の出品者管理画面で、商品ページではない。
 //         旧判定は weidian.com を含むだけで w に数えていた。
 const BASELINE = {
+  // 2026-12-13、数が一斉に動いた。原因は1つ。出品が消えた商品
+  // （Taobao の購入リンクがあるのに価格が無い）1,505件 を、ブラウザ側でも
+  // 外すようにした（dropDeadListings）。build_static.py は前から同じ条件で
+  // 除いて生成ページを作っていたので、カタログだけが生成ページに無い商品を
+  // 並べていた。21,284 → 19,779 は、ヒーローの「19,779 アイテム掲載中」と
+  // フッターの件数が一致するようになったということ。
   // 「財布」は 2026-12-13 に 1766 → 1767 へ。探す場所に CAT_JA[type]
   // （日本語のカテゴリ名）を足したので、題名に「財布」と書いていない
   // WALLETS も当たるようになった。増えた1件は type が WALLETS でない
   // のに題名に「財布」と書いてある商品。
   // カテゴリで WALLETS を選んだときの件数は別物。2026-12-13 まで
   // 「検索『財布』」と同じ 1766 だったので1つの数を2箇所で使っていた。
-  '条件なし': 21284, '検索「財布」': 1767, 'カテゴリ WALLETS': 1766,
-  '検索「腕時計」': 55, '検索「nike」': 2096,
-  '仕入先 Weidian': 14092, '仕入先 Taobao': 6207, '仕入先 1688': 715,
+  // 財布は動かない（WALLETS に出品の消えた商品が無かった）。
+  // 大きく減ったのは Taobao（6,207 → 4,702）。消えた1,505件は全部 Taobao。
+  '条件なし': 19779, '検索「財布」': 1767, 'カテゴリ WALLETS': 1766,
+  '検索「腕時計」': 55, '検索「nike」': 2094,
+  '仕入先 Weidian': 14092, '仕入先 Taobao': 4702, '仕入先 1688': 715,
 };
 
 function setBar(dom, o) {
@@ -260,8 +268,11 @@ async function main() {
   for (const file of ['catalog.html', 'index.html']) {
     console.log('\n=== ' + file + ' ===');
     const { dom, T } = loadPage(file);
-    T.setALL(T.order(raw));
-    const types = new Set(raw.map(p => p.type).filter(Boolean));
+    // ページと同じ下ごしらえ。catalog.html / index.html は
+    // dropDeadListings(data.products) を通してから order に渡している
+    const live = T.dropDeadListings(raw);
+    T.setALL(T.order(live));
+    const types = new Set(live.map(p => p.type).filter(Boolean));
     T.setCats([...T.CAT_ORDER.filter(c => types.has(c)),
                ...[...types].filter(c => !T.CAT_ORDER.includes(c)).sort()]);
 
@@ -277,7 +288,7 @@ async function main() {
     }
     results[file] = r;
 
-    check('全件', r['条件なし'] > 20000, 'true');
+    check('全件', r['条件なし'] > 19000, 'true');
     check('検索「財布」が1,000件超', r['検索「財布」'] > 1000, 'true');
     check('検索「腕時計」が0件でない', r['検索「腕時計」'] > 0, 'true');
     check('検索「nike」が1,000件超', r['検索「nike」'] > 1000, 'true');
@@ -336,7 +347,7 @@ async function main() {
     // 既定のモードは品質優先なので、最初に出るのは uufinds の 2,020件。
     // ALL（読み込んだ母集合）は全件のままであることは上で見ている
     check('件数表示（既定=品質優先）', dom.els.count.textContent,
-      raw.filter(p => p.yupoo).length.toLocaleString());
+      T.dropDeadListings(raw).filter(p => p.yupoo).length.toLocaleString());
     T.setMode('cospa');
     check('コスパに切り替えると全件', T.getFiltered().length, BASELINE['条件なし']);
     T.setMode('quality');
@@ -363,7 +374,8 @@ async function main() {
     await T.init();
     check('全件を読む', T.getALL().length, BASELINE['条件なし']);
     check('ブランドが選ばれている', [...T.selBrands][0], 'NIKE');
-    const nikeUU = raw.filter(p => p.brand === 'NIKE' && p.yupoo).length;
+    const nikeUU = T.dropDeadListings(raw)
+      .filter(p => p.brand === 'NIKE' && p.yupoo).length;
     check('絞られている（既定=品質優先）', T.getFiltered().length, nikeUU);
     T.setMode('cospa');
     check('絞られている（コスパ=全件）', T.getFiltered().length, BASELINE['検索「nike」']);
@@ -428,7 +440,7 @@ async function main() {
     // リセットはモードも既定に戻すので、戻り先は uufinds の件数
     check('リセットでモードも既定に戻る', T.getMode(), 'quality');
     check('リセット後の件数', T.getFiltered().length,
-      raw.filter(p => p.yupoo).length);
+      T.dropDeadListings(raw).filter(p => p.yupoo).length);
     T.forceMode('cospa');
     check('コスパにすれば全件に戻る', T.getFiltered().length, all);
   }
@@ -571,7 +583,7 @@ async function main() {
     const qc = p => Number(p.qc_photos) || 0;
     const yen = p => Number(p.price_jpy) || 0;
     const all = BASELINE['条件なし'];
-    const ypAll = raw.filter(p => p.yupoo).length;
+    const ypAll = T.dropDeadListings(raw).filter(p => p.yupoo).length;
 
     check('モードは2つ', Object.keys(T.MODES).join('/'), 'quality/cospa');
     check('既定は品質優先', T.DEFAULT_MODE, 'quality');
@@ -600,7 +612,9 @@ async function main() {
     check('絞り込んでも相対順が変わらない', mono, 'true');
     T.selCats.clear();
     // _r が無いと全部 0 になって並べ替えが効かない
-    check('_r が全件に入っている', raw.every(p => typeof p._r === 'number'), 'true');
+    // 出品の消えた商品は order に渡していないので _r を持たない（当然）
+    check('_r が全件に入っている',
+      T.dropDeadListings(raw).every(p => typeof p._r === 'number'), 'true');
     // 価格順でもQC順でもないこと（ランダムである最低限の確認）
     const byPrice = q.every((p, i) => i === 0 || yen(q[i - 1]) >= yen(p));
     check('価格順になっていない', byPrice, 'false');
@@ -648,7 +662,8 @@ async function main() {
     const topNames = [...g1.matchAll(/<option value="([^"]*)"/g)].map(m => m[1]);
     check('上位グループは12件', topNames.length, 12);
     const cnt = {};
-    raw.forEach(p => { if (p.brand) cnt[p.brand] = (cnt[p.brand] || 0) + 1; });
+    T.dropDeadListings(raw)
+      .forEach(p => { if (p.brand) cnt[p.brand] = (cnt[p.brand] || 0) + 1; });
     const expectTop = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 12);
     check('上位グループが件数の多い順', topNames.join(','), expectTop.join(','));
     // 選択中のブランドが上位に無くても上に出す（迷子にしない）
@@ -803,7 +818,7 @@ async function main() {
     T.forceMode('cospa');            // 母集合を全件にして数を安定させる
     T.applyFilters();
     const items = T.getFiltered();
-    check('全商品が母集合', items.length, 21284);
+    check('全商品が母集合', items.length, BASELINE['条件なし']);
 
     /* 2026-12-12 の利用者の指示
        「帯は絞り込みをしていない状態で表示しないでください」。
@@ -822,37 +837,37 @@ async function main() {
     check('  帯が出る', T.bandsOn(), 'true');
     check('  トグルを出す', views().hidden, 'false');
     const sitems = T.getFiltered(), groups = T.getGroups();
-    check('  スニーカーの件数', sitems.length, 3059);
+    check('  スニーカーの件数', sitems.length, 2979);
     check('  タイルは商品より少ない（帯が畳んでいる）',
       groups.length < sitems.length, 'true');
     const b = T.bandSummary(groups);
     check('  帯になるシリーズ数', b.series, 9);
-    check('  帯が畳んだ商品数', b.folded, 1778);
+    check('  帯が畳んだ商品数', b.folded, 1775);
     /* 2026-12-12 からシリーズの付いていない商品は「未分類」1本にまとまる。
        「シリーズ」は2件以上そろった model だけ。SNEAKERS の model は
        13種あるが、2件以上は9種。残り4種（1件ずつ）と model を持たない
        1,277件、合わせて 1,281件が「未分類」へ入る。 */
     check('  タイル数 = シリーズ9 + 未分類1本', groups.length, 10);
     check('  いちばん下が「未分類」', groups[groups.length - 1].name, '未分類');
-    check('  未分類が畳む商品数（1件だけの model 4件を含む）', b.rest, 1281);
+    check('  未分類が畳む商品数（1件だけの model 4件を含む）', b.rest, 1204);
     check('  どの商品もどれか1つのタイルに入る',
       groups.reduce((n, g) => n + (g.items ? g.items.length : 1), 0), sitems.length);
 
     // 消された理由2。件数はタイルの数ではなく商品の実数
-    check('  件数表示は商品の実数', dom.els.count.textContent, (3059).toLocaleString());
+    check('  件数表示は商品の実数', dom.els.count.textContent, (2979).toLocaleString());
     check('  タイル数にすり替わっていない',
       dom.els.count.textContent === groups.length.toLocaleString(), 'false');
     check('  畳んだ内訳を併記している',
-      /1,778 件を 9 シリーズ/.test(dom.els['band-note'].textContent), 'true');
+      /1,775 件を 9 シリーズ/.test(dom.els['band-note'].textContent), 'true');
     check('  未分類の分も併記している',
-      /1,281 件を「未分類」/.test(dom.els['band-note'].textContent), 'true');
+      /1,204 件を「未分類」/.test(dom.els['band-note'].textContent), 'true');
 
     // 消された理由1。flat にすれば畳まれない
     T.setView('flat');
     check('すべてに切り替わる', T.getView(), 'flat');
     check('  絞り込んでいても帯は出ない', T.bandsOn(), 'false');
     check('  タイル数 = 商品数', T.getGroups().length, sitems.length);
-    check('  件数は変わらない', dom.els.count.textContent, (3059).toLocaleString());
+    check('  件数は変わらない', dom.els.count.textContent, (2979).toLocaleString());
     check('  併記は消える', dom.els['band-note'].textContent, '');
     check('  トグルは出たまま（帯に戻せる）', views().hidden, 'false');
     check('  選んだ並べ方が保存される', global.localStorage.getItem('pdra_view'), 'flat');
@@ -965,7 +980,7 @@ async function main() {
     T.selCats.add('T-SHIRTS');
     T.applyFilters();
     const items = T.getFiltered();
-    check('Tシャツ: 件数', items.length, 2985);
+    check('Tシャツ: 件数', items.length, 2346);
     check('  シリーズが少数なので畳まない', T.getGroups().length, items.length);
     check('  未分類も作らない', T.getGroups().filter(g => g.rest).length, 0);
     check('  併記も出ない', dom.els['band-note'].textContent, '');
@@ -1355,8 +1370,8 @@ async function main() {
     check('model も探す: AF1 は 300件超', n('AF1') > 300, true);
     check('  ダンクは DUNK と同じ', n('ダンク'), n('DUNK'));
     // 日本語のカテゴリ名も探す
-    check('日本語のカテゴリ名で引ける: スニーカー', n('スニーカー') > 3000, true);
-    check('  バッグ', n('バッグ') > 4900, true);
+    check('日本語のカテゴリ名で引ける: スニーカー', n('スニーカー') > 2900, true);
+    check('  バッグ', n('バッグ') > 4500, true);
     // Latin で打つ人を壊していない
     check('Latin はそのまま効く: supreme', n('supreme'), n('Supreme'));
 

@@ -557,7 +557,77 @@ async function main() {
       p.close();
     }
 
-    if (JSON_ONLY) console.log(JSON.stringify(out, null, 1));
+        /* 8) 出品の消えた商品を外したこと、価格の出ないカード、
+          嘘のレート、ヒーローの死んだ数字（2026-12-13 の UX 監査）。 */
+    for (const path of ['/catalog', '/']) {
+      const p = await open('about:blank');
+      await p.viewport(1440, 900, false);
+      await p.goto(base + path);
+      await p.waitFor("document.querySelectorAll('.card').length>20");
+      await new Promise(r => setTimeout(r, 400));
+      const r = await p.eval(`(()=>{
+        const na=[...document.querySelectorAll('.card-price-na')];
+        const cs=na[0]?getComputedStyle(na[0]):null;
+        return {na:na.length,
+          nums:document.querySelectorAll('.card-num').length,
+          bodies:document.querySelectorAll('.card-body').length,
+          txt:na[0]?na[0].textContent:'', col:cs?cs.color:''};})()`);
+      // 価格の行が消えるとボタンが上に詰まり、カードだけ高さが変わる
+      say(r.nums === r.bodies, path + ' カードはどれも価格の行を持つ',
+          r.nums + ' / ' + r.bodies + ' 枚');
+      if (r.na) {
+        say(r.txt.includes('未取得'), path + ' 価格が取れていないカードは理由を書く', r.txt);
+        say(!!r.col && r.col !== 'rgb(0, 0, 0)', path + ' その文字は控えめな配色', r.col);
+      }
+      p.close();
+    }
+    {
+      const p = await open('about:blank');
+      await p.viewport(1440, 900, false);
+      await p.goto(base + '/catalog');
+      await p.waitFor("document.querySelectorAll('.card').length>20");
+      await new Promise(r => setTimeout(r, 400));
+      const r = await p.eval(`(()=>{
+        const foot=(document.body.innerText||'').slice(-700);
+        const m=/全 ([0-9,]+) 件/.exec(foot);
+        // コスパ（全件）に切り替えて、画面が名乗る総数を読む
+        const sel=document.getElementById('mode-cospa')||
+                  [...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='コスパ');
+        if(sel)sel.click();
+        return {foot, footAll:m?Number(m[1].replace(/,/g,'')):0,
+                nav:(document.querySelector('.nav-count,#nav-count')||{}).textContent||''};})()`);
+      await new Promise(r2 => setTimeout(r2, 500));
+      const r2 = await p.eval(`(document.getElementById('count')||{}).textContent||''`);
+      const shown = Number(String(r2).replace(/[^0-9]/g, ''));
+      // build_static.py が生成ページから除いていた商品が、カタログにだけ出ていた
+      say(r.footAll === 19779, '脚注の総数がビルドと同じ 19,779 件', String(r.footAll));
+      say(shown === 19779, 'コスパ（全件）の件数も 19,779 件', String(shown));
+      say(!r.foot.includes('21 円'), '脚注が嘘のレートを名乗らない',
+          r.foot.includes('21 円') ? 'まだ 21 円' : '名乗っていない');
+      say(!r.foot.includes('散算'), '脚注の誤字が直っている',
+          r.foot.includes('換算') ? '換算' : '(脚注が読めない)');
+      p.close();
+    }
+    {
+      const p = await open('about:blank');
+      await p.viewport(390, 844, true);
+      await p.goto(base + '/');
+      await p.waitFor("document.querySelectorAll('.card').length>10");
+      await new Promise(r => setTimeout(r, 400));
+      const r = await p.eval(`(()=>{
+        const g=document.querySelector('#grid,.grid');
+        return {stats:!!document.querySelector('.hero-stats'),
+          dead:document.body.innerText.includes('8,015'),
+          top:g?Math.round(g.getBoundingClientRect().top+scrollY):0, vh:innerHeight};})()`);
+      // 「8,015 件掲載」は手で書いた数で、誰も更新していなかった（実数 19,779）
+      say(!r.stats && !r.dead, 'ヒーローに死んだ数字が無い',
+          r.stats ? 'hero-stats がまだある' : '無し');
+      say(r.top / r.vh < 1.3, 'スマホで商品が出るまでの深さ',
+          (r.top / r.vh).toFixed(2) + ' 画面');
+      p.close();
+    }
+
+if (JSON_ONLY) console.log(JSON.stringify(out, null, 1));
     return fails.length;
   } finally {
     try { proc.kill(); } catch {}

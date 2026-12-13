@@ -113,6 +113,38 @@ function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Mat
 function brandInterleave(items){const byBrand={};items.forEach(p=>{const b=p.brand||'__';if(!byBrand[b])byBrand[b]=[];byBrand[b].push(p);});const brands=shuffle(Object.keys(byBrand));const result=[];let more=true;while(more){more=false;for(const b of brands){if(byBrand[b].length){result.push(byBrand[b].shift());more=true;}}}return result;}
 /* 価格ありを前に、同じブランドが連続しないよう混ぜる。
    以前は トップだけが読み込み時にこれを通していた */
+/* ── 出品が消えた商品を外す（2026-12-13）──
+   Taobao の購入リンクがあるのに価格が取れていない商品は、出品が消えている。
+   build_static.py の main() は同じ条件で 1,505件 を除いてから生成ページ
+   （/category/ /brand/ /popular/ /luxury/ と商品ページ）を作っているのに、
+   /catalog と / は products.json をそのまま読んでいたので、
+   **生成ページには載っていない商品がカタログには出ていた**。
+
+   外すと3つ直る。
+     ・ヒーローの「19,779 アイテム掲載中」とフッターの全件数が一致する
+       （21,284 と 19,779 の食い違いはこれだった）
+     ・商品ページが無いカードが 1,471 → 0。欠けていたのは全部これだった
+     ・価格の出ないカードが 1,920 → 415
+
+   条件は build_static.py の _is_taobao と同じにする（ホスト名に taobao.com を
+   含む）。ずれると件数が食い違うので check_site.py が両方を見ている。
+   正規表現を使っていないのは、ここを書き換える編集スクリプトで
+   バックスラッシュが潰れる事故が続いたため。
+   data/cat/*.json は除いた後の products から作ってあるので元から入っていない。 */
+function isDeadListing(p){
+  if(p.price_jpy)return false;
+  const u=String(p.purchase||'');
+  const i=u.indexOf('://');
+  if(i<0)return false;
+  const rest=u.slice(i+3);
+  let end=rest.length;
+  for(const c of ['/','?','#']){const k=rest.indexOf(c);if(k>=0&&k<end)end=k;}
+  return rest.slice(0,end).toLowerCase().includes('taobao.com');
+}
+function dropDeadListings(all){
+  return all.filter(p=>!isDeadListing(p));
+}
+
 function buildPageOrder(all){
   /* 品質優先のランダム順に使う鍵。読み込み時に一度だけ決める。
      applyFilters のたびに混ぜ直すと、絞り込みを変えるだけで並びが
@@ -220,10 +252,15 @@ function makeCard(p,i){
      （実測 .price span:first-child{font-weight:400;font-size:14px}）。
      元値（CNY）は .card-num の右側へ。uufinds の .num は space-between */
   const sym=/^[¥￥$]/.test(price)?price[0]:'', num=sym?price.slice(1):price;
+  /* 価格が取れていない商品は、2026-12-13 まで価格の行ごと出していなかった。
+     行が消えるとボタンが上に詰まって、カードだけ高さが違ううえ、
+     「0円」なのか「取れていない」のか画面から分からなかった。
+     出品の消えた1,505件を外したあとも 415件 残る（別の理由で取れていない）。
+     場所は空けたまま、取れていないことを書く。 */
   const priceHtml=price
     ?`<div class="card-num"><div class="card-price">${sym?`<span>${sym}</span>`:''}${num}</div>`
      +`${cny?`<div class="card-price-cny">${cny}</div>`:''}</div>`
-    :'';
+    :`<div class="card-num"><div class="card-price card-price-na">価格未取得</div></div>`;
   /* QC枚数は uufinds と同じく details の中に文字で出す（.fromType .QcFrom）。
      画像の上のバッジ（旧 .qcb）は廃止した */
   const qcHtml=qcn?`<div class="card-qc">QC写真 ${qcn.toLocaleString()}枚</div>`:'';

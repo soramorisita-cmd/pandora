@@ -25,6 +25,10 @@ import sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.abspath(__file__))
+
+# \uXXXX の形を組む。そのまま書くと編集スクリプトで潰れる
+def u(*cps):
+    return "".join(chr(92) + "u" + c for c in cps)
 os.chdir(ROOT)
 
 NG = []
@@ -466,6 +470,99 @@ if bad:
     ng("「未分類」の帯: %s" % "・".join(bad))
 else:
     ok("シリーズの無い商品は「未分類」の帯にまとめて一番下に置く（中身は開いたときに作る）")
+
+# 出品の消えた商品を外す。2026-12-13 の UX 監査。
+# build_static.py の main() は「Taobao の購入リンクがあるのに価格が無い」
+# 1,505件 を除いてから生成ページを作っていたのに、/catalog と / は
+# products.json をそのまま読んでいたので、生成ページに無い商品が
+# カタログに出ていた（商品ページの無いカード 1,471枚はこれが全部）。
+# 2つの条件がずれると件数が食い違うので、両方を見る。
+bad = []
+if "function isDeadListing(" not in ui:
+    bad.append("isDeadListing が無い")
+else:
+    m = re.search(r"^function isDeadListing\(p\)\{(.*?)^\}", ui, re.M | re.S)
+    code = (m.group(1) if m else "").replace(" ", "")
+    if "if(p.price_jpy)returnfalse" not in code:
+        bad.append("価格があるものまで消しかねない")
+    if "taobao.com" not in code:
+        bad.append("Taobao を見ていない")
+    if "includes('taobao.com')" not in code:
+        bad.append("部分一致になっていない（build_static.py は netloc の部分一致）")
+if "function dropDeadListings(" not in ui:
+    bad.append("dropDeadListings が無い")
+for pg in ("index.html", "catalog.html"):
+    if "dropDeadListings(data.products" not in read(pg):
+        bad.append("%s が通していない" % pg)
+# build 側の条件。片方だけ直すと件数が食い違う
+_bs = read("build_static.py")
+if '"taobao.com" in urlparse(url).netloc.lower()' not in _bs:
+    bad.append("build_static.py の _is_taobao が変わった（JS 側も直すこと）")
+if not re.search(r'if not \(_is_taobao\(p\.get\("purchase", ""\)\) and not p\.get\("price_jpy"\)\)', _bs):
+    bad.append("build_static.py の除外条件が変わった（JS 側も直すこと）")
+# 実データで突き合わせる。生きている商品は全部ページがあるはず
+import json as _json
+from urllib.parse import urlparse as _up
+_items = _json.loads(read("products.json"))["products"]
+def _dead(p):
+    u = p.get("purchase", "")
+    return bool(u) and "taobao.com" in _up(u).netloc.lower() and not p.get("price_jpy")
+_live = [p for p in _items if not _dead(p)]
+_pages = set(f[:-5] for f in os.listdir(os.path.join(ROOT, "products"))
+             if f.endswith(".html"))
+def _uid(p):
+    m = re.search(r"/albums/(\d+)", str(p.get("yupoo") or ""))
+    return m.group(1) if m else (str(p["pid"]) if p.get("pid") else None)
+_miss = sum(1 for p in _live if _uid(p) and _uid(p) not in _pages)
+if _miss:
+    bad.append("生きているのに商品ページが無い商品が %d 件" % _miss)
+if bad:
+    ng("出品の消えた商品: %s" % "・".join(bad))
+else:
+    ok("出品の消えた商品 %d 件を外している（残り %d 件は全部ページがある）"
+       % (len(_items) - len(_live), len(_live)))
+
+# 価格の出ないカード。2026-12-13。
+# 行ごと消えるとボタンが上に詰まり、0円なのか未取得なのか分からなかった。
+bad = []
+if "card-price-na" not in ui:
+    bad.append("catalog-ui.js が印を付けていない")
+if "価格未取得" not in ui:
+    bad.append("「価格未取得」と書いていない")
+if re.search(r"\n    :'';", ui):
+    bad.append("まだ空で返している")
+for pg in ("index.html", "catalog.html"):
+    if ".card-price-na{" not in read(pg):
+        bad.append("%s に配色が無い" % pg)
+if ".card-price-na{" not in read("build_static.py"):
+    bad.append("build_static.py の card_css に無い（次の全ビルドで消える）")
+if bad:
+    ng("価格の出ないカード: %s" % "・".join(bad))
+else:
+    ok("価格が取れていないカードは場所を空けて「価格未取得」と書く（415件）")
+
+# 為替の但し書き。2026-12-13。
+# 「1 CNY = 21 円で散算」… 21 は嘘（実際の中央値は 23.32、23.12〜23.87）で、
+# 「散算」は「換算」の誤字だった。単一のレートは名乗れない。
+_cat = read("catalog.html")
+if "CNY = 21" in _cat:
+    ng("為替の但し書き: まだ 1 CNY = 21 円 と書いている（実際の中央値は 23.32）")
+elif "散算" in _cat or u("6563","7b97") in _cat:
+    ng("為替の但し書き: 「散算」のまま（「換算」の誤字）")
+elif ("換算した参考値" not in _cat
+      and u("63db","7b97","3057","305f","53c2","8003","5024") not in _cat):
+    ng("為替の但し書きが無い")
+else:
+    ok("為替は単一のレートを名乗らない（商品ごとに仕入時が違う）")
+
+# ヒーローの死んだ数字。2026-12-13。
+_idx = read("index.html")
+if "stat-count" in _idx:
+    ng("ヒーロー: 手書きの 8,015 が残っている（実数 19,779）")
+elif "8,015" in _idx:
+    ng("ヒーロー: 8,015 がどこかに残っている")
+else:
+    ok("ヒーローに誰も更新しない手書きの件数が無い")
 
 # 横に送れる列の端を薄くする。2026-12-13 の UX 監査。
 # .chips は overflow-x:auto で横に送れるが scrollbar-width:none で

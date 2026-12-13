@@ -294,6 +294,8 @@ a{color:inherit;text-decoration:none}
 .card-price{height:21px;font-weight:700;font-size:18px;color:var(--text);white-space:nowrap}
 .card-price span{font-weight:400;font-size:14px}
 .card-price-cny{font-weight:400;font-size:14px;color:var(--muted);white-space:nowrap}
+/* 価格が取れていないとき。行ごと消すとボタンが詰まるので場所は空ける */
+.card-price-na{color:var(--muted2);font-weight:400;font-size:13px}
 .card-qc{display:flex;align-items:center;gap:4px;font-weight:500;font-size:12px;color:var(--muted);line-height:1;margin-top:10px}
 .card-weight{font-weight:500;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap;margin-top:10px}
 .card-weight svg{opacity:.55;flex:0 0 auto}

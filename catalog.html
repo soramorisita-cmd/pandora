@@ -138,6 +138,8 @@ a{color:inherit;text-decoration:none}
 .card-price{height:calc(21 * var(--ui-unit,1px));font-weight:700;font-size:max(14px,calc(18 * var(--ui-unit,1px)));color:var(--text);white-space:nowrap}
 .card-price span{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
 .card-price-cny{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--muted);white-space:nowrap}
+/* 価格が取れていないとき。行ごと消すとボタンが詰まるので場所は空ける */
+.card-price-na{color:var(--muted2);font-weight:400;font-size:max(13px,calc(13 * var(--ui-unit,1px)))}
 .card-qc{display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);line-height:1;margin-top:calc(10 * var(--ui-unit,1px))}
 .card-weight{font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));overflow:hidden;white-space:nowrap;margin-top:calc(10 * var(--ui-unit,1px))}
 .card-weight svg{opacity:.55;flex:0 0 auto}
@@ -459,7 +461,9 @@ async function ensureFullData(){
   const res=await fetch('./products.json');
   if(!res.ok)throw new Error();
   const data=await res.json();
-  const prods=data.products||[];
+  /* 出品が消えた商品を外す。build_static.py が生成ページを作るときと
+     同じ条件（catalog-ui.js の isDeadListing）。1,505件 */
+  const prods=dropDeadListings(data.products||[]);
   prods.forEach((p,i)=>{p._i=i;});   // \u8ffd\u52a0\u9806\uff08\u300c\u65b0\u7740\u9806\u300d\u306b\u4f7f\u3046\uff09
   ALL=buildPageOrder(prods);
   loadedFull=true;
@@ -527,7 +531,7 @@ async function init(){
              ...[...allTypes].filter(c=>!CAT_ORDER.includes(c)).sort()];
     buildChips();buildBrandSel();buildSellerSel();wireUI();applyFilters();
     document.getElementById('note').innerHTML=
-      '\u5168 '+ALL.length.toLocaleString()+' \u4ef6 \u30fb \u4fa1\u683c\u306f 1 CNY = 21 \u5186 \u3067\u6563\u7b97\uff08\u53c2\u8003\u5024\uff09\u3002'
+      '\u5168 '+ALL.length.toLocaleString()+' \u4ef6 \u30fb \u4fa1\u683c\u306f\u4ed5\u5165\u6642\u306e\u70ba\u66ff\u3067\u65e5\u672c\u5186\u306b\u63db\u7b97\u3057\u305f\u53c2\u8003\u5024\u3067\u3059\u3002'
       +'QC\u5199\u771f\u306e\u679a\u6570\u306f\u4ee3\u884c\u696d\u8005\u304c\u5b9f\u969b\u306b\u767a\u6ce8\u51e6\u7406\u3057\u305f\u969b\u306b\u751f\u6210\u3055\u308c\u308b\u305f\u3081\u3001'
       +'\u591a\u3044\u307b\u3069\u5b9f\u969b\u306b\u58f2\u308c\u3066\u3044\u308b\u5546\u54c1\u3067\u3059\uff08\u679a\u6570\u304c\u5206\u304b\u308b\u306e\u306f\u4e00\u90e8\u306e\u5546\u54c1\u306e\u307f\uff09\u3002<br>'
       +'\u8cfc\u5165\u30ea\u30f3\u30af\u306f <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy</a> \u7d4c\u7531\u3067\u3059\u3002'
