@@ -675,6 +675,44 @@ async function main() {
       p.close();
     }
 
+    /* 10) 読み込むたびに顔ぶれが変わること（2026-12-13）。
+          これが無かったので、コスパは 8回開いても 23種類しか出ず、
+          うち22種類が毎回出ていた（点の順にそのまま並べていたため）。
+          モードは localStorage に覚えるので、一度コスパを選んだ人は
+          以後ずっと同じ24枚を見ていた。 */
+    for (const [mode, label] of [['quality', '品質優先'], ['cospa', 'コスパ']]) {
+      const seen = [];
+      for (let k = 0; k < 6; k++) {
+        const p = await open('about:blank');
+        await p.viewport(1440, 900, false);
+        await p.goto(base + '/catalog');
+        // 前の回の記憶を消して、初めて来た人と同じ状態から始める
+        await p.eval(`(()=>{try{localStorage.clear();
+          localStorage.setItem('pdra_mode','${mode}')}catch(e){}})()`);
+        await p.goto(base + '/catalog');
+        await p.waitFor("document.querySelectorAll('.card').length>20");
+        await new Promise(r => setTimeout(r, 500));
+        seen.push(await p.eval(`(()=>{
+          const g=n=>{try{return eval(n)}catch(e){return null}};
+          return {mode:g('uiMode'),
+            t:[...document.querySelectorAll('.card-title')].slice(0,24)
+               .map(e=>e.textContent)};})()`));
+        p.close();
+      }
+      const flat = seen.flatMap(d => d.t);
+      const cnt = {};
+      flat.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+      const always = Object.values(cnt).filter(c => c === seen.length).length;
+      const kinds = new Set(flat).size;
+      say(seen.every(d => d.mode === mode), label + ' のモードで測れている',
+          seen[0].mode);
+      // 6回×24枚＝144枠。固定なら種類は24前後にしかならない
+      say(kinds >= 80, label + ' は読み込むたびに顔ぶれが変わる',
+          '6回で ' + kinds + ' 種類（144枠中）');
+      say(always <= 3, label + ' に毎回かならず出る商品がほとんど無い',
+          always + ' 件');
+    }
+
 if (JSON_ONLY) console.log(JSON.stringify(out, null, 1));
     return fails.length;
   } finally {

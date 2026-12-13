@@ -483,6 +483,36 @@ if bad:
 else:
     ok("シリーズの無い商品は「未分類」の帯にまとめて一番下に置く（中身は開いたときに作る）")
 
+# コスパの並び。2026-12-13。
+# 点（QC写真1枚あたりの価格）の高い順にそのまま並べていたので、
+# 8回開いても 23種類しか出ず、うち22種類は毎回出ていた（実測）。
+# モードは localStorage に覚えるので、一度コスパを選んだ人は
+# 以後ずっと同じ24枚を見続けることになっていた。
+bad = []
+m = re.search(r"if\(MODES\[uiMode\]\.randomOrder\)\{(.*?)\n  \}", ui, re.S)
+if not m:
+    bad.append("品質優先のランダムが無くなった")
+_i = ui.find("const sc=p=>{")
+_tail = ui[_i:_i + 1400] if _i >= 0 else ""
+if _i < 0:
+    bad.append("コスパの点の出し方が無い")
+else:
+    flat = _tail.replace(" ", "").replace("\n", "").replace("\r", "")
+    # 点の順にそのまま並べると、毎回同じ24枚しか出ない
+    if "sa!==sb" in flat or "sb-sa" in flat:
+        bad.append("点の順にそのまま並べている（毎回同じ24枚になる）")
+    if "Math.pow(Math.random(),1/" not in flat:
+        bad.append("抽選になっていない")
+    if "constscored=[],rest=[]" not in flat:
+        bad.append("点のある商品と無い商品を分けていない")
+    # 点が無いほうも固定だった（価格の昇順）。そちらも抽選にする
+    if "1000/Math.max(Number(p.price_jpy)" not in flat:
+        bad.append("点が無い商品の並びが固定のまま")
+if bad:
+    ng("コスパの並び: %s" % "・".join(bad))
+else:
+    ok("コスパは点が高いほど前に出やすい抽選（実測 23種類→85種類／毎回出る 22→1件）")
+
 # 商品ページの CSS を外に出したこと。2026-12-13。
 # 19,217枚に同じ 6,936バイトを埋めていて、重複だけで 127MB あった。
 # 213MB → 85MB。以後 CSS を直すのに全ビルドが要らない。

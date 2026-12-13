@@ -627,10 +627,23 @@ async function main() {
     check('コスパは全件', c.length, all);
     check('コスパに uufinds も含む',
       c.some(p => p.source === 'uufinds'), 'true');
-    check('先頭が最高の枚数/円', score(c[0]).toFixed(3),
-      Math.max(...c.map(score)).toFixed(3));
-    check('枚数/円が降順',
-      score(c[0]) >= score(c[1]) && score(c[1]) >= score(c[2]), 'true');
+    // 2026-12-13、点の順そのままをやめた。点が高いほど前に出やすい抽選に
+    // している（u^(1/w) の大きい順）。以前は「先頭が最高点」「降順」を
+    // 見ていたが、それは毎回同じ24枚しか出ない状態そのものだった。
+    // いまは「上位が前に来ること」と「毎回ちがうこと」を見る。
+    const ranked = [...c].sort((a, b) => score(b) - score(a));
+    const rankOf = new Map(ranked.map((p, i) => [p, i + 1]));
+    const ranks24 = c.slice(0, 24).map(p => rankOf.get(p)).sort((a, b) => a - b);
+    const med = ranks24[12];
+    check('コスパの先頤24枚は点の上位から来る（中央値 ' + med + '位 < 400）',
+      med < 400, 'true');
+    check('  点が無い商品が、点のある商品より前に出ない',
+      c.slice(0, 24).every(p => score(p) > 0), 'true');
+    // 2回並べ替えて、顔ぶれが変わること
+    const c2 = T.getFiltered();
+    const a1 = new Set(c.slice(0, 24)), same = c2.slice(0, 24).filter(p => a1.has(p)).length;
+    check('  読み込み直すと顔ぶれが変わる（24枚中 ' + same + '枚しか重ならない）',
+      same < 20, 'true');
 
     // 「並び」はモードと併用できる（モードは母集合、並びは順番）
     T.setMode('quality');
