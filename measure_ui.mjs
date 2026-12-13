@@ -627,6 +627,54 @@ async function main() {
       p.close();
     }
 
+    /* 9) 商品ページの CSS を外に出したこと、ヘッダーが横に送れること
+          （2026-12-13）。CSS を外したせいで素の HTML に戻っていないかを
+          実際の描画で見る。 */
+    {
+      const p = await open('about:blank');
+      await p.viewport(390, 844, true);
+      await p.goto(base + '/products/156191710');
+      await p.waitFor("document.querySelector('.product-wrap')!==null");
+      await new Promise(r => setTimeout(r, 400));
+      const r = await p.eval(`(async()=>{
+        const w=document.querySelector('.product-wrap');
+        const b=document.querySelector('.btn-primary');
+        const nv=document.querySelector('.nav-inner');
+        const cw=getComputedStyle(w), cb=b?getComputedStyle(b):null;
+        const hidden=nv?nv.scrollWidth-nv.clientWidth:0;
+        const atStart=nv?{r:nv.classList.contains('sc-right'),
+                          l:nv.classList.contains('sc-left'),
+                          m:getComputedStyle(nv).maskImage||getComputedStyle(nv).webkitMaskImage}:{};
+        if(nv){nv.scrollLeft=nv.scrollWidth;nv.dispatchEvent(new Event('scroll'));
+               await new Promise(z=>setTimeout(z,120));}
+        const atEnd=nv?{r:nv.classList.contains('sc-right'),
+                        l:nv.classList.contains('sc-left')}:{};
+        if(nv){nv.scrollLeft=0;nv.dispatchEvent(new Event('scroll'));}
+        return {dir:cw.flexDirection, sheets:document.styleSheets.length,
+                inline:document.querySelectorAll('style').length,
+                links:[...document.querySelectorAll('link[rel=stylesheet]')].map(l=>l.getAttribute('href')),
+                btnBg:cb?cb.backgroundColor:'', btnRadius:cb?cb.borderRadius:'',
+                hidden, atStart, atEnd,
+                bytes:document.documentElement.outerHTML.length};})()`);
+      // CSS が当たっていなければ flex-direction は row のままになる
+      say(r.dir === 'column', '商品ページの CSS が当たっている（スマホで縦積み）', r.dir);
+      say(r.btnBg !== 'rgba(0, 0, 0, 0)' && r.btnRadius !== '0px',
+          '購入ボタンの見た目も当たっている', r.btnBg + ' / r' + r.btnRadius);
+      say(r.inline === 0 && r.links.includes('/product.css'),
+          'CSS は埋め込みでなく1本の外部ファイル',
+          '<style>' + r.inline + '本 / ' + r.links.join(','));
+      say(r.bytes < 7000, '商品ページの HTML が小さくなった', r.bytes + ' バイト');
+      // ヘッダーは 6本中3本と配色ボタンが画面の外に居た
+      say(r.hidden > 0, 'スマホのヘッダーは横に送れる', r.hidden + 'px が外');
+      say(r.atStart.r === true, '  先頭では右端が薄い（まだ続く）', String(r.atStart.r));
+      say(r.atStart.l === false, '  先頭では左端は薄くしない', String(r.atStart.l));
+      say(/linear-gradient/.test(r.atStart.m || ''), '  実際に mask が効いている',
+          String(r.atStart.m || '').slice(0, 46));
+      say(r.atEnd.r === false, '  末尾まで送ると右端の薄さが消える', String(r.atEnd.r));
+      say(r.atEnd.l === true, '  末尾では左端が薄い（戻れる）', String(r.atEnd.l));
+      p.close();
+    }
+
 if (JSON_ONLY) console.log(JSON.stringify(out, null, 1));
     return fails.length;
   } finally {

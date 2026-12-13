@@ -44,59 +44,7 @@
   document.addEventListener('DOMContentLoaded',function(){ap(d.dataset.theme||'light');});
 })();
 </script>
-<style>
-/* uufinds と同じ比例拡縮。unit(w)=w<768?clamp(.82,w/390,1.15):min(1,w/1920) */
-:root{--ui-unit:min(1px,100vw/1920)}
-@media(max-width:767.98px){:root{--ui-unit:clamp(.82px,100vw/390,1.15px)}}
-:root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f9f9fb;--s3:#f4f4f6;--border:#f4f4f6;--border2:#d8d8e0;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--pill:#e9e9ee;--r:15px;--r2:10px;--on-accent:#ffffff}
-html[data-theme=dark]{color-scheme:dark;--bg:#16161d;--s1:#21212a;--s2:#1d1d24;--s3:#282833;--border:#282833;--border2:#333342;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--pill:#2e2e3b;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
-
-.theme-btn{appearance:none;font:inherit;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:1;cursor:pointer;flex:0 0 auto;padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border2);background:var(--s1);color:var(--muted)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;font-size:max(14px,calc(16 * var(--ui-unit,1px)));line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh}
-a{color:inherit;text-decoration:none}
-nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 calc(1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.04)}
-.nav-inner{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:0 calc(14 * var(--ui-unit,1px));height:calc(66 * var(--ui-unit,1px));display:flex;align-items:center;gap:calc(10 * var(--ui-unit,1px));overflow-x:auto;scrollbar-width:none}
-.nav-inner::-webkit-scrollbar{display:none}
-.nav-logo{font-weight:700;font-size:max(14px,calc(20 * var(--ui-unit,1px)));letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:calc(10 * var(--ui-unit,1px))}
-.nav-logo span{color:var(--accent)}
-.nav-link{flex:0 0 auto;font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:500;color:var(--muted);padding:0 calc(14 * var(--ui-unit,1px));height:calc(45 * var(--ui-unit,1px));display:inline-flex;align-items:center;border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
-.nav-link:hover{color:var(--accent);border-color:var(--accent)}
-.nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}html[data-theme=dark] .nav-luxury{color:var(--gold)!important}
-.nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
-.wrap{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:calc(24 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px)) calc(60 * var(--ui-unit,1px))}
-footer{text-align:center;padding:calc(24 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted)}
-footer a{color:var(--accent)}
-@media(max-width:767.98px){
-  /* 高さ70px・左右12px・間10px は uufinds のスマホヘッダーの実測値
-     （QcFindsMobileHeader の .qc-mobile-header）。index.html の .nav-inner と
-     同じ値にしてある。ずれると index 側の .cat-bar が nav の下に潜る。
-     朝に書いた 66px は calc(100vh - 66px) からの推定だった。 */
-  .nav-inner{gap:calc(10 * var(--ui-unit,1px));padding:0 calc(12 * var(--ui-unit,1px));height:calc(70 * var(--ui-unit,1px))}
-  .nav-logo{font-size:max(14px,calc(18 * var(--ui-unit,1px)))}
-  .nav-link{font-size:max(13px,calc(13 * var(--ui-unit,1px)));padding:0 calc(11 * var(--ui-unit,1px));height:calc(40 * var(--ui-unit,1px))}
-}
-
-.product-wrap{max-width:calc(800 * var(--ui-unit,1px));margin:calc(40 * var(--ui-unit,1px)) auto;padding:0 calc(24 * var(--ui-unit,1px)) calc(60 * var(--ui-unit,1px));display:flex;gap:calc(32 * var(--ui-unit,1px));align-items:flex-start}
-.product-img{width:calc(380 * var(--ui-unit,1px));flex-shrink:0;border-radius:var(--r);overflow:hidden;background:var(--s1);border:1px solid var(--border)}
-.product-img img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
-.product-img .noimag{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:max(11px,calc(11 * var(--ui-unit,1px)));color:var(--muted);text-transform:uppercase;letter-spacing:calc(1 * var(--ui-unit,1px))}
-.product-info{flex:1;min-width:0}
-.product-tags{display:flex;gap:calc(6 * var(--ui-unit,1px));margin-bottom:calc(12 * var(--ui-unit,1px));flex-wrap:wrap}
-.tag{font-size:max(9px,calc(9 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(0.8 * var(--ui-unit,1px));text-transform:uppercase;padding:calc(3 * var(--ui-unit,1px)) calc(9 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border)}
-.tag-brand{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
-.tag-type{background:var(--s2);color:var(--muted2);border-color:var(--border)}
-.product-title{font-size:max(14px,calc(20 * var(--ui-unit,1px)));font-weight:700;line-height:1.4;margin-bottom:calc(12 * var(--ui-unit,1px));color:var(--text)}
-.product-price{font-size:max(14px,calc(30 * var(--ui-unit,1px)));font-weight:800;color:var(--text);margin-bottom:calc(20 * var(--ui-unit,1px));letter-spacing:-.01em}
-.btn-primary{display:flex;align-items:center;justify-content:center;gap:calc(8 * var(--ui-unit,1px));text-align:center;font-size:max(14px,calc(15 * var(--ui-unit,1px)));font-weight:700;color:var(--on-accent);background:var(--accent);padding:calc(13 * var(--ui-unit,1px)) calc(20 * var(--ui-unit,1px));border-radius:calc(8 * var(--ui-unit,1px));margin-bottom:calc(10 * var(--ui-unit,1px))}
-.btn-primary:hover{filter:brightness(1.12)}
-/* 行き先が Oopbuy のときだけマークを出す。カードの .btn-buy.oop と同じ規則 */
-.btn-primary.oop::before{content:"";flex:0 0 auto;width:calc(18 * var(--ui-unit,1px));height:calc(18 * var(--ui-unit,1px));background:url(/oopbuy-mark.png) center/contain no-repeat}
-.btn-secondary{display:block;text-align:center;font-size:max(13px,calc(13 * var(--ui-unit,1px)));font-weight:700;color:var(--accent);background:var(--accent-soft);padding:calc(11 * var(--ui-unit,1px)) calc(20 * var(--ui-unit,1px));border-radius:calc(8 * var(--ui-unit,1px));margin-bottom:calc(24 * var(--ui-unit,1px))}
-.back-link{font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted2);}
-.back-link:hover{color:var(--accent)}
-@media(max-width:640px){.product-wrap{flex-direction:column}.product-img{width:100%}}
-</style>
+<link rel="stylesheet" href="/product.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "name": "Dior スニーカー TX26", "brand": {"@type": "Brand", "name": "Dior"}, "description": "Dior SNEAKERS レプリカ — Dior スニーカー TX26", "image": "https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/fbff628334.jpeg", "offers": {"@type": "Offer", "priceCurrency": "JPY", "price": "10088", "availability": "https://schema.org/InStock", "url": "https://pandora-doj.pages.dev/products/227544618"}}</script>
 </head>
 <body>

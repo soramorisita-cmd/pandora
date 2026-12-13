@@ -54,6 +54,15 @@ body{font-family:system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans J
 a{color:inherit;text-decoration:none}
 nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 calc(1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.04)}
 .nav-inner{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:0 calc(14 * var(--ui-unit,1px));height:calc(66 * var(--ui-unit,1px));display:flex;align-items:center;gap:calc(10 * var(--ui-unit,1px));overflow-x:auto;scrollbar-width:none}
+/* 横に送れることを見せる（2026-12-13 の UX 監査）。
+   .nav-inner は overflow-x:auto だが scrollbar-width:none でつまみを
+   消してあるので、390px のスマホでは 6本中3本（商品検索・ツール・Oopbuy）と
+   配色の切り替えボタン、計 282px 分が画面の外に居るのに気づけなかった。
+   送れる側だけ端を薄くする。印を付けるのは click-tracker.js。
+   覆い（::after）ではなく mask なのは、中のリンクを押せなくしないため。 */
+.nav-inner.sc-right{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%);mask-image:linear-gradient(to right,#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%)}
+.nav-inner.sc-left{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)));mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)))}
+.nav-inner.sc-left.sc-right{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)),#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)),#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%)}
 .nav-inner::-webkit-scrollbar{display:none}
 .nav-logo{font-weight:700;font-size:max(14px,calc(20 * var(--ui-unit,1px)));letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:calc(10 * var(--ui-unit,1px))}
 .nav-logo span{color:var(--accent)}
@@ -106,6 +115,8 @@ a{color:inherit;text-decoration:none}
 .card-price{height:calc(21 * var(--ui-unit,1px));font-weight:700;font-size:max(14px,calc(18 * var(--ui-unit,1px)));color:var(--text);white-space:nowrap}
 .card-price span{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
 .card-price-cny{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--muted);white-space:nowrap}
+/* 価格が取れていないとき。行ごと消すとボタンが詰まるので場所は空ける */
+.card-price-na{color:var(--muted2);font-weight:400;font-size:max(13px,calc(13 * var(--ui-unit,1px)))}
 .card-qc{display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);line-height:1;margin-top:calc(10 * var(--ui-unit,1px))}
 .card-weight{font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));overflow:hidden;white-space:nowrap;margin-top:calc(10 * var(--ui-unit,1px))}
 .card-weight svg{opacity:.55;flex:0 0 auto}

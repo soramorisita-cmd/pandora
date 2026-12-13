@@ -51,3 +51,32 @@
     track(yupooId, kind);
   }, true);
 })();
+
+/* ── ヘッダーが横に送れることを見せる（2026-12-13 の UX 監査）──
+   .nav-inner は overflow-x:auto だが scrollbar-width:none でつまみを
+   消してあるので、390px のスマホでは 6本中3本（商品検索・ツール・Oopbuy）と
+   配色の切り替えボタン、計 282px 分が画面の外に居るのに気づけなかった。
+   送れる側にだけ sc-left / sc-right を付け、CSS が端を透明にする。
+   ここに置いたのは、生成ページ 19,217枚 がもともとこのファイルを読んで
+   いるため。別ファイルにすると1枚につき1リクエスト増える。 */
+(function(){
+  function mark(){
+    var els = document.querySelectorAll('.nav-inner');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var x = Math.round(el.scrollLeft || 0);
+      var max = (el.scrollWidth || 0) - (el.clientWidth || 0);
+      el.classList.toggle('sc-left', x > 4);
+      el.classList.toggle('sc-right', max - x > 4);
+    }
+  }
+  function wire(){
+    var els = document.querySelectorAll('.nav-inner');
+    for (var i = 0; i < els.length; i++) els[i].addEventListener('scroll', mark);
+    addEventListener('resize', mark);
+    mark();
+  }
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', wire);
+  else wire();
+})();

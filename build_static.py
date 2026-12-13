@@ -56,6 +56,15 @@ body{font-family:system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans J
 a{color:inherit;text-decoration:none}
 nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 1px 8px rgba(0,0,0,.04)}
 .nav-inner{max-width:1430px;margin:0 auto;padding:0 14px;height:66px;display:flex;align-items:center;gap:10px;overflow-x:auto;scrollbar-width:none}
+/* 横に送れることを見せる（2026-12-13 の UX 監査）。
+   .nav-inner は overflow-x:auto だが scrollbar-width:none でつまみを
+   消してあるので、390px のスマホでは 6本中3本（商品検索・ツール・Oopbuy）と
+   配色の切り替えボタン、計 282px 分が画面の外に居るのに気づけなかった。
+   送れる側だけ端を薄くする。印を付けるのは click-tracker.js。
+   覆い（::after）ではなく mask なのは、中のリンクを押せなくしないため。 */
+.nav-inner.sc-right{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent 100%)}
+.nav-inner.sc-left{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28px);mask-image:linear-gradient(to right,transparent 0,#000 28px)}
+.nav-inner.sc-left.sc-right{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 28px,#000 calc(100% - 28px),transparent 100%)}
 .nav-inner::-webkit-scrollbar{display:none}
 .nav-logo{font-weight:700;font-size:20px;letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:10px}
 .nav-logo span{color:var(--accent)}
@@ -618,6 +627,40 @@ def build_product_index(products_dir, out_path):
     return ids
 
 
+# 商品ページだけの CSS。2026-12-13 に <style> から外へ出した。
+# 19,217枚に同じ 6,936バイトを埋めていて、重複だけで 127MB あった。
+# Pages は .css を no-cache, must-revalidate + ETag で配るので、
+# ファイル名にハッシュを付けなくても次の訪問で入れ替わる。
+# （付けると CSS を直すたびに19,217枚書き直しになる）
+PRODUCT_CSS = """
+.product-wrap{max-width:800px;margin:40px auto;padding:0 24px 60px;display:flex;gap:32px;align-items:flex-start}
+.product-img{width:380px;flex-shrink:0;border-radius:var(--r);overflow:hidden;background:var(--s1);border:1px solid var(--border)}
+.product-img img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.product-img .noimag{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.product-info{flex:1;min-width:0}
+.product-tags{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.tag{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--border)}
+.tag-brand{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.tag-type{background:var(--s2);color:var(--muted2);border-color:var(--border)}
+.product-title{font-size:20px;font-weight:700;line-height:1.4;margin-bottom:12px;color:var(--text)}
+.product-price{font-size:30px;font-weight:800;color:var(--text);margin-bottom:20px;letter-spacing:-.01em}
+.btn-primary{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:15px;font-weight:700;color:var(--on-accent);background:var(--accent);padding:13px 20px;border-radius:8px;margin-bottom:10px}
+.btn-primary:hover{filter:brightness(1.12)}
+/* 行き先が Oopbuy のときだけマークを出す。カードの .btn-buy.oop と同じ規則 */
+.btn-primary.oop::before{content:"";flex:0 0 auto;width:18px;height:18px;background:url(/oopbuy-mark.png) center/contain no-repeat}
+.btn-secondary{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:11px 20px;border-radius:8px;margin-bottom:24px}
+.back-link{font-size:12px;color:var(--muted2);}
+.back-link:hover{color:var(--accent)}
+@media(max-width:640px){.product-wrap{flex-direction:column}.product-img{width:100%}}
+"""
+
+
+def build_product_css(out_path):
+    """/product.css を書く。中身は商品ページの <style> にあったものと同じ。"""
+    Path(out_path).write_text(fluidize(SHARED_CSS + PRODUCT_CSS), encoding="utf-8")
+    return len(fluidize(SHARED_CSS + PRODUCT_CSS))
+
+
 def build_product_pages(products, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     made = set()
@@ -703,27 +746,7 @@ def build_product_pages(products, out_dir):
   document.addEventListener('DOMContentLoaded',function(){{ap(d.dataset.theme||'light');}});
 }})();
 </script>
-<style>{SHARED_CSS}
-.product-wrap{{max-width:800px;margin:40px auto;padding:0 24px 60px;display:flex;gap:32px;align-items:flex-start}}
-.product-img{{width:380px;flex-shrink:0;border-radius:var(--r);overflow:hidden;background:var(--s1);border:1px solid var(--border)}}
-.product-img img{{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}}
-.product-img .noimag{{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}}
-.product-info{{flex:1;min-width:0}}
-.product-tags{{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}}
-.tag{{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid var(--border)}}
-.tag-brand{{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}}
-.tag-type{{background:var(--s2);color:var(--muted2);border-color:var(--border)}}
-.product-title{{font-size:20px;font-weight:700;line-height:1.4;margin-bottom:12px;color:var(--text)}}
-.product-price{{font-size:30px;font-weight:800;color:var(--text);margin-bottom:20px;letter-spacing:-.01em}}
-.btn-primary{{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:15px;font-weight:700;color:var(--on-accent);background:var(--accent);padding:13px 20px;border-radius:8px;margin-bottom:10px}}
-.btn-primary:hover{{filter:brightness(1.12)}}
-/* 行き先が Oopbuy のときだけマークを出す。カードの .btn-buy.oop と同じ規則 */
-.btn-primary.oop::before{{content:"";flex:0 0 auto;width:18px;height:18px;background:url(/oopbuy-mark.png) center/contain no-repeat}}
-.btn-secondary{{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:11px 20px;border-radius:8px;margin-bottom:24px}}
-.back-link{{font-size:12px;color:var(--muted2);}}
-.back-link:hover{{color:var(--accent)}}
-@media(max-width:640px){{.product-wrap{{flex-direction:column}}.product-img{{width:100%}}}}
-</style>
+<link rel="stylesheet" href="/product.css">
 <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -1735,6 +1758,8 @@ def main():
               f"、カタログ側のみで表示)")
     made = build_product_pages(targets, ROOT / "products")
     build_product_index(ROOT / "products", ROOT / "data" / "product-pages.json")
+    _css_n = build_product_css(ROOT / "product.css")
+    print(f"  (/product.css {_css_n:,} バイトを 1本だけ置く。以前は全ページに埋めていた)")
     sync_shared_css()      # 手書きページの配色・カードCSSを正本に合わせる
     build_category_pages(products, ROOT / "category")
     build_brand_pages(products, ROOT / "brand")

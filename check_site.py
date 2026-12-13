@@ -52,6 +52,18 @@ def read(p):
     return io.open(p, encoding="utf-8", errors="replace").read()
 
 
+# 2026-12-13、商品ページの CSS を /product.css へ外に出した。
+# ページの中だけ見ると「配色が無い」と誤報するので、
+# <link> を辿った先も含めた文字列で見る。
+def read_with_css(path):
+    t = read(path)
+    for href in re.findall(r'<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"', t):
+        f = href.lstrip("/")
+        if os.path.exists(os.path.join(ROOT, f)):
+            t += read(f)
+    return t
+
+
 # カタログを見せる面。ツール系（独自配色）は含めない
 SURFACES = ["index.html", "catalog.html", "search.html"]
 GENERATED = ["popular/index.html", "luxury/index.html",
@@ -470,6 +482,87 @@ if bad:
     ng("「未分類」の帯: %s" % "・".join(bad))
 else:
     ok("シリーズの無い商品は「未分類」の帯にまとめて一番下に置く（中身は開いたときに作る）")
+
+# 商品ページの CSS を外に出したこと。2026-12-13。
+# 19,217枚に同じ 6,936バイトを埋めていて、重複だけで 127MB あった。
+# 213MB → 85MB。以後 CSS を直すのに全ビルドが要らない。
+bad = []
+_bs2 = read("build_static.py")
+if not re.search(r'^PRODUCT_CSS = """', _bs2, re.M):
+    bad.append("PRODUCT_CSS が無い")
+if "def build_product_css(" not in _bs2:
+    bad.append("build_product_css が無い")
+if not re.search(r'^[ \t]*_css_n = build_product_css\(ROOT / "product\.css"\)', _bs2, re.M):
+    bad.append("main が呼んでいない（次のビルドで古いまま残る）")
+if not os.path.exists(os.path.join(ROOT, "product.css")):
+    bad.append("product.css が無い")
+else:
+    _pc = read("product.css")
+    # 中身が本物か。空ファイルを置いても気づけるように芯を見る
+    for need, why in (("--ui-unit:min(1px,100vw/1920)", "拡縮の定義"),
+                      ("html[data-theme=dark]", "配色の切り替え"),
+
+                      (".btn-primary{", "購入ボタン")):
+        if need not in _pc:
+            bad.append("product.css に%sが無い" % why)
+    # .product-wrap は @media の中にもある。1箇所だけ残っていても気づけるよう数で見る
+    if _pc.count(".product-wrap{") < 2:
+        bad.append("product.css に商品ページ固有の並べ方が無い"
+                   "（%d 箇所しか無い）" % _pc.count(".product-wrap{"))
+    # 素の px を数えるのは筋が悪い。--ui-unit の定義や
+    # max(14px,...) の下限は正しい px だ。
+    # 正本どおりかどうかは、fluidize を通して変わらない
+    # ことで見る（冪等なので二度通しても同じ）。
+    try:
+        sys.path.insert(0, ROOT)
+        from fluid_css import fluidize as _fl
+        if _fl(_pc) != _pc:
+            bad.append("product.css が unit 形式になっていない"
+                       "（build_product_css を通さずに書いた）")
+    except ImportError:
+        pass
+# 抜き取って、埋め込みに戻っていないこと
+_smp = sorted(glob.glob("products/*.html"))[:60]
+_inline = [p for p in _smp if "<style>" in read(p)]
+_nolink = [p for p in _smp if 'href="/product.css"' not in read(p)]
+if _inline:
+    bad.append("%d/%d 枚がまだ CSS を埋め込んでいる" % (len(_inline), len(_smp)))
+if _nolink:
+    bad.append("%d/%d 枚が product.css を読んでいない" % (len(_nolink), len(_smp)))
+if bad:
+    ng("商品ページの CSS: %s" % "・".join(bad))
+else:
+    _sz = sum(os.path.getsize(f) for f in glob.glob("products/*.html")) / 1048576
+    ok("商品ページの CSS は /product.css 1本（%d枚で合計 %.0fMB。前は 213MB）"
+       % (len(glob.glob("products/*.html")), _sz))
+
+# ヘッダーが横に送れることを見せる。2026-12-13。
+# 390px で 6本中3本（商品検索・ツール・Oopbuy）と配色ボタン、
+# 計 282px 分が画面の外に居るのに、合図が何も無かった。
+bad = []
+_ct = read("click-tracker.js")
+if "nav-inner" not in _ct:
+    bad.append("click-tracker.js が印を付けていない")
+else:
+    for need, why in (("classList.toggle('sc-right'", "右端の印"),
+                      ("classList.toggle('sc-left'", "左端の印"),
+                      ("max - x > 4", "末尾まで送っても薄いまま")):
+        if need not in _ct:
+            bad.append("%sが無い" % why)
+    if "addEventListener('scroll', mark)" not in _ct:
+        bad.append("送っている最中に付け替えていない")
+for where in ("build_static.py", "index.html"):
+    if ".nav-inner.sc-right{" not in read(where):
+        bad.append("%s に右端を薄くする規則が無い" % where)
+# 生成ページに届いているか
+_smp2 = sorted(glob.glob("products/*.html"))[:20]
+_miss2 = [p for p in _smp2 if ".nav-inner.sc-right{" not in read_with_css(p)]
+if _miss2:
+    bad.append("生成ページ %d/%d 枚に届いていない" % (len(_miss2), len(_smp2)))
+if bad:
+    ng("ヘッダーを横に送れること: %s" % "・".join(bad))
+else:
+    ok("ヘッダーも送れる側の端が薄くなる（スマホで 282px 分が外に居た）")
 
 # 出品の消えた商品を外す。2026-12-13 の UX 監査。
 # build_static.py の main() は「Taobao の購入リンクがあるのに価格が無い」
@@ -1439,7 +1532,8 @@ pages = (glob.glob("products/*.html")[:40] + glob.glob("category/*/index.html")
          + [x for x in ("luxury/index.html", "popular/index.html")
             if os.path.exists(x)])
 miss = [x for x in pages
-        if 'id="theme-btn"' not in read(x) or "html[data-theme=dark]" not in read(x)]
+        if 'id="theme-btn"' not in read(x)
+        or "html[data-theme=dark]" not in read_with_css(x)]
 if miss:
     ng("生成ページ %d/%d 枚に配色の切り替えが無い（例 %s）"
        % (len(miss), len(pages), miss[0]))
@@ -1764,7 +1858,8 @@ else:
     if fs:
         random.seed(1)
         smp = random.sample(fs, min(50, len(fs)))
-        bad = [p for p in smp if "--ui-unit:min(1px,100vw/1920)" not in read(p)]
+        bad = [p for p in smp
+               if "--ui-unit:min(1px,100vw/1920)" not in read_with_css(p)]
         if bad:
             ng("生成ページに拡縮が無い: %d/%d 件" % (len(bad), len(smp)))
         else:
