@@ -88,6 +88,14 @@ function cleanTitle(r){
   let s=String(r).trim();
   s=s.replace(/^[+\s]*[¥￥]?\s*\d[\d,.]*\s*[¥￥]?\s*(?:cny|rmb|usd|yuan|元)?\s*/i,'');
   s=s.replace(/^(?:ON SALE\s*)?[¥￥][\d,.\s]+(?:cny|usd)?\s*/i,'');
+  /* 題名の末尾の管理番号。build_static.py clean_title と同じ3本。
+     # +6桁以上 3,866件 / 3桁以上+# 76件 / 裸の8桁 3,175件。
+     裸の6〜7桁は品番と区別が付かないので残す。
+     stripped ではなく s に掛ける —— 消して2文字以下になる題名が
+     下の length>2 で落ちると、番号付きの fallback が返るため。 */
+  s=s.replace(/\s*#\s*\d{6,}\s*$/,'');
+  s=s.replace(/\s*\d{3,}\s*#\s*$/,'');
+  s=s.replace(/\s+\d{8}\s*$/,'');
   const stripped=s
     .replace(/[（【\[][^）\]】]*[）\]】]/g,'')
     .replace(/[¥￥][\d,]+|[\d,]+[¥￥]/g,'')
@@ -534,6 +542,7 @@ function buildSellerSel(){
   const n={};src.forEach(p=>{const s=p.seller||'';if(s)n[s]=(n[s]||0)+1;});
   const cur=selSellers.size?[...selSellers][0]:'';
   const el=document.getElementById('se');
+  if(!el)return;  /* セラー欄はページから外せる。?seller= と絞り込み自体は残る */
   // ブランド欄と同じ理由で、0件になった選択中の仕入先も残す
   if(cur&&n[cur]===undefined)n[cur]=0;
   el.innerHTML='<option value="">\u3059\u3079\u3066</option>'
@@ -965,7 +974,8 @@ function wireUI(){
     selBrands.clear();if(e.target.value)selBrands.add(e.target.value);
     refreshFacets();
   });
-  document.getElementById('se').addEventListener('change',e=>{
+  const seEl=document.getElementById('se');
+  if(seEl)seEl.addEventListener('change',e=>{
     selSellers.clear();if(e.target.value)selSellers.add(e.target.value);
     refreshFacets();
   });

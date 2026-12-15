@@ -49,6 +49,22 @@
 :root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f9f9fb;--s3:#f4f4f6;--border:#f4f4f6;--border2:#d8d8e0;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--pill:#e9e9ee;--r:15px;--r2:10px;--on-accent:#ffffff}
 html[data-theme=dark]{color-scheme:dark;--bg:#16161d;--s1:#21212a;--s2:#1d1d24;--s3:#282833;--border:#282833;--border2:#333342;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--pill:#2e2e3b;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
 
+/* 「詳しい条件」。セラー（37業者の屋号）を既定の視界から外す折りたたみ。
+   godmall / huskyreps は買い手に意味を持たないが、気に入ったセラーで
+   絞る道は残す。#se は DOM に残るので ?seller= も検査も今までどおり動く。 */
+.adv{flex:0 0 auto}
+/* 読み上げ専用。見える位置に出すと貼り付きヘッダーの高さが変わる。 */
+.sr-only{position:absolute;width:calc(1 * var(--ui-unit,1px));height:calc(1 * var(--ui-unit,1px));padding:0;margin:calc(-1 * var(--ui-unit,1px));overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.adv>summary{list-style:none;cursor:pointer;font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--muted2);padding:calc(5 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border:1px solid var(--border2);border-radius:999px;background:var(--s1);white-space:nowrap}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::after{content:"▾";margin-left:calc(5 * var(--ui-unit,1px))}
+.adv[open]>summary{color:var(--accent);border-color:var(--accent)}
+.adv[open]>summary::after{content:"▴"}
+.adv-body{display:flex;flex-wrap:wrap;align-items:center;gap:calc(9 * var(--ui-unit,1px));padding-top:calc(9 * var(--ui-unit,1px))}
+/* キーボードでの居場所。これが無いと tab で通る209要素が全部無印になる。
+   outline 系は fluid_css.NO_SCALE_PROPS なので拡縮されない。 */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:calc(3 * var(--ui-unit,1px))}
+
 .theme-btn{appearance:none;font:inherit;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:1;cursor:pointer;flex:0 0 auto;padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border2);background:var(--s1);color:var(--muted)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;font-size:max(14px,calc(16 * var(--ui-unit,1px)));line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh}
@@ -111,7 +127,8 @@ a{color:inherit;text-decoration:none}
 .brb{position:absolute;left:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--accent);color:var(--on-accent);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:700;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chb{position:absolute;right:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--pill);color:var(--muted2);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:600;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-body{font-size:max(14px,calc(14 * var(--ui-unit,1px)));width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(16 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px));box-sizing:border-box;background:var(--s2);border-radius:0 0 var(--r2) var(--r2)}
-.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);word-break:break-all;margin-bottom:calc(15 * var(--ui-unit,1px))}
+.card-title a{padding:calc(5 * var(--ui-unit,1px)) 0;margin:calc(-5 * var(--ui-unit,1px)) 0}
+.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);overflow-wrap:anywhere;word-break:normal;margin-bottom:calc(15 * var(--ui-unit,1px))}
 .card-num{display:flex;align-items:center;justify-content:space-between;gap:calc(6 * var(--ui-unit,1px))}
 .card-price{height:calc(21 * var(--ui-unit,1px));font-weight:700;font-size:max(14px,calc(18 * var(--ui-unit,1px)));color:var(--text);white-space:nowrap}
 .card-price span{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
@@ -237,9 +254,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/173638500"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f585b9dbae.jpeg" alt="Broken Planet Den #173638500" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">ショーツ</div></a>
+  <a class="card-ph" href="/products/173638500"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f585b9dbae.jpeg" alt="Broken Planet Den" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/173638500">Broken Planet Den #173638500</a></div>
+    <div class="card-title"><a href="/products/173638500">Broken Planet Den</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>4,051</div><div class="card-price-cny">175元</div></div>
     
     
@@ -250,9 +267,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/173638405"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b33debbf6b.jpeg" alt="Broken Planet Den #173638405" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">ショーツ</div></a>
+  <a class="card-ph" href="/products/173638405"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b33debbf6b.jpeg" alt="Broken Planet Den" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Broken Planet</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/173638405">Broken Planet Den #173638405</a></div>
+    <div class="card-title"><a href="/products/173638405">Broken Planet Den</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>2,755</div><div class="card-price-cny">119元</div></div>
     
     
@@ -367,9 +384,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/220674008"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/6b5941f08d.jpeg" alt="Denim Tears Den #220674008" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Denim Tears</div><div class="chb">ショーツ</div></a>
+  <a class="card-ph" href="/products/220674008"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/6b5941f08d.jpeg" alt="Denim Tears Den" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Denim Tears</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/220674008">Denim Tears Den #220674008</a></div>
+    <div class="card-title"><a href="/products/220674008">Denim Tears Den</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>5,310</div><div class="card-price-cny">228元</div></div>
     
     
@@ -393,9 +410,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/220674402"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/395e051674.jpeg" alt="Denim Tears Den #220674402" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Denim Tears</div><div class="chb">ショーツ</div></a>
+  <a class="card-ph" href="/products/220674402"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/395e051674.jpeg" alt="Denim Tears Den" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Denim Tears</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/220674402">Denim Tears Den #220674402</a></div>
+    <div class="card-title"><a href="/products/220674402">Denim Tears Den</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>4,611</div><div class="card-price-cny">198元</div></div>
     
     
@@ -406,9 +423,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/220676966"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d89ba3f1ff.jpeg" alt="Denim Tears Den #220676966" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Denim Tears</div><div class="chb">ショーツ</div></a>
+  <a class="card-ph" href="/products/220676966"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d89ba3f1ff.jpeg" alt="Denim Tears Den" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Denim Tears</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/220676966">Denim Tears Den #220676966</a></div>
+    <div class="card-title"><a href="/products/220676966">Denim Tears Den</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>4,611</div><div class="card-price-cny">198元</div></div>
     
     

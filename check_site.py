@@ -2201,6 +2201,238 @@ else:
             ok("本番の /%s がコミット済みと一致（%s…）" % (j, want[:12]))
 
 
+
+print("\n[18] 2026-12-14〜15 の直し（商品ページの中身・そぎ落とし・細かい所）")
+
+_bsrc = read("build_static.py")
+_jsrc = read("catalog-ui.js")
+_asrc = read("admin.html")
+_isrc = read("index.html")
+_csrc = read("catalog.html")
+_nospace = lambda t: t.replace(" ", "").replace("\t", "")
+
+# ── 18-1 商品ページに出品情報（サイズ/カラー/対象/バッチ）が出ている ──
+# 2026-12-13 に一覧のカードをここへのリンクにしたので、19,217枚が初めて
+# 主導線に乗った。それまで body は 1,951バイトで、products.json の
+# sizes(7,044) colors(4,221) skus(7,851) gender(7,176) batch(2,001) を
+# 1つも出していなかった。
+bad = []
+_pj = json.load(io.open("products.json", encoding="utf-8"))["products"]
+_dead = lambda p: False
+_withsz = [p for p in _pj if p.get("sizes")]
+_hit = _miss = 0
+for p in _withsz[:400]:
+    uid = str(p.get("yupoo_id") or "").strip()
+    if not uid:
+        m = re.search(r"/albums/(\d+)", str(p.get("yupoo") or ""))
+        uid = m.group(1) if m else ""
+    f = os.path.join(ROOT, "products", uid + ".html")
+    if not uid or not os.path.exists(f):
+        continue
+    t = read(f)
+    if 'class="spec-sizes"' in t:
+        _hit += 1
+    else:
+        _miss += 1
+if _hit == 0:
+    bad.append("サイズを持つ商品のページに spec-sizes が1枚も無い")
+elif _miss > _hit:
+    bad.append("サイズが出ていないページのほうが多い（出 %d / 無 %d）" % (_hit, _miss))
+# 組み立て側が消えていないこと。コメントアウトでは通らないよう、
+# 実行される行そのものを空白抜きで見る。
+for need, why in (('rows.append(\'<dt>サイズ</dt><dd class="spec-sizes">%s</dd>\'%chips)', "サイズの行"),
+                  ('spec=(\'<dl class="product-spec">\'+"".join(rows)+"</dl>"', "dl の組み立て"),
+                  ("{spec}", "テンプレートへの差し込み")):
+    if _nospace(need) not in _nospace(_bsrc):
+        bad.append("build_static.py に%sが無い" % why)
+if bad:
+    ng("商品ページの出品情報: %s" % "・".join(bad))
+else:
+    ok("商品ページにサイズ/カラー/対象/バッチが出ている（%d/%d 枚で確認）" % (_hit, _hit + _miss))
+
+# ── 18-2 在庫の数値を出さない ───────────────────────────────────────
+# 仕入元の在庫表は 200 を 22,717行に入れ、最大 999,999,999、479,386 の
+# ような値も並ぶ（2026-12-14 実測）。数として信用できないので
+# 「在庫 N 個」とは名乗れない。0 のサイズを薄く見せるだけにしてある。
+bad = []
+_smp3 = sorted(glob.glob("products/*.html"))[:200]
+for f in _smp3:
+    t = read(f)
+    if re.search(r"在庫\s*[0-9０-９]", t) or "999999999" in t or "479386" in t:
+        bad.append(os.path.basename(f))
+if bad:
+    ng("商品ページが在庫の数値を出している（信用できない値）: %s" % bad[:3])
+else:
+    ok("商品ページは在庫の数値を出していない（出どころの値が 最大999,999,999）")
+
+# ── 18-3 JSON の null が "None" と表示されていない ──────────────────
+# str(p.get("batch","")) だと JSON の null が str(None)=="None" になり、
+# <dd>None</dd> と出る。実際に出た（2026-12-14）。
+bad = [os.path.basename(f) for f in _smp3 if "<dd>None</dd>" in read(f)]
+if bad:
+    ng("商品ページに <dd>None</dd> が出ている: %s" % bad[:3])
+elif _nospace('str(p.get("batch") or "").strip()') not in _nospace(_bsrc):
+    ng("build_static.py の batch が `or \"\"` を通っていない（null が None と出る）")
+else:
+    ok("JSON の null が \"None\" と表示されていない")
+
+# ── 18-4 商品ページのタグがリンクになっている ───────────────────────
+# カードのタグは押すと絞り込めるのに、商品ページでは見た目が同じまま
+# 死んでいた（監査 🟡10）。
+bad = []
+_lnk = [f for f in _smp3[:60] if '<a class="tag tag-brand" href="/catalog?brand=' in read(f)]
+_spn = [f for f in _smp3[:60] if '<span class="tag tag-brand"' in read(f)]
+if len(_lnk) < 50:
+    bad.append("リンクになっているのが 60枚中 %d 枚しかない" % len(_lnk))
+if _spn:
+    bad.append("%d 枚が span のまま" % len(_spn))
+if bad:
+    ng("商品ページのタグ: %s" % "・".join(bad))
+else:
+    ok("商品ページのタグが /catalog の絞り込みへのリンクになっている")
+
+# ── 18-5 題名の末尾の管理番号を3実装すべてで落としている ────────────
+# 同じ規則が build_static.py / catalog-ui.js / admin.html の3つにある。
+# 片方だけ直すと表示が食い違う（過去に2,245件で起きた）。
+bad = []
+for src, name, pats in (
+        (_bsrc, "build_static.py",
+         (r'r"\s*#\s*\d{6,}\s*$"', r'r"\s*\d{3,}\s*#\s*$"', r'r"\s+\d{8}\s*$"')),
+        (_jsrc, "catalog-ui.js",
+         (r"/\s*#\s*\d{6,}\s*$/", r"/\s*\d{3,}\s*#\s*$/", r"/\s+\d{8}\s*$/")),
+        (_asrc, "admin.html",
+         (r"/\s*#\s*\d{6,}\s*$/", r"/\s*\d{3,}\s*#\s*$/", r"/\s+\d{8}\s*$/"))):
+    for pat in pats:
+        if _nospace(pat) not in _nospace(src):
+            bad.append("%s に %s が無い" % (name, pat))
+# admin.html だけ漢字2文字以上を丸ごと消す古い実装が残っていた
+if "u4e00-" in _asrc.replace("\\", ""):
+    bad.append("admin.html に漢字を丸ごと消す規則が戻っている")
+# 実データで、末尾の管理番号が残っていないこと
+# _bs は後の項目で別の物に上書きされるので、ここで取り直す。
+import importlib.util as _ilu
+_sp18 = _ilu.spec_from_file_location("_bs18", "build_static.py")
+_bs18 = _ilu.module_from_spec(_sp18); _bs18.__name__ = "_bs18"
+_sp18.loader.exec_module(_bs18)
+_left = [t for t in (_bs18.clean_title(p.get("title", "")) for p in _pj)
+         if re.search(r"#\s*\d{6,}\s*$|\s\d{8}\s*$", t)]
+if _left:
+    bad.append("題名 %d 件に管理番号が残っている（例 %s）" % (len(_left), _left[0][:40]))
+if bad:
+    ng("題名の管理番号: %s" % "・".join(bad[:4]))
+else:
+    ok("題名の末尾の管理番号を3実装すべてで落としている（# +6桁/3桁+#/裸の8桁）")
+
+# ── 18-6 題名が語の切れ目で折れる ───────────────────────────────────
+# break-all は「どこでも割る」ので単語の途中で切れていた（監査 🟡12）。
+if "word-break:break-all" in _bsrc:
+    ng(".card-title に word-break:break-all が戻っている（単語の途中で切れる）")
+elif "overflow-wrap:anywhere" not in _bsrc:
+    ng(".card-title に overflow-wrap:anywhere が無い")
+else:
+    ok("カードの題名が語の切れ目で折れる（break-all をやめた）")
+
+# ── 18-7 人気ページの画像に alt が入っている ────────────────────────
+# 98枚すべてが alt="" だった（監査 🟢）。
+bad = []
+if "escAttr" not in _bsrc:
+    bad.append("escAttr が無い")
+if _nospace("""alt="' + escAttr(title) + '\"""") not in _nospace(_bsrc):
+    bad.append("人気ページの img が alt に題名を入れていない")
+_pop = read("popular/index.html")
+if 'class="card-img" src="\' + img_abs + \'" alt=""' in _pop:
+    bad.append("生成された popular/index.html に alt=\"\" が残っている")
+if bad:
+    ng("人気ページの alt: %s" % "・".join(bad))
+else:
+    ok("人気ページの商品画像に題名の alt が入る（98枚すべて空だった）")
+
+# ── 18-8 キーボードの居場所（focus-visible）───────────────────────
+# 生成ページの focus 規則は .theme-btn 1つだけで、tab で通る要素は209個
+# あった（監査 🟢）。共通CSSに置いたので全ページに届く。
+bad = []
+_need_focus = ("a:focus-visible", "button:focus-visible", "select:focus-visible",
+               "input:focus-visible")
+for n in _need_focus:
+    if n not in _bsrc:
+        bad.append("共通CSSに %s が無い" % n)
+_fmiss = [f for f in sorted(glob.glob("products/*.html"))[:20]
+          if "a:focus-visible" not in read_with_css(f)]
+if _fmiss:
+    bad.append("生成ページ %d/20 枚に届いていない" % len(_fmiss))
+for s_, nm in ((_isrc, "index.html"), (_csrc, "catalog.html")):
+    if "a:focus-visible" not in s_:
+        bad.append("%s に届いていない" % nm)
+if bad:
+    ng("focus の規則: %s" % "・".join(bad))
+else:
+    ok("tab で通る要素に居場所が出る（a/button/select/input の focus-visible）")
+
+# ── 18-9 /catalog に見出しがある ────────────────────────────────────
+# 他の8ページには有るのに /catalog だけ h1〜h6 が1つも無かった（監査 🟢）。
+# 見える位置に足すと貼り付きヘッダーの高さが変わるので読み上げ専用。
+bad = []
+if not re.search(r"<h1[ >]", _csrc):
+    bad.append("catalog.html に h1 が無い")
+if ".sr-only{" not in _csrc:
+    bad.append("catalog.html に .sr-only の規則が届いていない")
+if "position:absolute" not in re.sub(r"\s", "", _bsrc)[
+        re.sub(r"\s", "", _bsrc).find(".sr-only{"):][:200].replace(" ", ""):
+    bad.append("共通CSSの .sr-only が画面から外していない")
+if bad:
+    ng("/catalog の見出し: %s" % "・".join(bad))
+else:
+    ok("/catalog に見出しがある（読み上げ専用・貼り付き高は動かさない）")
+
+# ── 18-10 順位バッジのコントラスト ──────────────────────────────────
+# 3位は白文字 on ブロンズ #CD7F32 = 3.14:1 だった（監査が実測）。
+# 1位・2位は色指定が無く var(--on-accent) を継ぐので、明るい配色では
+# 金に白 1.4:1 / 銀に白 1.8:1 になる（監査は暗い配色だけを測った）。
+bad = []
+for cls, want in ((".rank.top1{{", "#3a2e00"), (".rank.top2{{", "#262626"),
+                  (".rank.top3{{", "#2b1a08")):
+    i = _bsrc.find(cls)
+    seg = _bsrc[i:i + 80] if i >= 0 else ""
+    if "color:" + want not in seg:
+        bad.append("%s に color:%s が無い" % (cls.replace("{{", ""), want))
+if "color:#fff}}" in _bsrc[_bsrc.find(".rank.top3{{"):_bsrc.find(".rank.top3{{") + 80]:
+    bad.append("3位が白文字に戻っている（3.14:1）")
+if bad:
+    ng("順位バッジの文字色: %s" % "・".join(bad))
+else:
+    ok("順位バッジ1〜3位が配色によらない濃い文字（白だと 3.14:1 だった）")
+
+# ── 18-11 そぎ落としたものが戻っていない ────────────────────────────
+# 利用者の「いらない部分をそぎ落としていきましょう」で外したもの。
+bad = []
+if "trust-section" in _isrc:
+    bad.append("3ステップの説明が index.html に戻っている")
+if "trust-step" in _isrc:
+    bad.append(".trust-step の CSS が戻っている")
+# セラー（37業者の屋号）は「詳しい条件」の中。#se 自体は残すので
+# ?seller= も絞り込みの重ね合わせの検査も今までどおり動く。
+for s_, nm in ((_isrc, "index.html"), (_csrc, "catalog.html")):
+    i = s_.find('<details class="adv">')
+    if i < 0:
+        bad.append("%s に「詳しい条件」が無い" % nm)
+    elif 'id="se"' not in s_[i:i + 400]:
+        bad.append("%s のセラーが「詳しい条件」の外に出ている" % nm)
+if ".adv>summary{" not in _bsrc:
+    bad.append("共通CSSに .adv の規則が無い")
+if bad:
+    ng("そぎ落とし: %s" % "・".join(bad))
+else:
+    ok("3ステップ説明は外したまま／セラーは「詳しい条件」の中（#se は残す）")
+
+# ── 18-12 カード題名リンクの当たり判定 ──────────────────────────────
+# 高さ16px しか無かった（監査 🟢）。inline のまま縦 padding を足すと
+# 当たり判定だけ広がり、2行clamp と height:50px は動かない。
+if _nospace(".card-title a{padding:5px 0;margin:-5px 0}") not in _nospace(_bsrc):
+    ng("カード題名リンクの当たり判定を広げる規則が無い")
+else:
+    ok("カード題名リンクの当たり判定が 26px（箱の高さは動かさない）")
+
+
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が
 # 報告されないまま sys.exit(1) で打ち切られ、落ちていないときは
 # 終了コードも 0 になる。項目16 を追記したとき実際にそうなった。

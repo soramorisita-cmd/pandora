@@ -45,6 +45,22 @@
 :root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f9f9fb;--s3:#f4f4f6;--border:#f4f4f6;--border2:#d8d8e0;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--pill:#e9e9ee;--r:15px;--r2:10px;--on-accent:#ffffff}
 html[data-theme=dark]{color-scheme:dark;--bg:#16161d;--s1:#21212a;--s2:#1d1d24;--s3:#282833;--border:#282833;--border2:#333342;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--pill:#2e2e3b;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
 
+/* 「詳しい条件」。セラー（37業者の屋号）を既定の視界から外す折りたたみ。
+   godmall / huskyreps は買い手に意味を持たないが、気に入ったセラーで
+   絞る道は残す。#se は DOM に残るので ?seller= も検査も今までどおり動く。 */
+.adv{flex:0 0 auto}
+/* 読み上げ専用。見える位置に出すと貼り付きヘッダーの高さが変わる。 */
+.sr-only{position:absolute;width:calc(1 * var(--ui-unit,1px));height:calc(1 * var(--ui-unit,1px));padding:0;margin:calc(-1 * var(--ui-unit,1px));overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.adv>summary{list-style:none;cursor:pointer;font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--muted2);padding:calc(5 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border:1px solid var(--border2);border-radius:999px;background:var(--s1);white-space:nowrap}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::after{content:"▾";margin-left:calc(5 * var(--ui-unit,1px))}
+.adv[open]>summary{color:var(--accent);border-color:var(--accent)}
+.adv[open]>summary::after{content:"▴"}
+.adv-body{display:flex;flex-wrap:wrap;align-items:center;gap:calc(9 * var(--ui-unit,1px));padding-top:calc(9 * var(--ui-unit,1px))}
+/* キーボードでの居場所。これが無いと tab で通る209要素が全部無印になる。
+   outline 系は fluid_css.NO_SCALE_PROPS なので拡縮されない。 */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:calc(3 * var(--ui-unit,1px))}
+
 .theme-btn{appearance:none;font:inherit;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:1;cursor:pointer;flex:0 0 auto;padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border2);background:var(--s1);color:var(--muted)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;font-size:max(14px,calc(16 * var(--ui-unit,1px)));line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh}
@@ -107,7 +123,8 @@ a{color:inherit;text-decoration:none}
 .brb{position:absolute;left:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--accent);color:var(--on-accent);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:700;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chb{position:absolute;right:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--pill);color:var(--muted2);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:600;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-body{font-size:max(14px,calc(14 * var(--ui-unit,1px)));width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(16 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px));box-sizing:border-box;background:var(--s2);border-radius:0 0 var(--r2) var(--r2)}
-.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);word-break:break-all;margin-bottom:calc(15 * var(--ui-unit,1px))}
+.card-title a{padding:calc(5 * var(--ui-unit,1px)) 0;margin:calc(-5 * var(--ui-unit,1px)) 0}
+.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);overflow-wrap:anywhere;word-break:normal;margin-bottom:calc(15 * var(--ui-unit,1px))}
 .card-num{display:flex;align-items:center;justify-content:space-between;gap:calc(6 * var(--ui-unit,1px))}
 .card-price{height:calc(21 * var(--ui-unit,1px));font-weight:700;font-size:max(14px,calc(18 * var(--ui-unit,1px)));color:var(--text);white-space:nowrap}
 .card-price span{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
@@ -179,9 +196,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   <button class="gf-btn" data-g="UNISEX">UNISEX</button>
 </div>
   <div class="grid"><div class="card">
-  <a class="card-ph" href="/products/223041979"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/06fe6750a4.jpg" alt="Balenciaga スニーカー #223041979" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/223041979"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/06fe6750a4.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/223041979">Balenciaga スニーカー #223041979</a></div>
+    <div class="card-title"><a href="/products/223041979">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -192,9 +209,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/222492337"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9967d3d0e4.jpg" alt="Balenciaga スニーカー #222492337" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/222492337"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9967d3d0e4.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/222492337">Balenciaga スニーカー #222492337</a></div>
+    <div class="card-title"><a href="/products/222492337">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -205,9 +222,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/222317280"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/4e4d948734.jpg" alt="Balenciaga スニーカー #222317280" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/222317280"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/4e4d948734.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/222317280">Balenciaga スニーカー #222317280</a></div>
+    <div class="card-title"><a href="/products/222317280">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -218,9 +235,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/222317184"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/40ba9e2f3d.jpg" alt="Balenciaga スニーカー #222317184" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/222317184"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/40ba9e2f3d.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/222317184">Balenciaga スニーカー #222317184</a></div>
+    <div class="card-title"><a href="/products/222317184">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -231,9 +248,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/222012176"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/cf7c29a5da.jpg" alt="Balenciaga スニーカー #222012176" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/222012176"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/cf7c29a5da.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/222012176">Balenciaga スニーカー #222012176</a></div>
+    <div class="card-title"><a href="/products/222012176">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -244,9 +261,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204626967"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/2fbc7c17e3.jpg" alt="Balenciaga スニーカー #204626967" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204626967"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/2fbc7c17e3.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204626967">Balenciaga スニーカー #204626967</a></div>
+    <div class="card-title"><a href="/products/204626967">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -257,9 +274,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204543137"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d495b839fc.jpg" alt="Balenciaga スニーカー #204543137" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204543137"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d495b839fc.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204543137">Balenciaga スニーカー #204543137</a></div>
+    <div class="card-title"><a href="/products/204543137">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -270,9 +287,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204542970"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/eb503e1c75.jpg" alt="Balenciaga スニーカー #204542970" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204542970"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/eb503e1c75.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204542970">Balenciaga スニーカー #204542970</a></div>
+    <div class="card-title"><a href="/products/204542970">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -283,9 +300,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204542695"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9bab59562f.jpg" alt="Balenciaga スニーカー #204542695" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204542695"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9bab59562f.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204542695">Balenciaga スニーカー #204542695</a></div>
+    <div class="card-title"><a href="/products/204542695">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -296,9 +313,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204542628"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/e4aa5e4be2.jpg" alt="Balenciaga スニーカー #204542628" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204542628"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/e4aa5e4be2.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204542628">Balenciaga スニーカー #204542628</a></div>
+    <div class="card-title"><a href="/products/204542628">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -309,9 +326,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204542566"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/76e59e3ed9.jpg" alt="Balenciaga スニーカー #204542566" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204542566"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/76e59e3ed9.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204542566">Balenciaga スニーカー #204542566</a></div>
+    <div class="card-title"><a href="/products/204542566">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -322,9 +339,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204542463"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b97f4d1121.jpg" alt="Balenciaga スニーカー #204542463" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204542463"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b97f4d1121.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204542463">Balenciaga スニーカー #204542463</a></div>
+    <div class="card-title"><a href="/products/204542463">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -335,9 +352,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204542419"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f804fb2cb5.jpg" alt="Balenciaga スニーカー #204542419" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204542419"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f804fb2cb5.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204542419">Balenciaga スニーカー #204542419</a></div>
+    <div class="card-title"><a href="/products/204542419">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -348,9 +365,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204542372"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1e333ade9c.jpg" alt="Balenciaga スニーカー #204542372" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204542372"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1e333ade9c.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204542372">Balenciaga スニーカー #204542372</a></div>
+    <div class="card-title"><a href="/products/204542372">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -361,9 +378,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204542326"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/c169a55b91.jpg" alt="Balenciaga スニーカー #204542326" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204542326"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/c169a55b91.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204542326">Balenciaga スニーカー #204542326</a></div>
+    <div class="card-title"><a href="/products/204542326">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -374,9 +391,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204542083"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d928d83891.jpg" alt="Balenciaga スニーカー #204542083" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204542083"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d928d83891.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204542083">Balenciaga スニーカー #204542083</a></div>
+    <div class="card-title"><a href="/products/204542083">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -387,9 +404,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204542065"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/affaa105d7.jpg" alt="Balenciaga スニーカー #204542065" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204542065"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/affaa105d7.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204542065">Balenciaga スニーカー #204542065</a></div>
+    <div class="card-title"><a href="/products/204542065">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     
@@ -400,9 +417,9 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/204542029"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/451e3799fe.jpg" alt="Balenciaga スニーカー #204542029" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
+  <a class="card-ph" href="/products/204542029"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/451e3799fe.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/204542029">Balenciaga スニーカー #204542029</a></div>
+    <div class="card-title"><a href="/products/204542029">Balenciaga スニーカー</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>7,871</div><div class="card-price-cny">340元</div></div>
     
     

@@ -51,6 +51,22 @@
 @media(max-width:767.98px){:root{--ui-unit:clamp(.82px,100vw/390,1.15px)}}
 :root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f9f9fb;--s3:#f4f4f6;--border:#f4f4f6;--border2:#d8d8e0;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--pill:#e9e9ee;--r:15px;--r2:10px;--on-accent:#ffffff}
 html[data-theme=dark]{color-scheme:dark;--bg:#16161d;--s1:#21212a;--s2:#1d1d24;--s3:#282833;--border:#282833;--border2:#333342;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--pill:#2e2e3b;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
+
+/* 「詳しい条件」。セラー（37業者の屋号）を既定の視界から外す折りたたみ。
+   godmall / huskyreps は買い手に意味を持たないが、気に入ったセラーで
+   絞る道は残す。#se は DOM に残るので ?seller= も検査も今までどおり動く。 */
+.adv{flex:0 0 auto}
+/* 読み上げ専用。見える位置に出すと貼り付きヘッダーの高さが変わる。 */
+.sr-only{position:absolute;width:calc(1 * var(--ui-unit,1px));height:calc(1 * var(--ui-unit,1px));padding:0;margin:calc(-1 * var(--ui-unit,1px));overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.adv>summary{list-style:none;cursor:pointer;font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--muted2);padding:calc(5 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border:1px solid var(--border2);border-radius:999px;background:var(--s1);white-space:nowrap}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::after{content:"▾";margin-left:calc(5 * var(--ui-unit,1px))}
+.adv[open]>summary{color:var(--accent);border-color:var(--accent)}
+.adv[open]>summary::after{content:"▴"}
+.adv-body{display:flex;flex-wrap:wrap;align-items:center;gap:calc(9 * var(--ui-unit,1px));padding-top:calc(9 * var(--ui-unit,1px))}
+/* キーボードでの居場所。これが無いと tab で通る209要素が全部無印になる。
+   outline 系は fluid_css.NO_SCALE_PROPS なので拡縮されない。 */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:calc(3 * var(--ui-unit,1px))}
 /* ==PANDORA:TOKENS:END== */
 .theme-btn{appearance:none;font:inherit;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:1;cursor:pointer;flex:0 0 auto;padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted2)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -185,7 +201,8 @@ a{color:inherit;text-decoration:none}
 .brb{position:absolute;left:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--accent);color:var(--on-accent);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:700;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chb{position:absolute;right:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--pill);color:var(--muted2);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:600;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-body{font-size:max(14px,calc(14 * var(--ui-unit,1px)));width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(16 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px));box-sizing:border-box;background:var(--s2);border-radius:0 0 var(--r2) var(--r2)}
-.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);word-break:break-all;margin-bottom:calc(15 * var(--ui-unit,1px))}
+.card-title a{padding:calc(5 * var(--ui-unit,1px)) 0;margin:calc(-5 * var(--ui-unit,1px)) 0}
+.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);overflow-wrap:anywhere;word-break:normal;margin-bottom:calc(15 * var(--ui-unit,1px))}
 .card-num{display:flex;align-items:center;justify-content:space-between;gap:calc(6 * var(--ui-unit,1px))}
 .card-price{height:calc(21 * var(--ui-unit,1px));font-weight:700;font-size:max(14px,calc(18 * var(--ui-unit,1px)));color:var(--text);white-space:nowrap}
 .card-price span{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
@@ -352,14 +369,14 @@ footer a{color:var(--accent-dark);text-decoration:none}
 .btn-hero-secondary:hover{border-color:var(--accent-dark);color:var(--accent-dark)}
 .btn-hero-secondary strong{color:var(--accent)}
 /* TRUST SECTION */
-.trust-section{position:relative;z-index:1;max-width:calc(860 * var(--ui-unit,1px));margin:0 auto;padding:0 calc(24 * var(--ui-unit,1px)) calc(36 * var(--ui-unit,1px))}
-.trust-inner{display:flex;align-items:flex-start;justify-content:center;gap:0;flex-wrap:wrap}
-.trust-step{flex:1;min-width:calc(150 * var(--ui-unit,1px));max-width:calc(210 * var(--ui-unit,1px));text-align:center;padding:calc(20 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px))}
-.trust-icon{font-size:max(14px,calc(26 * var(--ui-unit,1px)));margin-bottom:calc(10 * var(--ui-unit,1px));display:block}
-.trust-label{font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:800;letter-spacing:0;color:var(--text);margin-bottom:calc(6 * var(--ui-unit,1px))}
-.trust-desc{font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted2);line-height:1.6}
-.trust-arrow{font-size:max(14px,calc(22 * var(--ui-unit,1px)));color:var(--muted);padding-top:calc(34 * var(--ui-unit,1px));flex-shrink:0}
-@media(max-width:640px){.trust-arrow{display:none}.trust-inner{gap:calc(2 * var(--ui-unit,1px))}.trust-step{min-width:calc(110 * var(--ui-unit,1px));padding:calc(12 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px))}}
+
+
+
+
+
+
+
+@media(max-width:640px){}
 .footer-inner{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:calc(18 * var(--ui-unit,1px)) calc(24 * var(--ui-unit,1px));display:flex;flex-direction:column;align-items:center;gap:calc(10 * var(--ui-unit,1px))}
 .footer-links{display:flex;gap:calc(18 * var(--ui-unit,1px));flex-wrap:wrap;justify-content:center}
 .footer-links a{font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--muted2);text-decoration:none;letter-spacing:calc(0.5 * var(--ui-unit,1px));transition:color .15s}
@@ -521,27 +538,6 @@ footer a{color:var(--accent-dark);text-decoration:none}
     <p class="hero-search-hint" id="hero-hint">商品名で絞り込み、または Weidian / Taobao のリンクを貼ると → Oopbuyリンクに変換してジャンプ</p>
   </div>
 </div>
-<section class="trust-section">
-  <div class="trust-inner">
-    <div class="trust-step">
-      <span class="trust-icon">🔍</span>
-      <div class="trust-label">商品を選ぶ</div>
-      <div class="trust-desc">19,000件超から気になる商品を探してOopbuyに進む</div>
-    </div>
-    <div class="trust-arrow">→</div>
-    <div class="trust-step">
-      <span class="trust-icon">📷</span>
-      <div class="trust-label">QC写真を確認</div>
-      <div class="trust-desc">発送前に検品写真でコンディションをチェック</div>
-    </div>
-    <div class="trust-arrow">→</div>
-    <div class="trust-step">
-      <span class="trust-icon">📦</span>
-      <div class="trust-label">自宅に届く</div>
-      <div class="trust-desc">国際配送で日本全国へお届け</div>
-    </div>
-  </div>
-</section>
 <div id="loading"><div class="spinner"></div><p>読み込み中...</p></div>
 <div id="app" style="display:none">
   <!-- カテゴリタブバー (uufinds style) -->
@@ -557,7 +553,7 @@ footer a{color:var(--accent-dark);text-decoration:none}
           <option value="">すべて</option><option value="w">Weidian</option>
           <option value="t">Taobao</option><option value="m">Tmall</option>
           <option value="a">1688</option></select></label>
-        <label>セラー <select id="se"><option value="">すべて</option></select></label>
+        <details class="adv"><summary>詳しい条件</summary><div class="adv-body"><label>セラー <select id="se"><option value="">すべて</option></select></label></div></details>
         <label>並び <select id="so">
           <option value="default">モードの順</option>
           <option value="qc">QC写真が多い順</option>
@@ -608,7 +604,8 @@ a{color:inherit;text-decoration:none}
 .brb{position:absolute;left:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--accent);color:var(--on-accent);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:700;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chb{position:absolute;right:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--pill);color:var(--muted2);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:600;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-body{font-size:max(14px,calc(14 * var(--ui-unit,1px)));width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(16 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px));box-sizing:border-box;background:var(--s2);border-radius:0 0 var(--r2) var(--r2)}
-.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);word-break:break-all;margin-bottom:calc(15 * var(--ui-unit,1px))}
+.card-title a{padding:calc(5 * var(--ui-unit,1px)) 0;margin:calc(-5 * var(--ui-unit,1px)) 0}
+.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);overflow-wrap:anywhere;word-break:normal;margin-bottom:calc(15 * var(--ui-unit,1px))}
 .card-num{display:flex;align-items:center;justify-content:space-between;gap:calc(6 * var(--ui-unit,1px))}
 .card-price{height:calc(21 * var(--ui-unit,1px));font-weight:700;font-size:max(14px,calc(18 * var(--ui-unit,1px)));color:var(--text);white-space:nowrap}
 .card-price span{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
@@ -694,9 +691,9 @@ a{color:inherit;text-decoration:none}
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/209941516"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b35abb0300.jpeg" alt="ESSENTIALS FO ESS LOGO S-XL 6293#" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">ジャケット</div></a>
+  <a class="card-ph" href="/products/209941516"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b35abb0300.jpeg" alt="ESSENTIALS FO ESS LOGO S-XL" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/209941516">ESSENTIALS FO ESS LOGO S-XL 6293#</a></div>
+    <div class="card-title"><a href="/products/209941516">ESSENTIALS FO ESS LOGO S-XL</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>6,242</div><div class="card-price-cny">268元</div></div>
     
     
@@ -759,9 +756,9 @@ a{color:inherit;text-decoration:none}
   </div>
 </div>
 <div class="card">
-  <a class="card-ph" href="/products/219773676"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1e40bfbdd6.jpg" alt="NIKE &amp; COTTON VEST 44121220" loading="lazy" referrerpolicy="no-referrer"><div class="brb">NIKE</div><div class="chb">トップス</div></a>
+  <a class="card-ph" href="/products/219773676"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1e40bfbdd6.jpg" alt="NIKE &amp; COTTON VEST" loading="lazy" referrerpolicy="no-referrer"><div class="brb">NIKE</div><div class="chb">トップス</div></a>
   <div class="card-body">
-    <div class="card-title"><a href="/products/219773676">NIKE &amp; COTTON VEST 44121220</a></div>
+    <div class="card-title"><a href="/products/219773676">NIKE &amp; COTTON VEST</a></div>
     <div class="card-num"><div class="card-price"><span>¥</span>9,293</div><div class="card-price-cny">399元</div></div>
     
     

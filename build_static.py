@@ -49,6 +49,28 @@ DOMAIN = "https://pandora-doj.pages.dev"
 # ヘッダーの構造だけは uufinds と違う（§32.1 で記録済みの意図的な差）。
 # uufinds は SPA で 2段バンド（高さ100px）、PANDORA は多ページ構成なので
 # ナビ1段。1段の実測値は uufinds のモバイルヘッダー 66px を採る。
+# 全ページ共通の土台。手書き3ページにも同期させるため、カード/帯とは別に持つ。
+# （_SHARED_CSS_RAW は生成ページと /product.css にしか入らない。手書きページへ
+#   届くのは HANDWRITTEN のマーカー間、つまり shared_block() が返す物だけ。
+#   2026-12-14、focus 規則をここに置いたつもりで届いておらず検査で捕まえた。）
+_BASE_CSS_RAW = """
+/* 「詳しい条件」。セラー（37業者の屋号）を既定の視界から外す折りたたみ。
+   godmall / huskyreps は買い手に意味を持たないが、気に入ったセラーで
+   絞る道は残す。#se は DOM に残るので ?seller= も検査も今までどおり動く。 */
+.adv{flex:0 0 auto}
+/* 読み上げ専用。見える位置に出すと貼り付きヘッダーの高さが変わる。 */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.adv>summary{list-style:none;cursor:pointer;font-size:12px;font-weight:700;color:var(--muted2);padding:5px 11px;border:1px solid var(--border2);border-radius:999px;background:var(--s1);white-space:nowrap}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::after{content:"▾";margin-left:5px}
+.adv[open]>summary{color:var(--accent);border-color:var(--accent)}
+.adv[open]>summary::after{content:"▴"}
+.adv-body{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding-top:9px}
+/* キーボードでの居場所。これが無いと tab で通る209要素が全部無印になる。
+   outline 系は fluid_css.NO_SCALE_PROPS なので拡縮されない。 */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+"""
+
 _SHARED_CSS_RAW = """
 .theme-btn{appearance:none;font:inherit;font-size:14px;line-height:1;cursor:pointer;flex:0 0 auto;padding:6px 11px;border-radius:23px;border:1px solid var(--border2);background:var(--s1);color:var(--muted)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -86,7 +108,8 @@ footer a{color:var(--accent)}
 }
 """
 
-SHARED_CSS = "\n" + UI_UNIT_CSS + TOKENS_CSS + fluidize(_SHARED_CSS_RAW)
+SHARED_CSS = ("\n" + UI_UNIT_CSS + TOKENS_CSS + fluidize(_BASE_CSS_RAW)
+              + fluidize(_SHARED_CSS_RAW))
 
 NAV_HTML = f"""\
 <nav>
@@ -158,6 +181,22 @@ def clean_title(raw):
     # 行頭の価格表記 (+¥165, 209¥ 等) を除去
     s = re.sub(r"^[+\s]*[¥￥]?\s*\d[\d,\.]*\s*[¥￥]?\s*(cny|CNY|rmb|usd|USD|yuan|元)?\s*", "", s)
     s = re.sub(r"^(ON SALE\s*)?[¥￥][\d,.\s]+(cny|CNY|usd|USD)?\s*", "", s, flags=re.IGNORECASE)
+    # 題名の末尾に残っている仕入元の管理番号を落とす（2026-12-14）。実測:
+    #   「Adidas スニーカー #206514567」  # + 6桁以上 … 3,866件
+    #   「ESSENTIALS ESS LOGO S-XL 6215#」3桁以上 + # …    76件
+    #   「NIKE SALE HOODIE 88031941」     裸の8桁     … 3,175件
+    # 裸の6〜7桁は残す。Nike の品番（921826 等）と見分けが付かないため。
+    #
+    # **stripped ではなく s に掛ける。** 最初 stripped 側に置いたら、
+    # 消して2文字以下になる題名（「帽子 #204284005」など4件）が
+    # len(stripped) > 2 の条件で落ちてフォールバックに回り、
+    # 番号付きの生の題名が返っていた（検査18-5 が捕まえた）。
+    #
+    # 同じ規則が catalog-ui.js の cleanTitle と admin.html にもある。
+    # 片方だけ直すと表示が食い違う（過去に2,245件で起きた）。
+    s = re.sub(r"\s*#\s*\d{6,}\s*$", "", s)
+    s = re.sub(r"\s*\d{3,}\s*#\s*$", "", s)
+    s = re.sub(r"\s+\d{8}\s*$", "", s)
     # ブラケット類（【】[]（））をすべて除去
     stripped = re.sub(r"[（【\[][^）\]】]*[）\]】]", "", s)
     # 中国語除去はここでは行わない。題名は clean_titles.py で日本語化済みで、
@@ -178,7 +217,9 @@ def clean_title(raw):
         if len(t) > 2:
             return t
     # 最終フォールバック: 原文を返す（上と同じ理由で漢字は消さない）
-    fb = re.sub(r"\s{2,}", " ", str(raw)).strip()
+    # raw ではなく s。raw に戻すと価格表記と管理番号が復活する
+    # （JS 側のフォールバックも s を使っている）。
+    fb = re.sub(r"\s{2,}", " ", s).strip()
     return fb or raw[:50]
 
 def fmt_price(p):
@@ -298,7 +339,8 @@ a{color:inherit;text-decoration:none}
 .brb{position:absolute;left:10px;top:10px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chb{position:absolute;right:10px;top:10px;background:var(--pill);color:var(--muted2);font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card-body{font-size:14px;width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:16px 10px;box-sizing:border-box;background:var(--s2);border-radius:0 0 var(--r2) var(--r2)}
-.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:50px;line-height:25px;font-size:14px;color:var(--text);word-break:break-all;margin-bottom:15px}
+.card-title a{padding:5px 0;margin:-5px 0}
+.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:50px;line-height:25px;font-size:14px;color:var(--text);overflow-wrap:anywhere;word-break:normal;margin-bottom:15px}
 .card-num{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .card-price{height:21px;font-weight:700;font-size:18px;color:var(--text);white-space:nowrap}
 .card-price span{font-weight:400;font-size:14px}
@@ -440,7 +482,8 @@ HANDWRITTEN = {
 
 def shared_block(kind):
     if kind == "TOKENS":
-        return UI_UNIT_CSS + TOKENS_CSS
+        # 手書き3ページ全部に届く唯一のブロック。土台もここに乗せる。
+        return UI_UNIT_CSS + TOKENS_CSS + fluidize(_BASE_CSS_RAW)
     if kind == "BAND":
         return band_css()
     return card_css()
@@ -651,6 +694,15 @@ PRODUCT_CSS = """
 .btn-secondary{display:block;text-align:center;font-size:13px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:11px 20px;border-radius:8px;margin-bottom:24px}
 .back-link{font-size:12px;color:var(--muted2);}
 .back-link:hover{color:var(--accent)}
+.product-spec{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0 0 14px;font-size:13px;align-items:baseline}
+.product-spec dt{color:var(--muted);font-weight:700;white-space:nowrap}
+.product-spec dd{color:var(--text);margin:0;min-width:0;overflow-wrap:anywhere}
+.spec-sizes{display:flex;flex-wrap:wrap;gap:5px}
+.spec-sizes .sz{display:inline-block;padding:2px 9px;border-radius:999px;border:1px solid var(--border2);background:var(--s2);font-size:12px;font-weight:700;color:var(--muted2)}
+.spec-sizes .sz.out{opacity:.45;text-decoration:line-through}
+.spec-note{font-size:11px;color:var(--muted);line-height:1.6;margin:0 0 18px}
+a.tag{text-decoration:none}
+a.tag:hover{filter:brightness(1.12)}
 @media(max-width:640px){.product-wrap{flex-direction:column}.product-img{width:100%}}
 """
 
@@ -683,6 +735,60 @@ def build_product_pages(products, out_dir):
         if p.get("price_jpy"):
             try: price_val = str(int(float(p["price_jpy"])))
             except: pass
+
+        # ── 出品情報（サイズ / カラー / 対象 / バッチ）2026-12-14 ──────
+        # それまで商品ページは画像・題名・価格・ボタン2つだけ（body 1,951バイト）
+        # で、products.json に入っている sizes(7,044件) colors(4,221件)
+        # skus(7,851件) gender(7,176件) batch(2,001件) を1つも出していなかった。
+        # 12-13 に一覧のカードをここへのリンクにしたので、初めて主導線に乗った。
+        #
+        # **stock の数値は出さない。** 仕入元の在庫表は 200 を 22,717行に入れ、
+        # 最大 999,999,999、479,386 のような値も並ぶ（2026-12-14 実測）。
+        # 数として信用できないので「在庫 N 個」とは名乗れない。
+        # 0 だけは明示的に入っている（1,705行）ので、そのサイズを薄く見せる。
+        sizes = [str(x).strip() for x in (p.get("sizes") or []) if str(x).strip()]
+        by_size = {}
+        for sk in (p.get("skus") or []):
+            if not isinstance(sk, dict):
+                continue
+            sz = str(sk.get("size", "")).strip()
+            if sz:
+                by_size.setdefault(sz, []).append(sk.get("stock"))
+        zero = {sz for sz, v in by_size.items() if v and all(x == 0 for x in v)}
+        # 在庫表が丸ごと0 のものは「未記入」とみなす。全サイズに取り消し線を
+        # 引いても売り切れとは限らず、埋めていない出品のほうが多い。
+        if by_size and len(zero) == len(by_size):
+            zero = set()
+        if not sizes:
+            sizes = list(by_size.keys())
+        colors = [str(c.get("name", "")).strip() for c in (p.get("colors") or [])
+                  if isinstance(c, dict) and str(c.get("name", "")).strip()]
+        # or "" を挟む。JSON の null は get の既定値を素通りするので、
+        # str(None) == "None" が <dd>None</dd> として出てしまう（実際に出た）。
+        gender = {"MEN": "メンズ", "WOMEN": "レディース",
+                  "UNISEX": "ユニセックス"}.get(str(p.get("gender") or "").upper(), "")
+        batch = str(p.get("batch") or "").strip()
+        rows = []
+        if sizes:
+            chips = "".join(
+                '<span class="sz%s">%s</span>' % (" out" if x in zero else "", esc(x))
+                for x in sizes)
+            rows.append('<dt>サイズ</dt><dd class="spec-sizes">%s</dd>' % chips)
+        if colors:
+            rows.append("<dt>カラー</dt><dd>%s</dd>" % esc(" / ".join(colors)))
+        if gender:
+            rows.append("<dt>対象</dt><dd>%s</dd>" % esc(gender))
+        if batch:
+            rows.append("<dt>バッチ</dt><dd>%s</dd>" % esc(batch))
+        spec = ""
+        if rows:
+            note = ""
+            if sizes or colors:
+                note = ("サイズ・カラーは仕入元の出品情報です。"
+                        + ("薄いサイズは在庫表が0のもの。" if zero & set(sizes) else "")
+                        + "最新の在庫は購入ページで確認してください。")
+            spec = ('<dl class="product-spec">' + "".join(rows) + "</dl>"
+                    + ('<p class="spec-note">' + note + "</p>" if note else ""))
 
         jsonld = json.dumps({
             "@context": "https://schema.org",
@@ -757,11 +863,12 @@ def build_product_pages(products, out_dir):
   </div>
   <div class="product-info">
     <div class="product-tags">
-      {f'<span class="tag tag-brand">{esc(brand)}</span>' if brand else ''}
-      {f'<span class="tag tag-type">{esc(ptype)}</span>' if ptype else ''}
+      {f'<a class="tag tag-brand" href="/catalog?brand={quote(brand)}">{esc(brand)}</a>' if brand else ''}
+      {f'<a class="tag tag-type" href="/catalog?cat={quote(ptype)}">{esc(ptype)}</a>' if ptype else ''}
     </div>
     <h1 class="product-title">{esc(title)}</h1>
     {f'<div class="product-price">{price}</div>' if price else ''}
+    {spec}
     {f'<a class="btn-primary{" oop" if buy.startswith("https://oopbuy.com/") else ""}" href="{esc(buy)}" target="_blank" rel="noopener">{"Oopbuyで見る →" if buy.startswith("https://oopbuy.com/") else "購入ページを見る →"}</a>' if buy else ''}
     {f'<a class="btn-secondary" href="{esc(qc)}" target="_blank" rel="noopener">QC写真を見る ({qc_label})</a>' if qc else ''}
     <a class="back-link" href="/catalog?cat={esc(ptype)}">&larr; {esc(ptype)} を全部見る</a>
@@ -978,9 +1085,9 @@ def build_popular_page(products, out_dir):
 h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 .sub{{font-size:13px;color:var(--muted2);margin-bottom:4px}}
 .rank{{position:absolute;top:8px;left:8px;background:var(--accent);color:var(--on-accent);font-size:14px;font-weight:800;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;box-shadow:0 2px 6px rgba(0,0,0,.18)}}
-.rank.top1{{background:#FFD700}}
-.rank.top2{{background:#C0C0C0}}
-.rank.top3{{background:#CD7F32;color:#fff}}
+.rank.top1{{background:#FFD700;color:#3a2e00}}   /* 9.5:1 */
+.rank.top2{{background:#C0C0C0;color:#262626}}   /* 8.3:1 */
+.rank.top3{{background:#CD7F32;color:#2b1a08}}   /* 5.3:1（白だと 3.14:1 だった）*/
 .click-badge{{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;z-index:2}}
 .card{{position:relative}}
 .brb{{top:auto;bottom:7px;left:auto;right:7px;max-width:62%}}
@@ -996,6 +1103,7 @@ h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 {NAV_HTML}
 <div class="wrap">
   <h1>人気商品ランキング</h1>
+  <p class="sub">pt = 購入ボタンと QC写真ボタンが押された回数の合計です。</p>
   <div class="period-tabs" id="period-tabs">
     <button class="ptab active" data-period="all">全期間</button>
     <button class="ptab" data-period="today">今日</button>
@@ -1037,6 +1145,8 @@ async function renderPopular(period){{
     status.textContent = '集計件数: ' + pop.items.length + '件';
 
     let html = '';
+    // 画像の alt。98枚すべてが alt="" だった（2026-12-13 の監査）。
+    const escAttr = v => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     pop.items.forEach((row, idx) => {{
       const id = row.yupoo_id;
       const item = byId[id];
@@ -1058,7 +1168,7 @@ async function renderPopular(period){{
         + '<span class="rank ' + rankClass + '">' + rank + '</span>'
         + '<span class="click-badge">' + total + ' pt</span>'
         + '<div class="card-ph">'
-        +   (img ? '<img class="card-img" src="' + img_abs + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<div class="card-noimag">NO IMAGE</div>')
+        +   (img ? '<img class="card-img" src="' + img_abs + '" alt="' + escAttr(title) + '" loading="lazy" referrerpolicy="no-referrer">' : '<div class="card-noimag">NO IMAGE</div>')
         +   (brand ? '<div class="brb">' + brand + '</div>' : '')
         + '</div>'
         + '<div class="card-body">'

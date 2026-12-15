@@ -1300,7 +1300,12 @@ function removePlaceholder() {
 function cleanTitle(raw) {
   let s = String(raw || '').trim();
   s = s.replace(/^(ON SALE\s*)?[¥￥][\d,.\s]+(cny|CNY|usd|USD)?\s*/i, '');
-  s = s.replace(/[\u4e00-\u9fff\u3400-\u4dbf]{2,}[^\u0000-\u007f]*/g, '');
+  // 漢字2文字以上を丸ごと消す規則をここだけ残していた。「財布」「刺繍」
+  // 「腕時計」まで落ちるので外す（公開ページは修正済み・2026-12-14）。
+  // 末尾の管理番号は build_static.py / catalog-ui.js と同じ3本。
+  s = s.replace(/\s*#\s*\d{6,}\s*$/, '');
+  s = s.replace(/\s*\d{3,}\s*#\s*$/, '');
+  s = s.replace(/\s+\d{8}\s*$/, '');
   return s.replace(/\s{2,}/g, ' ').replace(/[-\s]+$/, '').trim() || raw;
 }
 function esc(s) {
