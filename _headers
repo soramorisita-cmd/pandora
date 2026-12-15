@@ -20,6 +20,8 @@
   Cache-Control: no-cache, must-revalidate
 /click-tracker.js
   Cache-Control: no-cache, must-revalidate
+/tabbar.js
+  Cache-Control: no-cache, must-revalidate
 /products.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /data/*.json

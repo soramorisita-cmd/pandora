@@ -199,7 +199,10 @@ for p in ("index.html", "catalog.html"):
 # 両ページに在るので、この変更で緩むものは無い。変数に受けた側も、
 # どちらのページにも無ければ綴り間違いとして落とす。
 # 門番そのものは (c4) で関数ごとに見ている。
-MADE_BY_JS = {"load-more-wrap"}   # JS が自分で作る。無くて当たり前
+# JS が自分で作るので HTML に書かれていない。無くて当たり前。
+# tabbar-fab は tabbar.js（全ページ共通の1本）が組み立てる。markup を
+# 各ページに焼くと商品ページ 19,217枚で 80MB 増えるのでそうしていない。
+MADE_BY_JS = {"load-more-wrap", "tabbar-fab"}
 if os.path.exists("catalog-ui.js"):
     js = read("catalog-ui.js")
     js = re.sub(r"/\*[\s\S]*?\*/", " ", js)
@@ -1387,8 +1390,14 @@ bad = []
 cmob = _media(cat_html)
 if "flex-wrap:nowrap" not in cmob:
     bad.append(".top がスマホで1行に収まっていない")
-if "height:calc(70 " not in cmob:
-    bad.append("1行目が 70px でない（uufinds の実測値）")
+if "height:calc(64 " not in cmob:
+    bad.append("1行目が 64px でない（uufinds の実測値）")
+# 2026-12-15: chips とモードはヘッダーから出してシートの中へ移した。
+# ヘッダーに残っていると貼り付く高さが 64px に収まらない。
+if ".tabrow{display:none}" not in cmob:
+    bad.append("カテゴリの行がヘッダーに残っている（貼り付きが 64px を超える）")
+if ".bar{padding:0;gap:0}" not in cmob:
+    bad.append("モードの行がヘッダーに残っている")
 # 引き出しは閉じているとき display:none、開いても position:fixed なので
 # <header> の高さに足されない。static に戻すと開いた瞬間に画面が埋まる。
 if ".bar-rest{display:none}" not in cmob:
@@ -1439,7 +1448,8 @@ elif m.group(1).count("syncFilterBtn()") < 2:
 m = re.search(r"^function toggleFilterSheet\(open\)\{(.*?)^\}", ui, re.M | re.S)
 if not m:
     bad.append("toggleFilterSheet が無い")
-elif "return;" not in m.group(1).split(chr(10))[3]:
+elif "if(!rest)return;" not in m.group(1).replace(" ", ""):
+    # 行番号で見ていたが、注記を足すたびにずれるので中身で見る。
     bad.append("toggleFilterSheet に門番が無い（index.html で落ちる）")
 m = re.search(r"^function syncFilterBtn\(\)\{(.*?)^\}", ui, re.M | re.S)
 if not m:
@@ -1782,8 +1792,8 @@ else:
     mob = media_body(idx)
     MOBILE = [
         (r"\.browse\{position:static",          "絞り込みバーがスマホで追従しない"),
-        (r"\.nav-inner\{height:calc\(70 ",      "スマホのヘッダーは 70px"),
-        (r"\.cat-bar\{top:calc\(70 ",           "カテゴリ帯はヘッダーの真下（70px）"),
+        (r"\.nav-inner\{height:calc\(64 ",      "スマホのヘッダーは 64px"),
+        (r"\.cat-bar\{top:calc\(64 ",           "カテゴリ帯はヘッダーの真下（64px）"),
         (r"\.chip\{height:calc\(40 ",           "chips は高さ 40px"),
         (r"border-radius:calc\(10 \* var\(--ui-unit,1px\)\);border-color:transparent",
                                                 "chips は角丸 10px・枠なし"),
@@ -1824,7 +1834,10 @@ else:
     # ずれると index の .cat-bar（top:70px）が nav の下に潜る。
     bs_mob = media_body(read("build_static.py")) if os.path.exists("build_static.py") else ""
     a = re.search(r"\.nav-inner\{height:calc\((\d+) ", mob)
-    b = re.search(r"\.nav-inner\{gap:10px;padding:0 12px;height:(\d+)px\}", bs_mob)
+    # 並び順や他の指定が増えても拾えるように、高さだけを取る。
+    # 前は gap と padding まで並びごと書いていたので、左右を 12→16px に
+    # 直した 2026-12-15 に「生成ページ=無し」になって落ちた。
+    b = re.search(r"\.nav-inner\{[^}]*?height:(\d+)px", bs_mob)
     if a and b and a.group(1) == b.group(1):
         ok("スマホのヘッダー高が index.html と生成ページで一致（%spx）" % a.group(1))
     else:
@@ -2431,6 +2444,239 @@ if _nospace(".card-title a{padding:5px 0;margin:-5px 0}") not in _nospace(_bsrc)
     ng("カード題名リンクの当たり判定を広げる規則が無い")
 else:
     ok("カード題名リンクの当たり判定が 26px（箱の高さは動かさない）")
+
+
+
+print("\n[19] 2026-12-15 スマホを uufinds に合わせた（実測して寸法を写した）")
+
+# 2026-12-15。利用者の「スマホで閲覧しにくい。uufinds のスマホ表示を
+# 徹底的に調べて適応してほしい。目標は完全コピー」に対する実測と反映。
+#
+# 12-08 の実測は配信されている CSS ファイルを読んだだけで、描画結果は
+# 測っていなかった。今回は Chrome を 390x844・iPhone の UA・touch 有効で
+# 起こし、uufinds を実際に描いて測った。uufinds は作り直されていて、
+# 12-08 のクラス名（.qcfinds-mobile-rank-tabs など）はもう無い。
+#
+#   uufinds /imageSearchList   貼り付き 上64px + 下50px、最初の商品 y=64、
+#                              1画面に出る商品 4枚、カード 169x329、
+#                              外側16px・間20px、買うボタン 44px
+#   PANDORA /catalog（前）      貼り付き 165px、最初の商品 y=217、
+#                              1画面に出る商品 2枚、カード 175.5、間13px
+#
+# ここで見るのは「元に戻らないこと」。実寸は measure_ui.mjs が測る。
+_b19 = read("build_static.py")
+_c19 = read("catalog.html")
+_i19 = read("index.html")
+_s19 = read("search.html")
+_u19 = read("catalog-ui.js")
+_t19 = read("tabbar.js") if os.path.exists("tabbar.js") else ""
+_ns = lambda t: t.replace(" ", "").replace("\t", "")
+
+# ── 19-1 下タブバーの正本が1つで、全ページに届く ───────────────────
+# 手で3ページに写すと必ずどれかが古くなる（§32.3 の失敗）。
+# markup を各ページに焼くと商品ページ 19,217枚で +4,345 バイト/枚、
+# 合計 95MB -> 178MB になる（2026-12-15 に実測）。script タグ1本で配る。
+bad = []
+if not _t19:
+    bad.append("tabbar.js が無い")
+else:
+    for need, why in (("bar.className = 'tabbar'", "下タブバーを組んでいない"),
+                      ("bt.className = 'backtop'", "「先頭へ」を組んでいない"),
+                      ("document.body.appendChild(bar)", "下タブバーを置いていない")):
+        if _ns(need) not in _ns(_t19):
+            bad.append(why)
+if """TABBAR_HTML = '<script src="/tabbar.js" defer></script>'""" not in _b19:
+    bad.append("TABBAR_HTML が tabbar.js を読む1行になっていない")
+if '"TABBAR": ("<!-- ==PANDORA:TABBAR:BEGIN==' not in _b19:
+    bad.append("TABBAR のマーカーが登録されていない")
+if _ns('if kind == "TABBAR":\n        return TABBAR_HTML') not in _ns(_b19):
+    bad.append("shared_block が TABBAR を返さない")
+if "+ TABBAR_HTML +" not in _b19:
+    bad.append("生成ページの FOOTER_HTML に下タブバーが入っていない")
+for nm, src in (("index.html", _i19), ("catalog.html", _c19), ("search.html", _s19)):
+    if '/tabbar.js' not in src:
+        bad.append(nm + " に下タブバーが無い")
+    if "PANDORA:TABBAR:BEGIN" not in src:
+        bad.append(nm + " にマーカーが無い（次の sync で消える）")
+_gen = [p for p in ("popular/index.html", "luxury/index.html") if os.path.exists(p)]
+_pp = glob.glob(os.path.join("products", "*.html"))[:1] if os.path.isdir("products") else []
+for p in _gen + _pp:
+    if '/tabbar.js' not in read(p):
+        bad.append(p + " に下タブバーが届いていない")
+# 1枚あたりの重さ。焼き戻すと 19,217枚で 80MB 増える。
+if _pp:
+    _sz = os.path.getsize(_pp[0])
+    if _sz > 6000:
+        bad.append("商品ページが %d バイト（markup を焼き戻していないか）" % _sz)
+if bad:
+    ng("下タブバー: %s" % "・".join(bad))
+else:
+    ok("下タブバーの正本は1つで、手書き3ページと生成ページに届いている")
+
+# ── 19-2 下タブバーが画面の「下」に出る ────────────────────────────
+# 生成ページの nav{position:sticky;top:0} が <nav class="tabbar"> にも当たる。
+# top と bottom と height が同時に決まると top が勝ち、下タブが画面の
+# 一番上に出てヘッダーを覆う。2026-12-15 に実測（rectTop=0）で見つけた。
+# catalog.html は nav{} の写しを持たないので、そこだけ正しく見えていた。
+# .tabbar{...} は2つある（PC 側の display:none と、スマホ側の本体）。
+# 先頭を取ると PC 側の display:none を読んでしまい、何を壊しても
+# 同じ NG が出る＝検査が実質死ぬ。中身で選ぶ。
+# （2026-12-11 に .browse で同じ踏み方をしている。）
+_tb = [d for d in re.findall(r"\.tabbar\{([^}]*)\}", _b19) if "bottom" in d or "fixed" in d]
+bad = []
+if not _tb:
+    bad.append(".tabbar の本体（画面に貼り付く側）の指定が無い")
+else:
+    d = _tb[0]
+    for need, why in (("position:fixed", "position:fixed でない"),
+                      ("top:auto", "top:auto が無い（nav{top:0} に負けて上に出る）"),
+                      ("bottom:0", "bottom:0 が無い"),
+                      ("border-bottom:0", "border-bottom:0 が無い（nav{} の下線が出る）")):
+        if need not in d:
+            bad.append(why)
+if bad:
+    ng("下タブバーの置き場所: %s" % "・".join(bad))
+else:
+    ok("下タブバーは画面の下（top:auto で nav{top:0} を打ち消している）")
+
+# ── 19-3 下タブバーの寸法が uufinds の実測どおり ───────────────────
+# view.nut-tabbar height:50px / アイコン 20x20 / ラベル 10px /
+# 中央だけ 44x44・border-radius:50%・左右 15px。
+MEAS = [
+    (r"\.tabbar\{[^}]*height:50px",            "高さ 50px"),
+    (r"\.tabbar\{[^}]*justify-content:space-around", "space-around で割り付け"),
+    (r"\.tabbar-ico\{[^}]*width:20px;height:20px", "アイコン 20x20"),
+    (r"\.tabbar-lb\{[^}]*font-size:10px",      "ラベル 10px"),
+    (r"\.tabbar-fab\{[^}]*width:44px;height:44px", "中央の丸 44x44"),
+    (r"\.tabbar-fab\{[^}]*margin:0 15px",      "中央の丸の左右 15px"),
+    (r"\.tabbar-fab\{[^}]*border-radius:50%",  "中央は丸"),
+]
+miss = [d for pat, d in MEAS if not re.search(pat, _b19)]
+if miss:
+    ng("下タブバーの寸法が実測とずれている: %s" % "・".join(miss))
+else:
+    ok("下タブバーが uufinds の実測どおり（%d 項目）" % len(MEAS))
+
+# ── 19-4 最後の行が下タブバーに隠れない ────────────────────────────
+# body に場所を空けないと、一番下のカードの購入ボタンが永久に押せない。
+if not re.search(r"body\{padding-bottom:50px\}", _b19):
+    ng("body に下タブバーぶんの余白が無い（最後の行のボタンが押せない）")
+else:
+    ok("最後の行は下タブバーに隠れない（body の下に 50px）")
+
+# ── 19-5 /catalog で画面に貼り付くのは1行だけ ──────────────────────
+# シートは下タブバー（z-index:888）より前に出さないと、下側の「並び」と
+# 「リセット」がタブバーに隠れて押せない（2026-12-15 に実測で発見）。
+cm19 = _media(_c19)
+bad = []
+if ".tabrow{display:none}" not in cm19:
+    bad.append("カテゴリの行がヘッダーに残っている")
+if "height:calc(64 " not in cm19:
+    bad.append("1行目が 64px でない")
+mo = re.search(r"\.bar-rest\.open\{([\s\S]*?)\}", cm19)
+mv = re.search(r"\.sheet-ov\.open\{([^}]*)\}", cm19)
+zb = re.search(r"z-index:(\d+)", mo.group(1)) if mo else None
+zv = re.search(r"z-index:(\d+)", mv.group(1)) if mv else None
+if not zb or int(zb.group(1)) <= 888:
+    bad.append("絞り込みシートが下タブバー（z-index:888）より後ろ")
+if not zv or int(zv.group(1)) <= 888:
+    bad.append("シートの覆いが下タブバーより後ろ")
+if bad:
+    ng("/catalog のスマホ: %s" % "・".join(bad))
+else:
+    ok("/catalog で貼り付くのはヘッダー1行だけ・シートはタブバーより前")
+
+# ── 19-6 カードが uufinds の実測どおり ─────────────────────────────
+# .ul .content 外側16px・間20px -> .li 169px、.details padding:10px 12px、
+# .name 12px/18.5px の2行=37px、買うボタン min-height:44px。
+CARD = [
+    (r"\.grid\{grid-template-columns:repeat\(2,minmax\(100px,1fr\)\);gap:20px", "間 20px"),
+    (r"#grid\{padding:0 16px\}",                     "外側 16px"),
+    (r"\.card-body\{padding:10px 12px\}",            "本文の内側 10px 12px"),
+    (r"\.card-title\{[^}]*line-height:18\.5px",      "題名の行送り 18.5px"),
+    (r"\.card-title\{[^}]*height:37px",              "題名2行の高さ 37px"),
+    (r"\.btn-buy\{height:44px",                      "購入ボタン 44px"),
+    (r"\.btn-qc\{height:44px",                       "QCボタン 44px"),
+    (r"\.wrap\{padding-left:16px;padding-right:16px\}", "生成ページの中身も左右16px"),
+]
+miss = [d for pat, d in CARD if not re.search(pat, _b19)]
+if miss:
+    ng("カードが uufinds の実測とずれている: %s" % "・".join(miss))
+else:
+    ok("カードが uufinds の実測どおり（%d 項目・169px / 間20px / ボタン44px）" % len(CARD))
+
+# ── 19-7 index.html のカテゴリ帯がヘッダーの真下 ───────────────────
+# nav を 70->64px にしたとき .cat-bar{top:70px} を置き忘れると 6px 浮く。
+mi = re.search(r"\.nav-inner\{height:calc\((\d+) ", _media(_i19))
+mc = re.search(r"\.cat-bar\{top:calc\((\d+) ", _media(_i19))
+if not mi or not mc:
+    ng("index.html のヘッダー高かカテゴリ帯の指定が読めない")
+elif mi.group(1) != mc.group(1):
+    ng("index.html のカテゴリ帯がヘッダーの真下に無い: nav=%s / cat-bar=%s"
+       % (mi.group(1), mc.group(1)))
+else:
+    ok("index.html のカテゴリ帯はヘッダーの真下（%spx）" % mi.group(1))
+
+# ── 19-8 スマホの絞り込みは「移す」だけで、PC へ戻せる ─────────────
+# DOM を動かすので、置き場所を覚えて戻せないと PC 幅へ広げたとき
+# カテゴリとモードがシートの中に取り残される。
+m = re.search(r"^function syncMobileFilters\(\)\{([\s\S]*?)^\}", _u19, re.M)
+bad = []
+if not m:
+    bad.append("syncMobileFilters が無い")
+else:
+    body = _ns(m.group(1))
+    for need, why in (("_mobHome={", "戻す場所を覚えていない"),
+                      ("insertBefore(tabrow,_mobHome.tn)", "PC へ戻すときカテゴリを戻していない"),
+                      ("insertBefore(prim,_mobHome.pn)", "PC へ戻すときモードを戻していない"),
+                      ("max-width:767.98px", "スマホ幅の判定が無い")):
+        if _ns(need) not in body:
+            bad.append(why)
+if "addEventListener('resize',syncMobileFilters)" not in _ns(_u19):
+    bad.append("幅が変わったときに呼んでいない")
+if bad:
+    ng("スマホの絞り込みの移動: %s" % "・".join(bad))
+else:
+    ok("絞り込みはスマホでシートへ移し、PC では元の位置へ戻る")
+
+# ── 19-9 下タブの中央が絞り込みを開き、件数を出す ──────────────────
+# ヘッダーの絞り込みボタンを隠したので、効いている条件の数をここに出さないと
+# 「なぜ件数が少ないのか」が画面のどこにも無くなる。
+bad = []
+if "toggleFilterSheet" not in _t19:
+    bad.append("中央の丸が絞り込みを開かない")
+if _ns("fab.classList.toggle('has-filter',n>0)") not in _ns(_u19):
+    bad.append("中央の丸に絞り込みの件数が出ない")
+if ".fab-badge" not in _b19:
+    bad.append("件数のバッジの CSS が無い")
+if bad:
+    ng("下タブの中央: %s" % "・".join(bad))
+else:
+    ok("下タブの中央が絞り込みを開き、効いている条件の数を出す")
+
+# ── 19-10 「先頭へ」が uufinds の実測どおり ────────────────────────
+# .floating-backtop__item 44x44 / border-radius:10px /
+# background:rgba(0,0,0,.45) / 親の bottom:100px。
+BT = [
+    (r"\.backtop\{[^}]*width:44px;height:44px", "44x44"),
+    (r"\.backtop\{[^}]*border-radius:10px",     "角丸 10px"),
+    (r"\.backtop\{[^}]*background:rgba\(0,0,0,\.45\)", "地 rgba(0,0,0,.45)"),
+    (r"\.backtop\{[^}]*bottom:100px",           "下から 100px"),
+]
+miss = [d for pat, d in BT if not re.search(pat, _b19)]
+if miss:
+    ng("「先頭へ」が実測とずれている: %s" % "・".join(miss))
+else:
+    ok("「先頭へ」が uufinds の実測どおり（44x44・角丸10・下100px）")
+
+# ── 19-11 下タブバーは PC では出さない ─────────────────────────────
+# uufinds も PC には下タブバーを置いていない。媒体問い合わせの外に
+# display:none が無いと、1430px でも画面の下に居座る。
+outside19 = re.sub(r"@media\([^)]*\)\{[\s\S]*?\n\}", "", _b19)
+if not re.search(r"\.tabbar\{display:none\}", outside19):
+    ng("下タブバーが PC でも出る（媒体問い合わせの外に display:none が無い）")
+else:
+    ok("下タブバーはスマホだけ（PC では display:none）")
 
 
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が

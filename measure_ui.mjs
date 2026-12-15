@@ -119,7 +119,23 @@ const PROBE = `(() => {
   const cover = stuck.reduce((m, x) => Math.max(m, x.top + x.h), 0);
   const cards = [...document.querySelectorAll('.card')].map(c => c.getBoundingClientRect());
   const fb = document.getElementById('filt-btn');
+  const fab = document.getElementById('tabbar-fab');
+  const tb = document.getElementById('tabbar');
+  const tbr = tb ? tb.getBoundingClientRect() : null;
+  const g = document.getElementById('grid') || document.querySelector('.grid');
+  const gc = g ? getComputedStyle(g) : null;
+  const c0 = document.querySelectorAll('.card')[0];
+  const c1 = document.querySelectorAll('.card')[1];
+  const r0 = c0 ? c0.getBoundingClientRect() : null;
+  const r1 = c1 ? c1.getBoundingClientRect() : null;
   return {
+    fabBtn: fab ? getComputedStyle(fab).display : 'none',
+    tabbar: tbr ? { h: +tbr.height.toFixed(1), top: +tbr.top.toFixed(1),
+                    bottom: +tbr.bottom.toFixed(1) } : null,
+    cardW: r0 ? +r0.width.toFixed(1) : null,
+    cardL: r0 ? +r0.left.toFixed(1) : null,
+    colGap: (r0 && r1 && r1.left > r0.left) ? +(r1.left - r0.right).toFixed(1) : null,
+    gridPad: gc ? gc.paddingLeft : null,
     vw: innerWidth, vh: innerHeight,
     stuck, cover: +cover.toFixed(1),
     visible: cards.filter(r => r.bottom > cover && r.top < innerHeight).length,
@@ -171,8 +187,12 @@ async function main() {
       await p.goto(base + '/catalog');
       await p.waitFor("document.querySelectorAll('#grid .card').length>0");
       const m = out.catalog390 = await p.eval(PROBE);
-      say(m.cover <= 200, '/catalog 390px の貼り付き高が 200px 以下', m.cover + 'px');
-      say(m.cover / m.vh < 0.28, '  画面に対する割合が 28% 未満',
+      /* 2026-12-15 に uufinds を実測し直した: 貼り付くのは 64px だけ。
+         PANDORA は枠線1pxを足して 65px。200px/28% は 12-11 の値で、
+         いまは素通りしてしまうので実測に合わせて締める。 */
+      say(m.cover <= 70, '/catalog 390px の貼り付き高が 70px 以下（uufinds は 64px）',
+        m.cover + 'px');
+      say(m.cover / m.vh < 0.09, '  画面に対する割合が 9% 未満',
         (m.cover / m.vh * 100).toFixed(0) + '%');
       /* 一番上では帯（畳んだ見出し 82px）が行を取ることがあるので、
          枚数の約束はスクロール中の方で見る。ここでは「最初のカードが
@@ -180,15 +200,33 @@ async function main() {
          だった（画面の 51%）。 */
       const gridTop = await p.eval(`(()=>{scrollTo(0,0);
         return +document.querySelector('#grid').getBoundingClientRect().top.toFixed(1);})()`);
-      say(gridTop > 0 && gridTop < m.vh / 3,
-        '  商品の並びが画面の上から1/3以内に始まる（直す前は 432.5px）',
+      say(gridTop > 0 && gridTop <= 70,
+        '  商品がヘッダーの真下から始まる（uufinds は y=64・直す前は 217）',
         gridTop + 'px');
       /* 枚数は既定の並びでは測らない。品質優先は毎回ランダム順（_r）で、
          畳んだ帯（見出し 82px）が一番上の画面に何本来るかが毎回変わる。
          同じ落とし穴に 2026-12-11 の午前にも落ちた（BUILD.md の
          「並び順に依存する検査」）。枚数は下の「すべて」表示で測る。 */
       say(m.overflowX <= 0, '  横にはみ出さない', m.overflowX + 'px');
-      say(m.filtBtn !== 'none', '  絞り込みボタンが出る', m.filtBtn);
+      /* 2026-12-15: ヘッダーの絞り込みボタンは出さなくなった。開く口は
+         下タブバーの中央の丸（uufinds の .nut-tabbar の中央と同じ形）。 */
+      say(m.filtBtn === 'none', '  ヘッダーの絞り込みボタンは出さない', m.filtBtn);
+      say(m.fabBtn !== 'none', '  下タブの中央から絞り込みを開ける', m.fabBtn);
+      /* 下タブバーは画面の下。生成ページでは nav{top:0} に負けて上に出ていた
+         ことがある（2026-12-15 に実測で発見）。 */
+      say(!!m.tabbar && Math.abs(m.tabbar.bottom - m.vh) < 1.5,
+        '  下タブバーが画面の下にある',
+        m.tabbar ? ('下端 ' + m.tabbar.bottom + ' / 画面 ' + m.vh) : '無し');
+      say(!!m.tabbar && Math.abs(m.tabbar.h - 50) < 1.5,
+        '  下タブバーの高さ 50px（uufinds の実測）',
+        m.tabbar ? m.tabbar.h + 'px' : '無し');
+      /* カードの寸法。uufinds は 外側16px・間20px でカード 169px。 */
+      say(m.cardL !== null && Math.abs(m.cardL - 16) < 1.5,
+        '  カードの左端が 16px（uufinds の外側余白）', m.cardL + 'px');
+      say(m.colGap !== null && Math.abs(m.colGap - 20) < 1.5,
+        '  列の間が 20px', m.colGap + 'px');
+      say(m.cardW !== null && Math.abs(m.cardW - 169) < 2,
+        '  カード幅 169px', m.cardW + 'px');
 
       /* スクロールしても貼り付き高が変わらない（header 全体が sticky だと
          ここで一気に増える） */
@@ -197,7 +235,7 @@ async function main() {
         await new Promise(r=>setTimeout(r,200));
         const m=${PROBE};o.push({y,cover:m.cover,visible:m.visible});}return o;})()`);
       const worst = Math.max(...s.map(x => x.cover));
-      say(worst <= 200, '  スクロール中もずっと 200px 以下', worst + 'px');
+      say(worst <= 70, '  スクロール中もずっと 70px 以下', worst + 'px');
       say(s.every(x => x.cover === s[0].cover),
         '  貼り付き高はどの位置でも同じ',
         JSON.stringify(s.map(x => x.cover)));
@@ -524,7 +562,11 @@ async function main() {
           .chips は overflow-x:auto だが scrollbar-width:none でつまみを
           消してあるので、1440px の PC でカテゴリ20本のうち7本（759px分）が
           画面の外に居ることに気づけなかった。 */
-    for (const [w, h, mob, label] of [[1440, 900, false, 'PC'], [390, 844, true, 'スマホ']]) {
+    /* スマホはここに入れない。2026-12-15 にカテゴリをヘッダーから出して
+       絞り込みシートの中へ移し、シートの中では折り返す（縦に開く箱の中で
+       横に送らせると指の動きがぶつかり、全部のカテゴリも見えない）ので、
+       端の薄さは PC だけの話になった。スマホ側は次の塊で別に測る。 */
+    for (const [w, h, mob, label] of [[1440, 900, false, 'PC']]) {
       const p = await open('about:blank');
       await p.viewport(w, h, mob);
       await p.goto(base + '/catalog');
@@ -554,6 +596,43 @@ async function main() {
         (r.atStart.mask || 'なし').slice(0, 40));
       say(r.atEnd.right === false, '  末尾まで送ると右端の薄さが消える', String(r.atEnd.right));
       say(r.atEnd.left === true, '  末尾では左端が薄い（戻れる）', String(r.atEnd.left));
+      p.close();
+    }
+
+    /* 7b) スマホのカテゴリは絞り込みシートの中で折り返し、全部見える。 */
+    {
+      const p = await open('about:blank');
+      await p.viewport(390, 844, true);
+      await p.goto(base + '/catalog');
+      await p.waitFor("document.querySelectorAll('#chips .chip').length>0");
+      await new Promise(r => setTimeout(r, 400));
+      const r = await p.eval(`(async()=>{
+        const el=document.getElementById('chips');
+        /* 「ヘッダーに居ない」を closest('header') で見てはいけない。
+           #bar-rest は .bar の中、つまり DOM では <header> の子孫のままで、
+           開いたときに position:fixed でシートになるだけ。実際に見るべきは
+           「閉じている間は場所を取らない」こと。 */
+        const closedH=+el.getBoundingClientRect().height.toFixed(1);
+        document.getElementById('tabbar-fab').click();
+        await new Promise(r=>setTimeout(r,350));
+        const rest=document.getElementById('bar-rest');
+        const inSheet=rest.contains(el);
+        const box=el.getBoundingClientRect();
+        const chips=[...el.querySelectorAll('.chip')];
+        const seen=chips.filter(c=>{const b=c.getBoundingClientRect();
+          return b.right<=box.right+1 && b.left>=box.left-1;}).length;
+        const zb=+getComputedStyle(rest).zIndex;
+        const zt=+getComputedStyle(document.getElementById('tabbar')).zIndex;
+        return {closedH,inSheet,n:chips.length,seen,
+                wrap:getComputedStyle(el).flexWrap,zb,zt};})()`);
+      say(r.closedH === 0, 'スマホ: 閉じている間カテゴリは場所を取らない',
+        r.closedH + 'px');
+      say(r.inSheet === true, '  絞り込みシートの中に入っている', String(r.inSheet));
+      say(r.wrap === 'wrap', '  シートの中では折り返す', r.wrap);
+      say(r.seen === r.n, '  カテゴリが全部見える（' + r.n + '本）',
+        r.seen + '/' + r.n + '本');
+      say(r.zb > r.zt, '  シートは下タブバーより前に出る',
+        'シート ' + r.zb + ' / タブ ' + r.zt);
       p.close();
     }
 

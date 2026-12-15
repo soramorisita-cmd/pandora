@@ -865,6 +865,16 @@ function syncFilterBtn(){
   const slot=document.getElementById('filt-n');
   if(slot)slot.textContent='· '+pageItems.length.toLocaleString();
   b.classList.toggle('has-filter',n>0);
+  /* スマホではヘッダーの絞り込みボタンを出していない（2026-12-15）。
+     開く口は下タブバーの中央の丸なので、効いている条件の数はそちらに出す。
+     ここを落とすと「なぜ件数が少ないのか」が画面のどこにも出なくなる。 */
+  const fab=document.getElementById('tabbar-fab');
+  if(fab){
+    let fb=fab.querySelector('.fab-badge');
+    if(!fb){fb=document.createElement('span');fb.className='fab-badge';fab.appendChild(fb);}
+    fb.textContent=n?String(n):'';
+    fab.classList.toggle('has-filter',n>0);
+  }
   b.setAttribute('aria-label',n
     ?'絞り込み '+n+' 件の条件・該当 '+pageItems.length.toLocaleString()+' 件'
     :'絞り込み・該当 '+pageItems.length.toLocaleString()+' 件');
@@ -872,15 +882,65 @@ function syncFilterBtn(){
 
 /* 開閉。引数なしで呼ぶと裏返す。false で閉じる。 */
 function toggleFilterSheet(open){
-  const b=document.getElementById('filt-btn');
   const rest=document.getElementById('bar-rest');
-  if(!b||!rest)return;
+  if(!rest)return;
+  /* 開く前に、スマホならカテゴリとモードをシートの中へ移しておく。
+     幅が変わった直後に押されても中身が揃うようにここでも呼ぶ。 */
+  syncMobileFilters();
   const next=(open===undefined)?!rest.classList.contains('open'):!!open;
   rest.classList.toggle('open',next);
   const ov=document.getElementById('sheet-ov');
   if(ov)ov.classList.toggle('open',next);
-  b.setAttribute('aria-expanded',next?'true':'false');
+  /* 開いている間は裏を動かさない。シートの中を送ると裏の一覧まで
+     一緒に流れるのを止める。
+     style の有無を見るのは、test_ui.js の DOM には documentElement.style が
+     無く、素で触ると TypeError でテストごと落ちるから（実際に落ちた）。 */
+  const de=document.documentElement;
+  if(de&&de.style)de.style.overflow=next?'hidden':'';
+  const b=document.getElementById('filt-btn');
+  if(b)b.setAttribute('aria-expanded',next?'true':'false');
+  const fab=document.getElementById('tabbar-fab');
+  if(fab)fab.setAttribute('aria-expanded',next?'true':'false');
 }
+
+/* ── スマホでは絞り込みをヘッダーから出し、シートの中へ入れる ──────────
+   2026-12-15。uufinds の一覧を 390x844 で描画して測ると、画面に貼り付くのは
+   ヘッダー64px と下タブバー50px だけで、カテゴリも並べ方も上には無い。
+   PANDORA は .top 70 + .tabrow 50 + .bar 44 = 165px が貼り付いていた。
+
+   CSS だけでは「別の親の中へ入れる」ができないので DOM を動かす。
+   動かすのはスマホ幅のときだけで、PC へ戻せば元の位置に戻す。
+   appendChild は要素そのものを運ぶので、付けてある listener は切れない
+   （chips の click は #chips 自身に付いている）。 */
+let _mobFiltMoved=false;
+function syncMobileFilters(){
+  const rest=document.getElementById('bar-rest');
+  const tabrow=document.querySelector('.tabrow');
+  const prim=document.querySelector('.bar-primary');
+  if(!rest||!tabrow||!prim)return;
+  const hint=document.getElementById('mode-hint');
+  const mob=(typeof matchMedia==='function')
+    &&matchMedia('(max-width:767.98px)').matches;
+  if(mob===_mobFiltMoved)return;
+  if(mob){
+    /* 置き場所を覚えておく。戻すときに元の兄弟の前へ入れ直す。 */
+    _mobHome={t:tabrow.parentNode,tn:tabrow.nextSibling,
+              p:prim.parentNode,pn:prim.nextSibling,
+              h:hint?hint.parentNode:null,hn:hint?hint.nextSibling:null};
+    const head=rest.querySelector('.sheet-head');
+    const at=head?head.nextSibling:rest.firstChild;
+    rest.insertBefore(tabrow,at);
+    rest.insertBefore(prim,at);
+    if(hint)rest.insertBefore(hint,at);
+    _mobFiltMoved=true;
+  }else if(_mobHome){
+    _mobHome.t.insertBefore(tabrow,_mobHome.tn);
+    _mobHome.p.insertBefore(prim,_mobHome.pn);
+    if(hint&&_mobHome.h)_mobHome.h.insertBefore(hint,_mobHome.hn);
+    _mobFiltMoved=false;
+  }
+}
+let _mobHome=null;
 
 /* ── 操作の配線 ── */
 /* ── 並べ方のモード ── */
@@ -963,7 +1023,11 @@ function wireUI(){
   /* 送っている最中・画面幅が変わったときに端の薄さを付け替える */
   const ch=document.getElementById('chips');
   if(ch&&ch.addEventListener)ch.addEventListener('scroll',markScrollers);
-  if(typeof addEventListener==='function')addEventListener('resize',markScrollers);
+  if(typeof addEventListener==='function'){
+    addEventListener('resize',markScrollers);
+    addEventListener('resize',syncMobileFilters);
+  }
+  syncMobileFilters();
   document.getElementById('chips').addEventListener('click',e=>{
     const el=e.target.closest('.chip');if(!el)return;
     const c=el.dataset.c;

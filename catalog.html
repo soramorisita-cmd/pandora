@@ -60,6 +60,49 @@ html[data-theme=dark]{color-scheme:dark;--bg:#16161d;--s1:#21212a;--s2:#1d1d24;-
 /* キーボードでの居場所。これが無いと tab で通る209要素が全部無印になる。
    outline 系は fluid_css.NO_SCALE_PROPS なので拡縮されない。 */
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:calc(3 * var(--ui-unit,1px))}
+
+/* ── スマホの下タブバー ───────────────────────────────────────────
+   2026-12-15 に uufinds のスマホを実機相当（390×844・iPhone の UA・
+   touch 有効）で描画して測った値。uufinds は一覧ページで画面に貼り付く
+   ものが「上のヘッダー64px」と「下のタブバー50px」の2つだけで、
+   絞り込みの類は一切上に置いていない。その形をそのまま採る。
+
+     view.nut-tabbar  position:fixed; height:50px; z-index:888;
+                      justify-content:space-around; background:#fff
+     .nut-tabbar-item flex:1 1 0; height:50px
+       アイコン 20×20 / ラベル font-size:10px / line-height:12px
+     中央だけ 44×44・border-radius:50%・background:#0a5ef7・影つき
+
+   PC では出さない（uufinds も PC には無い）。 */
+.tabbar{display:none}
+.backtop{display:none}
+@media(max-width:767.98px){
+  /* top:auto と border-bottom:0 を明記するのは、生成ページの
+     nav{position:sticky;top:0;border-bottom:1px solid …} が <nav class=tabbar>
+     にも当たるから。top と bottom と height が同時に決まると top が勝ち、
+     下タブが画面の一番上に出てヘッダーを覆っていた（2026-12-15 に実測で発見。
+     catalog.html は nav{} の写しを持たないので、そこだけ正しく見えていた）。 */
+  .tabbar{display:flex;position:fixed;left:0;right:0;top:auto;bottom:0;z-index:888;height:calc(50 * var(--ui-unit,1px));align-items:center;justify-content:space-around;background:var(--s1);border-top:1px solid var(--border);border-bottom:0;box-shadow:0 calc(-1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.05)}
+  .tabbar-item{flex:1 1 0;min-width:0;height:calc(50 * var(--ui-unit,1px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2 * var(--ui-unit,1px));color:var(--muted)}
+  .tabbar-item.on{color:var(--accent)}
+  .tabbar-ico{width:calc(20 * var(--ui-unit,1px));height:calc(20 * var(--ui-unit,1px));display:block;flex:0 0 auto}
+  .tabbar-lb{font-size:max(10px,calc(10 * var(--ui-unit,1px)));line-height:calc(12 * var(--ui-unit,1px));white-space:nowrap}
+  /* 中央の丸。uufinds は 44×44 で左右に 15px の余白を取っている。 */
+  .tabbar-fab{flex:0 0 auto;width:calc(44 * var(--ui-unit,1px));height:calc(44 * var(--ui-unit,1px));margin:0 calc(15 * var(--ui-unit,1px));display:flex;align-items:center;justify-content:center;border:1px solid var(--accent);border-radius:50%;background:var(--accent);color:var(--on-accent);box-shadow:0 calc(4 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px)) rgba(0,0,0,.18);cursor:pointer;font:inherit;padding:0}
+  .tabbar-fab svg{width:calc(20 * var(--ui-unit,1px));height:calc(20 * var(--ui-unit,1px));display:block}
+  /* 効いている絞り込みの数。シートを閉じていると中が見えないので、
+     ここに出さないと「なぜ件数が少ないのか」が画面のどこにも無くなる。 */
+  .tabbar-fab{position:relative}
+  .tabbar-fab .fab-badge{position:absolute;top:calc(-2 * var(--ui-unit,1px));right:calc(-2 * var(--ui-unit,1px));min-width:calc(16 * var(--ui-unit,1px));height:calc(16 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;padding:0 calc(4 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--accent);background:var(--s1);color:var(--accent);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;line-height:1}
+  .tabbar-fab .fab-badge:empty{display:none}
+  /* 最後の行がタブバーに隠れないように場所を空ける。
+     body は * より詳しいので *{padding:0} に負けない。 */
+  body{padding-bottom:calc(50 * var(--ui-unit,1px))}
+  /* 右下に浮く「先頭へ」。uufinds の .floating-backtop__item は
+     44×44・角丸10px・background:rgba(0,0,0,.45)・bottom:100px。 */
+  .backtop{display:flex;position:fixed;right:calc(10 * var(--ui-unit,1px));bottom:calc(100 * var(--ui-unit,1px));z-index:887;width:calc(44 * var(--ui-unit,1px));height:calc(44 * var(--ui-unit,1px));align-items:center;justify-content:center;border:0;border-radius:calc(10 * var(--ui-unit,1px));background:rgba(0,0,0,.45);color:#fff;font-size:max(14px,calc(18 * var(--ui-unit,1px)));line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;padding:0;font-family:inherit}
+  .backtop.on{opacity:1;pointer-events:auto}
+}
 /* ==PANDORA:TOKENS:END== */
 .theme-btn{appearance:none;font:inherit;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:1;cursor:pointer;flex:0 0 auto;padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted2)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.hnav .theme-btn{border:0;background:none;padding:calc(6 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px));font-size:max(13px,calc(13 * var(--ui-unit,1px)))}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -177,20 +220,33 @@ a{color:inherit;text-decoration:none}
 .btn-qc:hover{border-color:var(--accent)}
 .btn-qc svg{width:calc(14 * var(--ui-unit,1px));height:calc(14 * var(--ui-unit,1px));flex:0 0 auto}
 @media(max-width:767.98px){
-  .grid{grid-template-columns:repeat(2,minmax(calc(100 * var(--ui-unit,1px)),1fr));gap:calc(13 * var(--ui-unit,1px))}
-  .card{padding:0}
+  /* 2026-12-15 実測の uufinds 一覧（390×844）。CSS ファイルではなく
+     描画結果を測った値:
+       外側 16px / 列の間 20px / 行の間 20px  → カード 169px
+       .li      169×329・border-radius:15px・border:1px・overflow:hidden
+       .topImg  165×167（ほぼ正方）・object-fit:cover
+       .details padding:10px 12px・background は1段明るい面
+       .name    font-size:12px / line-height:18.5px / 2行 = 37px / 下 5px
+       価格      font-size:15px / font-weight:700
+       買うボタン min-height:44px（iOS の最小当たり判定と同じ）
+     前は 外側13 / 間13 / 本文 10px 8px 12px / 行送り18px / ボタン36px。 */
+  /* uufinds は最初の商品がヘッダーの真下 y=64 に出る。.grid の上の
+     10px（PC 用）を残すとそこに隙間ができるので、スマホでは 0 にする。 */
+  .grid{grid-template-columns:repeat(2,minmax(calc(100 * var(--ui-unit,1px)),1fr));gap:calc(20 * var(--ui-unit,1px));margin-top:0}
+  #grid{padding:0 calc(16 * var(--ui-unit,1px))}
+  .card{padding:0;overflow:hidden;border:1px solid var(--border)}
   .card-ph{aspect-ratio:1/1;height:auto}
-  .card-body{padding:calc(10 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px))}
-  .card-title{font-size:max(12px,calc(12 * var(--ui-unit,1px)));line-height:calc(18 * var(--ui-unit,1px));height:calc(36 * var(--ui-unit,1px));margin-bottom:calc(10 * var(--ui-unit,1px))}
+  .card-body{padding:calc(10 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px))}
+  .card-title{font-size:max(12px,calc(12 * var(--ui-unit,1px)));line-height:calc(18.5 * var(--ui-unit,1px));height:calc(37 * var(--ui-unit,1px));margin-bottom:calc(5 * var(--ui-unit,1px))}
   .card-price{font-size:max(14px,calc(15 * var(--ui-unit,1px)));line-height:calc(20 * var(--ui-unit,1px));height:auto}
   .card-price span,.card-price-cny{font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
   .brb{left:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
   .chb{right:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
-  /* 2列だとカードの内寸が約160pxしかない。QCの丸を詰めて購入ボタンの幅を残す */
-  #grid{padding:0 calc(13 * var(--ui-unit,1px))}
-  .btn-buy{margin-right:calc(6 * var(--ui-unit,1px));gap:calc(4 * var(--ui-unit,1px));font-size:max(13px,calc(13 * var(--ui-unit,1px)))}
+  /* 2列だとカードの内寸が約145pxしかない。QCの丸を詰めて購入ボタンの幅を残す */
+  .card-actions{margin-top:calc(8 * var(--ui-unit,1px))}
+  .btn-buy{height:calc(44 * var(--ui-unit,1px));margin-right:calc(6 * var(--ui-unit,1px));gap:calc(4 * var(--ui-unit,1px));font-size:max(13px,calc(13 * var(--ui-unit,1px)))}
   .btn-buy.oop::before{width:calc(14 * var(--ui-unit,1px));height:calc(14 * var(--ui-unit,1px))}
-  .btn-qc{padding:0 calc(9 * var(--ui-unit,1px));gap:calc(3 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
+  .btn-qc{height:calc(44 * var(--ui-unit,1px));padding:0 calc(9 * var(--ui-unit,1px));gap:calc(3 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
   .btn-qc svg{width:calc(12 * var(--ui-unit,1px));height:calc(12 * var(--ui-unit,1px))}
 }
 /* ==PANDORA:CARD:END== */
@@ -324,7 +380,12 @@ a{color:inherit;text-decoration:none}
      件数（.cnt）は入らないので絞り込みボタンの脇（#filt-n）へ移す。
      hnav の文字リンクを隠すのは index.html が ≤900px で .nav-right を
      隠しているのと同じ扱いで、「人気」だけ残す。 */
-  .top{flex-wrap:nowrap;height:calc(70 * var(--ui-unit,1px));padding:0;gap:calc(8 * var(--ui-unit,1px))}
+  /* 2026-12-15 に uufinds を描画して測り直した。
+     header.site-header-mobile は height:64px / padding:0 16px。
+     70px は 2026-12-08 に読んだ旧版（.qc-mobile-header）の値。 */
+  .top{flex-wrap:nowrap;height:calc(64 * var(--ui-unit,1px));padding:0;gap:calc(8 * var(--ui-unit,1px))}
+  /* 左右16px。#grid と揃えないとカードとヘッダーの左端が2pxずれる。 */
+  .wrap{padding:0 calc(16 * var(--ui-unit,1px))}
   .logo{flex:0 0 auto;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
   /* 680px の指定が .search{order:3;flex-basis:100%} で検索欄を次の行へ
      送っているので、order と flex を取り消して1行目に戻す。 */
@@ -334,16 +395,33 @@ a{color:inherit;text-decoration:none}
   .hnav a{display:none}
   .hnav a.hn-mob{display:inline-block;font-size:max(12px,calc(12 * var(--ui-unit,1px)));padding:calc(6 * var(--ui-unit,1px)) calc(6 * var(--ui-unit,1px))}
 
-  /* 2行目。chips は横スクロールのまま、絞り込みは右端に貼り付く。
-     高さ40px・角丸10px は uufinds の順位タブ（.qcfinds-mobile-rank-tab）の
-     実測値で、.chip のスマホ指定と同じ。 */
-  .tabrow{gap:calc(8 * var(--ui-unit,1px));padding-bottom:calc(10 * var(--ui-unit,1px))}
-  /* 右端で切れるのが「まだ続く」に見えるように薄くする。付けないと
-     絞り込みボタンの手前で文字が途中で切れて、壊れて見える。 */
-  .chips{padding-bottom:0;
-    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - calc(18 * var(--ui-unit,1px))),transparent);
-    mask-image:linear-gradient(to right,#000 calc(100% - calc(18 * var(--ui-unit,1px))),transparent)}
-  .filt-btn{display:inline-flex;align-items:center;gap:calc(5 * var(--ui-unit,1px));flex:0 0 auto;appearance:none;
+  /* ── 2026-12-15: 画面に貼り付くのを1行だけにする ──────────────
+     uufinds の一覧（/imageSearchList）を 390x844・iPhone の UA・touch 有効で
+     描画して測ったところ、貼り付くのは上のヘッダー 64px と下のタブバー 50px
+     の2つだけで、カテゴリも並べ方も上には一切置いていない。最初の商品は
+     y=64 に出る。同条件の PANDORA /catalog は
+     .top 70 + .tabrow 50 + .bar 44 = 165px が貼り付いたままで、最初の商品は
+     y=217、1画面に出る商品は 2枚（uufinds は 4枚）だった。
+
+     そこで chips（カテゴリ）・モード・帯の行は絞り込みシートの中へ移す。
+     移すのは catalog-ui.js の syncMobileFilters() で、スマホ幅のときだけ
+     DOM を動かす。PC の並びは1行も変わらない。
+     シートを開くのは下タブバーの中央の丸（#tabbar-fab）。 */
+  .tabrow{display:none}
+  .filt-btn{display:none}
+  /* シートの中に入った3つ。 */
+  .bar-rest.open .tabrow{display:flex;width:100%;margin:0;gap:0}
+  /* シートの中では横に送らせず折り返す。縦に開く箱の中で横スクロールを
+     させると指の動きがぶつかるうえ、全部のカテゴリが見えない。 */
+  .bar-rest.open .chips{flex:1 1 auto;min-width:0;flex-wrap:wrap;overflow-x:visible;
+    padding:0 0 calc(2 * var(--ui-unit,1px));-webkit-mask-image:none;mask-image:none}
+  .bar-rest.open .bar-primary{width:100%;gap:calc(8 * var(--ui-unit,1px))}
+  .bar-rest.open .mode-hint{width:100%;margin:0;padding:0}
+  .chips{padding-bottom:0}
+  /* 旧ヘッダーの絞り込みボタンの見た目。いまは出していない（上の .filt-btn
+     が display:none）。消さずに残すのは、シートを使わない分岐へ戻すときに
+     ここが正本になるから。 */
+  .filt-btn.show{display:inline-flex;align-items:center;gap:calc(5 * var(--ui-unit,1px));flex:0 0 auto;appearance:none;
     font:inherit;font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;height:calc(40 * var(--ui-unit,1px));padding:0 calc(11 * var(--ui-unit,1px));cursor:pointer;
     border:1px solid var(--border2);border-radius:calc(10 * var(--ui-unit,1px));background:var(--s1);
     color:var(--accent);white-space:nowrap}
@@ -364,15 +442,15 @@ a{color:inherit;text-decoration:none}
      分からなくなる。 */
   .filt-btn.has-filter{border-color:var(--accent);background:var(--accent-soft)}
 
-  /* 3行目はモードと 帯/すべて。ここは引き出しに入れない。 */
-  .bar{padding-bottom:calc(10 * var(--ui-unit,1px));gap:calc(8 * var(--ui-unit,1px))}
-  .bar-primary{gap:calc(8 * var(--ui-unit,1px))}
+  /* モードと 帯/すべて はシートの中へ移した（上の注記）。
+     .bar には閉じている #bar-rest しか残らないので高さ0にする。 */
+  .bar{padding:0;gap:0}
 
   /* 引き出し（下から出るシート）。position:fixed なので header の高さには
      足されない。開いている間も貼り付く高さは 1〜3行目のままになる。 */
   .bar-rest{display:none}
   .bar-rest.open{display:flex;flex-direction:column;align-items:stretch;gap:calc(12 * var(--ui-unit,1px));
-    position:fixed;left:0;right:0;bottom:0;z-index:2;max-height:78vh;overflow-y:auto;
+    position:fixed;left:0;right:0;bottom:0;z-index:2000;max-height:78vh;overflow-y:auto;
     overscroll-behavior:contain;padding:calc(16 * var(--ui-unit,1px)) calc(16 * var(--ui-unit,1px)) calc(24 * var(--ui-unit,1px));background:var(--s1);
     border-radius:calc(16 * var(--ui-unit,1px)) calc(16 * var(--ui-unit,1px)) 0 0;box-shadow:0 calc(-4 * var(--ui-unit,1px)) calc(24 * var(--ui-unit,1px)) rgba(0,0,0,.18)}
   .bar-rest.open label{justify-content:space-between;gap:calc(12 * var(--ui-unit,1px))}
@@ -382,7 +460,9 @@ a{color:inherit;text-decoration:none}
     font-size:max(14px,calc(15 * var(--ui-unit,1px)));font-weight:800;color:var(--text)}
   .sheet-x{appearance:none;font:inherit;font-size:max(14px,calc(22 * var(--ui-unit,1px)));line-height:1;border:0;background:none;
     color:var(--muted);cursor:pointer;padding:calc(4 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px))}
-  .sheet-ov.open{display:block;position:fixed;inset:0;z-index:1;background:rgba(0,0,0,.45)}
+  /* 下タブバー（z-index:888）より前に出す。前は z-index:2 で、
+     シートの下側がタブバーに隠れて「並び」と「リセット」が押せなかった。 */
+  .sheet-ov.open{display:block;position:fixed;inset:0;z-index:1999;background:rgba(0,0,0,.45)}
 }
 </style>
 </head>
@@ -565,5 +645,7 @@ async function init(){
 init();
 </script>
 <script src="/click-tracker.js" defer></script>
+<!-- ==PANDORA:TABBAR:BEGIN== 機械が書き込む。手で触らない -->
+<script src="/tabbar.js" defer></script><!-- ==PANDORA:TABBAR:END== -->
 </body>
 </html>

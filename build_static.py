@@ -69,6 +69,49 @@ _BASE_CSS_RAW = """
 /* キーボードでの居場所。これが無いと tab で通る209要素が全部無印になる。
    outline 系は fluid_css.NO_SCALE_PROPS なので拡縮されない。 */
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+/* ── スマホの下タブバー ───────────────────────────────────────────
+   2026-12-15 に uufinds のスマホを実機相当（390×844・iPhone の UA・
+   touch 有効）で描画して測った値。uufinds は一覧ページで画面に貼り付く
+   ものが「上のヘッダー64px」と「下のタブバー50px」の2つだけで、
+   絞り込みの類は一切上に置いていない。その形をそのまま採る。
+
+     view.nut-tabbar  position:fixed; height:50px; z-index:888;
+                      justify-content:space-around; background:#fff
+     .nut-tabbar-item flex:1 1 0; height:50px
+       アイコン 20×20 / ラベル font-size:10px / line-height:12px
+     中央だけ 44×44・border-radius:50%・background:#0a5ef7・影つき
+
+   PC では出さない（uufinds も PC には無い）。 */
+.tabbar{display:none}
+.backtop{display:none}
+@media(max-width:767.98px){
+  /* top:auto と border-bottom:0 を明記するのは、生成ページの
+     nav{position:sticky;top:0;border-bottom:1px solid …} が <nav class=tabbar>
+     にも当たるから。top と bottom と height が同時に決まると top が勝ち、
+     下タブが画面の一番上に出てヘッダーを覆っていた（2026-12-15 に実測で発見。
+     catalog.html は nav{} の写しを持たないので、そこだけ正しく見えていた）。 */
+  .tabbar{display:flex;position:fixed;left:0;right:0;top:auto;bottom:0;z-index:888;height:50px;align-items:center;justify-content:space-around;background:var(--s1);border-top:1px solid var(--border);border-bottom:0;box-shadow:0 -1px 8px rgba(0,0,0,.05)}
+  .tabbar-item{flex:1 1 0;min-width:0;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted)}
+  .tabbar-item.on{color:var(--accent)}
+  .tabbar-ico{width:20px;height:20px;display:block;flex:0 0 auto}
+  .tabbar-lb{font-size:10px;line-height:12px;white-space:nowrap}
+  /* 中央の丸。uufinds は 44×44 で左右に 15px の余白を取っている。 */
+  .tabbar-fab{flex:0 0 auto;width:44px;height:44px;margin:0 15px;display:flex;align-items:center;justify-content:center;border:1px solid var(--accent);border-radius:50%;background:var(--accent);color:var(--on-accent);box-shadow:0 4px 12px rgba(0,0,0,.18);cursor:pointer;font:inherit;padding:0}
+  .tabbar-fab svg{width:20px;height:20px;display:block}
+  /* 効いている絞り込みの数。シートを閉じていると中が見えないので、
+     ここに出さないと「なぜ件数が少ないのか」が画面のどこにも無くなる。 */
+  .tabbar-fab{position:relative}
+  .tabbar-fab .fab-badge{position:absolute;top:-2px;right:-2px;min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;border-radius:999px;border:1px solid var(--accent);background:var(--s1);color:var(--accent);font-size:10px;font-weight:800;line-height:1}
+  .tabbar-fab .fab-badge:empty{display:none}
+  /* 最後の行がタブバーに隠れないように場所を空ける。
+     body は * より詳しいので *{padding:0} に負けない。 */
+  body{padding-bottom:50px}
+  /* 右下に浮く「先頭へ」。uufinds の .floating-backtop__item は
+     44×44・角丸10px・background:rgba(0,0,0,.45)・bottom:100px。 */
+  .backtop{display:flex;position:fixed;right:10px;bottom:100px;z-index:887;width:44px;height:44px;align-items:center;justify-content:center;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#fff;font-size:18px;line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;padding:0;font-family:inherit}
+  .backtop.on{opacity:1;pointer-events:auto}
+}
 """
 
 _SHARED_CSS_RAW = """
@@ -102,9 +145,16 @@ footer a{color:var(--accent)}
      （QcFindsMobileHeader の .qc-mobile-header）。index.html の .nav-inner と
      同じ値にしてある。ずれると index 側の .cat-bar が nav の下に潜る。
      朝に書いた 66px は calc(100vh - 66px) からの推定だった。 */
-  .nav-inner{gap:10px;padding:0 12px;height:70px}
+  /* 2026-12-15 に測り直した。uufinds の header.site-header-mobile は
+     height:64px / padding:0 16px / align-items:center。70px は 12-08 に
+     読んだ古い版（.qc-mobile-header）の値で、作り直された今は 64px。 */
+  .nav-inner{gap:10px;padding:0 16px;height:64px}
   .nav-logo{font-size:18px}
   .nav-link{font-size:13px;padding:0 11px;height:40px}
+  /* 中身の左右も 16px に揃える。uufinds のスマホは本文が一律 16px 内寄せで、
+     #grid（0 16px）だけ直しても生成ページの .grid は .wrap の 14px のままで、
+     カードが 171px になって一覧とズレていた。 */
+  .wrap{padding-left:16px;padding-right:16px}
 }
 """
 
@@ -125,7 +175,19 @@ NAV_HTML = f"""\
   </div>
 </nav>"""
 
-FOOTER_HTML = f'<footer>PANDORA &nbsp;·&nbsp; <a href="{OOPBUY_HOME}" target="_blank" rel="noopener">Oopbuy で購入</a></footer>\n<script src="/click-tracker.js" defer></script>'
+# 下タブバーと「先頭へ」。全ページに入るのはこの一行だけで、
+# 中身（markup と配線）の正本は tabbar.js、見た目の正本は _BASE_CSS_RAW。
+# 生成ページには FOOTER_HTML 経由で、手書き3ページには
+# ==PANDORA:TABBAR:== のマーカー間に sync_shared_css() が書き込む。
+#
+# markup と script を各ページに焼くと、商品ページ 19,217枚で1枚あたり
+# 4,345 バイト増え、合計が 95MB -> 178MB になった（2026-12-15 に実測）。
+# <script src> なら 44 バイトで済む。
+TABBAR_HTML = '<script src="/tabbar.js" defer></script>'
+
+FOOTER_HTML = (f'<footer>PANDORA &nbsp;·&nbsp; <a href="{OOPBUY_HOME}" target="_blank"'
+               f' rel="noopener">Oopbuy で購入</a></footer>\n'
+               + TABBAR_HTML + '\n<script src="/click-tracker.js" defer></script>')
 
 CAT_JA = {
     "Other": "その他",
@@ -367,20 +429,33 @@ a{color:inherit;text-decoration:none}
 .btn-qc:hover{border-color:var(--accent)}
 .btn-qc svg{width:14px;height:14px;flex:0 0 auto}
 @media(max-width:767.98px){
-  .grid{grid-template-columns:repeat(2,minmax(100px,1fr));gap:13px}
-  .card{padding:0}
+  /* 2026-12-15 実測の uufinds 一覧（390×844）。CSS ファイルではなく
+     描画結果を測った値:
+       外側 16px / 列の間 20px / 行の間 20px  → カード 169px
+       .li      169×329・border-radius:15px・border:1px・overflow:hidden
+       .topImg  165×167（ほぼ正方）・object-fit:cover
+       .details padding:10px 12px・background は1段明るい面
+       .name    font-size:12px / line-height:18.5px / 2行 = 37px / 下 5px
+       価格      font-size:15px / font-weight:700
+       買うボタン min-height:44px（iOS の最小当たり判定と同じ）
+     前は 外側13 / 間13 / 本文 10px 8px 12px / 行送り18px / ボタン36px。 */
+  /* uufinds は最初の商品がヘッダーの真下 y=64 に出る。.grid の上の
+     10px（PC 用）を残すとそこに隙間ができるので、スマホでは 0 にする。 */
+  .grid{grid-template-columns:repeat(2,minmax(100px,1fr));gap:20px;margin-top:0}
+  #grid{padding:0 16px}
+  .card{padding:0;overflow:hidden;border:1px solid var(--border)}
   .card-ph{aspect-ratio:1/1;height:auto}
-  .card-body{padding:10px 8px 12px}
-  .card-title{font-size:12px;line-height:18px;height:36px;margin-bottom:10px}
+  .card-body{padding:10px 12px}
+  .card-title{font-size:12px;line-height:18.5px;height:37px;margin-bottom:5px}
   .card-price{font-size:15px;line-height:20px;height:auto}
   .card-price span,.card-price-cny{font-size:12px}
   .brb{left:8px;top:8px}
   .chb{right:8px;top:8px}
-  /* 2列だとカードの内寸が約160pxしかない。QCの丸を詰めて購入ボタンの幅を残す */
-  #grid{padding:0 13px}
-  .btn-buy{margin-right:6px;gap:4px;font-size:13px}
+  /* 2列だとカードの内寸が約145pxしかない。QCの丸を詰めて購入ボタンの幅を残す */
+  .card-actions{margin-top:8px}
+  .btn-buy{height:44px;margin-right:6px;gap:4px;font-size:13px}
   .btn-buy.oop::before{width:14px;height:14px}
-  .btn-qc{padding:0 9px;gap:3px;font-size:12px}
+  .btn-qc{height:44px;padding:0 9px;gap:3px;font-size:12px}
   .btn-qc svg{width:12px;height:12px}
 }
 """)
@@ -395,6 +470,9 @@ MARK = {
                "/* ==PANDORA:CARD:END== */"),
     "BAND":   ("/* ==PANDORA:BAND:BEGIN== 機械が書き込む。手で触らない */",
                "/* ==PANDORA:BAND:END== */"),
+    # これだけ CSS ではなく HTML。手書き3ページの </body> の手前に置く。
+    "TABBAR": ("<!-- ==PANDORA:TABBAR:BEGIN== 機械が書き込む。手で触らない -->",
+               "<!-- ==PANDORA:TABBAR:END== -->"),
 }
 # どの手書きページにどのマーカーを置くか。
 # search.html は商品IDを引く単体ツールでカードのグリッドを持たない（§32.6）ので
@@ -475,9 +553,9 @@ def band_css():
 
 # 「対象外と決めたファイルは対象リストに入れない」— §31.4 のやらかしの教訓。
 HANDWRITTEN = {
-    "catalog.html": ["TOKENS", "CARD", "BAND"],
-    "index.html":   ["TOKENS", "CARD", "BAND"],
-    "search.html":  ["TOKENS"],
+    "catalog.html": ["TOKENS", "CARD", "BAND", "TABBAR"],
+    "index.html":   ["TOKENS", "CARD", "BAND", "TABBAR"],
+    "search.html":  ["TOKENS", "TABBAR"],
 }
 
 def shared_block(kind):
@@ -486,6 +564,8 @@ def shared_block(kind):
         return UI_UNIT_CSS + TOKENS_CSS + fluidize(_BASE_CSS_RAW)
     if kind == "BAND":
         return band_css()
+    if kind == "TABBAR":
+        return TABBAR_HTML
     return card_css()
 
 def sync_shared_css():
