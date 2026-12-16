@@ -136,6 +136,14 @@ nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px sol
 .hero-title{font-size:clamp(max(14px,calc(36 * var(--ui-unit,1px))),6.5vw,max(14px,calc(64 * var(--ui-unit,1px))));font-weight:800;letter-spacing:-.025em;line-height:1.05;color:var(--text);margin-bottom:calc(12 * var(--ui-unit,1px))}
 .hero-title span{color:var(--accent-dark)}
 .hero-sub{font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);line-height:1.8}
+/* 2026-12-16: 帯・近道の丸・横レールはスマホのホームだけのもの。
+   PC の 1430px の並びは 12-15 と同じまま変えない */
+.hb,.hq,#home-rails,.hero-search-ico{display:none}
+/* .hq は <nav> なので nav{position:sticky;top:0;z-index:200;background;
+   border-bottom;box-shadow} がそのまま当たり、近道の丸が帯になって
+   スクロールで画面の上に貼り付く。2026-12-15 に .tabbar で踏んだのと
+   同じ罠（あのときは top が bottom に勝った）。ここで打ち消す。 */
+nav.hq{position:static;top:auto;z-index:auto;background:none;border-bottom:0;box-shadow:none}
 /* ── CATEGORY TAB BAR ── */
 .cat-bar{position:sticky;top:calc(58 * var(--ui-unit,1px));z-index:150;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 calc(1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.04)}
 .cat-bar-inner{display:flex;gap:calc(7 * var(--ui-unit,1px));overflow-x:auto;padding:calc(10 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));scrollbar-width:none;max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto}
@@ -552,6 +560,84 @@ footer a{color:var(--accent-dark);text-decoration:none}
      位置は違うが寸法を合わせる。枠の内側余白 4u×2 + 中身 30u = 38u。 */
   #hero-search{height:calc(30 * var(--ui-unit,1px));padding:0 calc(12 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
   .hero-search-btn{height:calc(30 * var(--ui-unit,1px));padding:0 calc(16 * var(--ui-unit,1px))}
+
+  /* ── 2026-12-16 スマホのホームを uufinds のホーム（/qcfinds）に合わせた ──
+     390x844 で描画して測った値。uufinds のホームは
+       hero : h1 36/40 → 検索の丸 64 → 帯 320x178 → 近道の丸 80x88
+       feed : 「見出し ›」＋「すべて見る」＋ 横レール（154x222）を 48px おき
+     という積み方で、**絞り込みが1つも無い**。PANDORA も同じにして、
+     絞り込みは /catalog（下タブ中央の丸が開くシート）に任せる。
+     縦の間隔は全部 48px、左右の外側は全部 16px。 */
+  .hero{padding:calc(24 * var(--ui-unit,1px)) calc(16 * var(--ui-unit,1px)) 0;text-align:left}
+  .hero-eye,.hero-sub,.hero-cta,.hero-search-hint{display:none}
+  .hero-title{font-size:max(14px,calc(36 * var(--ui-unit,1px)));line-height:calc(40 * var(--ui-unit,1px));letter-spacing:calc(-0.5 * var(--ui-unit,1px));margin:0}
+  .hero-search-wrap{max-width:none;margin:calc(24 * var(--ui-unit,1px)) 0 0}
+  /* uufinds の検索は 358x64・角丸40・枠1px・左の内側余白19・アイコンとの間12。
+     右の口は向こうはカメラ、こちらは「検索」ボタン（貼られたリンクを
+     Oopbuy に変換して開く本来の働きがあるので置き換えない）。 */
+  .hero-search-bar{height:calc(64 * var(--ui-unit,1px));border-radius:calc(40 * var(--ui-unit,1px));padding:0 calc(8 * var(--ui-unit,1px)) 0 calc(19 * var(--ui-unit,1px));box-shadow:none;gap:calc(12 * var(--ui-unit,1px))}
+  .hero-search-ico{display:block;width:calc(20 * var(--ui-unit,1px));height:calc(20 * var(--ui-unit,1px));flex:0 0 auto;color:var(--muted)}
+  #hero-search{height:calc(62 * var(--ui-unit,1px));padding:0;font-size:max(14px,calc(16 * var(--ui-unit,1px)))}
+  .hero-search-btn{height:calc(48 * var(--ui-unit,1px));padding:0 calc(18 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
+
+  /* 帯。uufinds は 320x178・角丸32・間16 で、次の1枚が 38px 覗く */
+  .hb{display:flex;gap:calc(16 * var(--ui-unit,1px));margin:calc(48 * var(--ui-unit,1px)) calc(-16 * var(--ui-unit,1px)) 0;padding:0 calc(16 * var(--ui-unit,1px));overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory}
+  .hb::-webkit-scrollbar{display:none}
+  .hb-card{flex:0 0 calc(320 * var(--ui-unit,1px));height:calc(178 * var(--ui-unit,1px));border-radius:calc(32 * var(--ui-unit,1px));scroll-snap-align:center;display:flex;flex-direction:column;justify-content:center;gap:calc(8 * var(--ui-unit,1px));padding:0 calc(24 * var(--ui-unit,1px));color:#fff;text-decoration:none}
+  .hb-card b{font-size:max(14px,calc(22 * var(--ui-unit,1px)));line-height:calc(30 * var(--ui-unit,1px));font-weight:800}
+  .hb-card span{font-size:max(13px,calc(13 * var(--ui-unit,1px)));line-height:calc(18 * var(--ui-unit,1px));opacity:.92}
+  .hb-1{background:linear-gradient(135deg,#ff7e5f,#feb47b)}
+  .hb-2{background:linear-gradient(135deg,var(--accent),var(--accent-dark))}
+
+  /* 近道の丸。uufinds は 80x88・丸60・アイコン40・字14/20・space-between。
+     向こうは丸が絵の一部なので、こちらは枠と地で描く */
+  .hq{display:flex;justify-content:space-between;margin:calc(48 * var(--ui-unit,1px)) 0 0}
+  .hq-i{width:calc(80 * var(--ui-unit,1px));height:calc(88 * var(--ui-unit,1px));display:flex;flex-direction:column;align-items:center;gap:calc(8 * var(--ui-unit,1px));color:var(--text);text-decoration:none;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:calc(20 * var(--ui-unit,1px))}
+  .hq-ico{width:calc(60 * var(--ui-unit,1px));height:calc(60 * var(--ui-unit,1px));flex:0 0 auto;border:1px solid var(--border);border-radius:50%;background:var(--s1);display:grid;place-items:center;color:var(--accent)}
+  .hq-ico svg{width:calc(28 * var(--ui-unit,1px));height:calc(28 * var(--ui-unit,1px));display:block}
+  .hq-lb{white-space:nowrap}
+
+  /* レール。見出し 20/28 ＋ 矢印20、「すべて見る」14/500、外側16・間16 */
+  #home-rails{display:block}
+  .rail{margin:calc(48 * var(--ui-unit,1px)) 0 0}
+  .rail-head{display:flex;align-items:center;justify-content:space-between;gap:calc(12 * var(--ui-unit,1px));margin:0 calc(16 * var(--ui-unit,1px)) calc(24 * var(--ui-unit,1px))}
+  .rail-h2{display:flex;align-items:center;gap:calc(8 * var(--ui-unit,1px));min-width:0;margin:0;font-size:max(14px,calc(20 * var(--ui-unit,1px)));font-weight:400;line-height:calc(28 * var(--ui-unit,1px))}
+  .rail-h2 a{color:var(--text);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rail-h2 svg{width:calc(20 * var(--ui-unit,1px));height:calc(20 * var(--ui-unit,1px));flex:0 0 auto;color:var(--muted)}
+  .rail-all{flex:0 0 auto;color:var(--muted);text-decoration:none;font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:500;line-height:calc(20 * var(--ui-unit,1px))}
+  /* 中身は近づいてから作る（home-rails.js）。先に高さを取っておかないと
+     入った瞬間に下が押し下げられて、指で送っている場所がずれる。 */
+  .rail-track{display:flex;gap:calc(16 * var(--ui-unit,1px));padding:0 calc(16 * var(--ui-unit,1px));overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;min-height:calc(222 * var(--ui-unit,1px))}
+  .rail-b .rail-track{min-height:calc(293 * var(--ui-unit,1px))}
+  .rail-track::-webkit-scrollbar{display:none}
+
+  /* 1枚 154x222 = 画像154 + 8 + 題名20 + 価格20 + 下の行20。
+     uufinds の下の行はセラー名。PANDORA は 12-15 に「セラー名は買い手に
+     意味を持たない」として絞り込みから畳んだので、ブランドを出す。 */
+  .rcard{flex:0 0 calc(154 * var(--ui-unit,1px));width:calc(154 * var(--ui-unit,1px));display:flex;flex-direction:column;color:var(--text);text-decoration:none}
+  .rcard-ph{width:calc(154 * var(--ui-unit,1px));height:calc(154 * var(--ui-unit,1px));flex:0 0 auto;margin-bottom:calc(8 * var(--ui-unit,1px));border-radius:calc(20 * var(--ui-unit,1px));overflow:hidden;background:var(--s2);display:grid;place-items:center}
+  .rcard-ph img{width:100%;height:100%;object-fit:cover;display:block}
+  .rcard-ph-na::after{content:"NO IMAGE";font-size:max(11px,calc(11 * var(--ui-unit,1px)));color:var(--muted)}
+  .rcard-name,.rcard-sub,.rcard-price{height:calc(20 * var(--ui-unit,1px));line-height:calc(20 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));overflow:hidden;white-space:nowrap}
+  .rcard-name,.rcard-sub{text-overflow:ellipsis}
+  .rcard-sub{color:var(--muted)}
+  .rcard-price{display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px))}
+  .rcard-price b{font-weight:500}
+  .rcard-price i{font-style:normal;color:var(--muted)}
+  .rcard-price .rcard-na{color:var(--muted);font-weight:400}
+  .rcard-qcico{width:calc(16 * var(--ui-unit,1px));height:calc(16 * var(--ui-unit,1px));flex:0 0 auto;color:var(--muted)}
+
+  /* ブランドの帯（uufinds の Trending Sellers は 240x293・角丸32） */
+  .bcard{flex:0 0 calc(240 * var(--ui-unit,1px));width:calc(240 * var(--ui-unit,1px));height:calc(293 * var(--ui-unit,1px));position:relative;display:block;border-radius:calc(32 * var(--ui-unit,1px));overflow:hidden;background:var(--s2);text-decoration:none}
+  .bcard img{width:100%;height:100%;object-fit:cover;display:block}
+  .bcard-info{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;gap:calc(2 * var(--ui-unit,1px));padding:calc(16 * var(--ui-unit,1px));color:#fff;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.74))}
+  .bcard-info b{font-size:max(14px,calc(18 * var(--ui-unit,1px)));line-height:calc(24 * var(--ui-unit,1px));font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bcard-info span{font-size:max(13px,calc(13 * var(--ui-unit,1px)));line-height:calc(18 * var(--ui-unit,1px));opacity:.88}
+
+  /* 絞り込みと平らな一覧はスマホでは畳む。uufinds のホームにも無く、
+     同じことは /catalog（下タブ中央の丸）がする。DOM には残すので
+     #se も #chips も catalog-ui.js の探すものは全部ある。 */
+  .browse,#grid,#load-more-wrap{display:none}
 }
 </style>
 </head>
@@ -578,11 +664,12 @@ footer a{color:var(--accent-dark);text-decoration:none}
        ・残り2つは真上の hero-sub と同じ文言で、「QC写真あり」は二重
        ・区切りの点は配色が --border2 で、背景との差が 1.45:1 しか無い
        消すと商品が約60px 上がる。件数は右上のナビに出ている。 -->
-  <div style="text-align:center;margin-top:16px">
+  <div class="hero-cta" style="text-align:center;margin-top:16px">
     <a href="/popular/" style="display:inline-block;background:linear-gradient(135deg,#ff7e5f,#feb47b);color:#fff;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:1px;padding:10px 22px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(255,126,95,.35);transition:transform .15s,box-shadow .15s">🔥 人気商品ランキング TOP100 を見る →</a>
   </div>
   <div class="hero-search-wrap">
     <div class="hero-search-bar">
+      <svg class="hero-search-ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>
       <input id="hero-search" type="text" autocomplete="off"
         placeholder="商品名 または Weidian / Taobao / 1688 のリンクを貼り付け..."
         oninput="onHeroInput(this.value)"
@@ -594,9 +681,33 @@ footer a{color:var(--accent-dark);text-decoration:none}
     </div>
     <p class="hero-search-hint" id="hero-hint">商品名で絞り込み、または Weidian / Taobao のリンクを貼ると → Oopbuyリンクに変換してジャンプ</p>
   </div>
+  <!-- 2026-12-16: uufinds のホーム（/qcfinds）を 390x844 で描画して測り、同じ形にした。
+       向こうは 320x178・角丸32 の帯が横に送れて次が 38px 覗く swiper。
+       絵は持っていないので PANDORA の持ち物（ランキングと変換ツール）を
+       同じ寸法の札にする。uufinds の画像は取り込まない。 -->
+  <div class="hb" aria-label="お知らせ">
+    <a class="hb-card hb-1" href="/popular/">
+      <b>人気商品ランキング TOP100</b>
+      <span>いま動いている商品だけを順番に</span>
+    </a>
+    <a class="hb-card hb-2" href="/converter">
+      <b>リンクを Oopbuy に変換</b>
+      <span>Weidian / Taobao / 1688 を貼るだけ</span>
+    </a>
+  </div>
+  <!-- uufinds の .mobile-hero__shortcuts。実測 80x88・丸60・アイコン40・字14/20・
+       並びは space-between。中の丸は向こうでは絵の一部だが、こちらは CSS で描く -->
+  <nav class="hq" aria-label="近道">
+    <a class="hq-i" href="/popular/"><span class="hq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span><span class="hq-lb">人気</span></a>
+    <a class="hq-i" href="/catalog?new=1"><span class="hq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l1.9 4.9 4.9 1.9-4.9 1.9-1.9 4.9-1.9-4.9L5.2 10l4.9-1.9z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span><span class="hq-lb">新着</span></a>
+    <a class="hq-i" href="/luxury/"><span class="hq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.4 1.4 0 0 1 0 .8z"/><path d="M7.6 7.6h.01"/></svg></span><span class="hq-lb">ブランド</span></a>
+    <a class="hq-i" href="/tools"><span class="hq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3.5a5 5 0 0 1-6.6 6.6L5.2 19.3a2 2 0 0 1-2.8-2.8l9.2-9.2A5 5 0 0 1 18.2 1z"/></svg></span><span class="hq-lb">ツール</span></a>
+  </nav>
 </div>
 <div id="loading"><div class="spinner"></div><p>読み込み中...</p></div>
 <div id="app" style="display:none">
+  <!-- スマホのホームの本体。/home-rails.js が中を組む（PC では出さない） -->
+  <div id="home-rails"></div>
   <!-- カテゴリタブバー (uufinds style) -->
   <!-- 絞り込み（uufinds と同じ chips + 1行バー） -->
   <div class="browse">
@@ -899,6 +1010,7 @@ a{color:inherit;text-decoration:none}
 </footer>
 <script src="/oopbuy-link.js"></script>
 <script src="/catalog-ui.js"></script>
+<script src="/home-rails.js"></script>
 <script>
 /* トップページ 固有の処理。絞り込みUIの共有部分は /catalog-ui.js */
 /* 一覧の先頭に固定する商品。/catalog-ui.js の pinFirst() から呼ばれる。
@@ -962,6 +1074,8 @@ async function init(){
     allCats=[...CAT_ORDER.filter(c=>types.has(c)),
              ...[...types].filter(c=>!CAT_ORDER.includes(c)).sort()];
     buildChips();buildBrandSel();buildSellerSel();wireUI();applyFilters();
+    /* スマホのホームは uufinds と同じ横レール。PC では何もしない */
+    if(typeof buildHomeRails==='function')buildHomeRails(ALL);
     document.getElementById('loading').style.display='none';
     document.getElementById('app').style.display='block';
   }catch(e){

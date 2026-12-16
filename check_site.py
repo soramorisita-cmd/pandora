@@ -2679,6 +2679,203 @@ else:
     ok("下タブバーはスマホだけ（PC では display:none）")
 
 
+print("\n[20] 2026-12-16 スマホのホームを uufinds のホームに合わせた")
+
+# 2026-12-16。利用者の「スマホのホーム画面を完全再現してほしい」。
+# 12-15 は一覧（/catalog）だけを写し、ホームは「uufinds も最初の商品が
+# y=718 で PANDORA の 730 とほぼ同じ」という理由で触っていなかった。
+# 深さが同じでも**中身の作りが違う**ことを見落としていた。
+#
+# uufinds /qcfinds を 390x844・iPhone の UA・touch 有効で描いて測った値:
+#   hero : h1 36/40（2行80px）→ 検索の丸 358x64・角丸40 → 帯 320x178・
+#          角丸32（次が38px覗く）→ 近道の丸 80x88（丸60・字14/20）
+#   feed : 「見出し20/400 ›」＋「すべて見る14/500」＋ 横レール
+#          （カード154x222・画像154角丸20・間16・外側16）を 48px おき
+#   ページ全体 5,130px（6.1画面）。絞り込みは1つも無い。
+#   PANDORA（前）: hero 419px（h1が46.8pxで「入れ/る」と割れていた）→
+#          絞り込み一式 243px → 平らなグリッド。全体 11,136px（13.2画面）。
+#
+# ここで見るのは「元に戻らないこと」。実寸は measure_ui.mjs が測る。
+_h20 = read("home-rails.js") if os.path.exists("home-rails.js") else ""
+_i20 = read("index.html")
+_hd20 = read("_headers") if os.path.exists("_headers") else ""
+
+# ── 20-1 正本が1つで、ホームに届く ────────────────────────────────
+# レールは 13本 x 20枚 = 260枚。markup を index.html に焼くと手で直せなく
+# なるうえ、12-15 に下タブバーで踏んだ「各ページに焼いて 95MB -> 178MB」と
+# 同じ筋の間違いになる。組み立てはこのファイル1本に置く。
+bad = []
+if not _h20:
+    bad.append("home-rails.js が無い")
+else:
+    for need, why in (("function buildHomeRails", "レールを組む関数が無い"),
+                      ("window.buildHomeRails = buildHomeRails",
+                       "buildHomeRails を外へ出していない"),
+                      ("function railCard", "商品の札を組んでいない"),
+                      ("function brandCard", "ブランドの札を組んでいない")):
+        if _ns(need) not in _ns(_h20):
+            bad.append(why)
+if '<script src="/home-rails.js"></script>' not in _i20:
+    bad.append("index.html が home-rails.js を読んでいない")
+if _ns("if(typeof buildHomeRails==='function')buildHomeRails(ALL);") not in _ns(_i20):
+    bad.append("index.html が buildHomeRails を呼んでいない")
+if 'id="home-rails"' not in _i20:
+    bad.append("レールの置き場所 #home-rails が無い")
+# markup を焼き戻していないこと。CSS に .rcard が出るのは正しいが、
+# class="rcard" という markup が index.html に出たら焼き戻している。
+if 'class="rcard"' in _i20 or "class='rcard'" in _i20:
+    bad.append("レールの markup が index.html に焼かれている")
+if "/home-rails.js" not in _hd20:
+    bad.append("_headers に home-rails.js の no-cache が無い")
+if bad:
+    ng("ホームのレール: %s" % "・".join(bad))
+else:
+    ok("ホームのレールの正本は home-rails.js 1本で、index.html から届いている")
+
+# ── 20-2 近道の丸が <nav> の貼り付きを打ち消している ──────────────
+# .hq は <nav> なので nav{position:sticky;top:0;z-index:200;background;
+# border-bottom;box-shadow} がそのまま当たる。打ち消さないと近道の丸が
+# 帯になって画面の上に貼り付く。2026-12-15 に .tabbar で踏んだのと同じ罠
+# （あのときは top が bottom に勝って下タブが画面の一番上に出た）。
+bad = []
+_m = re.search(r"nav\.hq\{([^}]*)\}", _i20)
+if not _m:
+    bad.append("nav.hq の打ち消しが無い")
+else:
+    body = _ns(_m.group(1))
+    for need, why in (("position:static", "position を静に戻していない"),
+                      ("background:none", "地を消していない"),
+                      ("border-bottom:0", "下の線を消していない"),
+                      ("box-shadow:none", "影を消していない")):
+        if need not in body:
+            bad.append(why)
+if bad:
+    ng("近道の丸が nav の貼り付きを拾う: %s" % "・".join(bad))
+else:
+    ok("近道の丸は nav{position:sticky} を打ち消している")
+
+# ── 20-3 uufinds を実測した寸法がそのまま入っている ────────────────
+# 数字を変えると「完全再現」でなくなる。出どころは BUILD.md の
+# 「2026-12-16 スマホのホームを uufinds に合わせた」。
+bad = []
+_n20 = _ns(_i20)
+for need, why in (
+    ("font-size:max(14px,calc(36 * var(--ui-unit,1px)));line-height:calc(40 * var(--ui-unit,1px))",
+     "h1 36/40"),
+    (".hero-search-bar{height:calc(64 * var(--ui-unit,1px));border-radius:calc(40 * var(--ui-unit,1px))",
+     "検索の丸 64・角丸40"),
+    (".hb-card{flex:0 0 calc(320 * var(--ui-unit,1px));height:calc(178 * var(--ui-unit,1px));border-radius:calc(32 * var(--ui-unit,1px))",
+     "帯 320x178・角丸32"),
+    (".hq-i{width:calc(80 * var(--ui-unit,1px));height:calc(88 * var(--ui-unit,1px))",
+     "近道 80x88"),
+    (".hq-ico{width:calc(60 * var(--ui-unit,1px));height:calc(60 * var(--ui-unit,1px))",
+     "近道の丸 60"),
+    (".rail{margin:calc(48 * var(--ui-unit,1px)) 0 0}", "節の間 48"),
+    ("font-size:max(14px,calc(20 * var(--ui-unit,1px)));font-weight:400;line-height:calc(28 * var(--ui-unit,1px))",
+     "見出し 20/400/28"),
+    (".rail-track{display:flex;gap:calc(16 * var(--ui-unit,1px));padding:0 calc(16 * var(--ui-unit,1px))",
+     "レールの間16・外側16"),
+    (".rcard{flex:0 0 calc(154 * var(--ui-unit,1px));width:calc(154 * var(--ui-unit,1px))",
+     "カード幅 154"),
+    (".rcard-ph{width:calc(154 * var(--ui-unit,1px));height:calc(154 * var(--ui-unit,1px))",
+     "画像 154x154"),
+    ("margin-bottom:calc(8 * var(--ui-unit,1px));border-radius:calc(20 * var(--ui-unit,1px))",
+     "画像の下8・角丸20"),
+    (".bcard{flex:0 0 calc(240 * var(--ui-unit,1px));width:calc(240 * var(--ui-unit,1px));height:calc(293 * var(--ui-unit,1px))",
+     "ブランドの札 240x293"),
+):
+    if _ns(need) not in _n20:
+        bad.append(why)
+if bad:
+    ng("ホームの寸法が uufinds の実測と違う: %s" % "・".join(bad))
+else:
+    ok("ホームの寸法は uufinds の実測どおり（h1 36/40・検索64・帯320x178・丸60・カード154x222）")
+
+# ── 20-4 ホームからは絞り込みと平らな一覧を畳む（DOM には残す） ────
+# uufinds のホームには絞り込みが1つも無い。PANDORA も同じにして
+# /catalog（下タブ中央の丸が開くシート）に任せる。ただし **消さない**。
+# catalog-ui.js は #chips / #se / #grid を探すし、#se を消すと ?seller=
+# が死んで 2026-12-09 の絞り込み合成の検査が3次元目を失う。
+bad = []
+if _ns(".browse,#grid,#load-more-wrap{display:none}") not in _n20:
+    bad.append("スマホで絞り込みと平らな一覧を畳んでいない")
+for need, why in (('id="chips"', "#chips"), ('id="se"', "#se"), ('id="grid"', "#grid")):
+    if need not in _i20:
+        bad.append(why + " を DOM から消している")
+if bad:
+    ng("ホームの絞り込み: %s" % "・".join(bad))
+else:
+    ok("ホームはスマホで絞り込みを畳み、DOM には #chips/#se/#grid を残している")
+
+# ── 20-5 レールの高さを先に取っている ─────────────────────────────
+# 中身は近づいてから作る。先に高さを取っておかないと、入った瞬間に
+# 下が押し下げられて、指で送っている場所がずれる。
+bad = []
+if _ns("min-height:calc(222 * var(--ui-unit,1px))") not in _n20:
+    bad.append("商品レールの高さ 222 を取っていない")
+if _ns(".rail-b .rail-track{min-height:calc(293 * var(--ui-unit,1px))}") not in _n20:
+    bad.append("ブランドレールの高さ 293 を取っていない")
+if bad:
+    ng("レールの高さ: %s" % "・".join(bad))
+else:
+    ok("レールは中身を入れる前に高さを取っている（縦が動かない）")
+
+# ── 20-6 PC のホームは 12-15 のまま ────────────────────────────────
+# 帯・近道の丸・レールはスマホのホームだけのもの。1430px の並びを変えない。
+_m = re.search(r"\.hb,\.hq,#home-rails,\.hero-search-ico\{([^}]*)\}", _i20)
+if not _m or "display:none" not in _ns(_m.group(1)):
+    ng("PC で帯・近道の丸・レールを出している（1430px の並びが変わる）")
+else:
+    ok("帯・近道の丸・レールはスマホだけ（PC では display:none）")
+
+# ── 20-7 本数を抑え、近づいてから中身を作る ───────────────────────
+# PANDORA の型は 22 ある。全部レールにするとホームが 11.7画面になり
+# （uufinds は 6.1画面）、送っても終わりが見えない。
+bad = []
+if "MAXCAT" not in _h20:
+    bad.append("カテゴリのレールの本数を抑えていない")
+# 「IntersectionObserver」が1つでも出れば通る、では弱い。2026-12-16 の
+# わざと壊す試験で、入口の判定を 1文字変えても素通りした（別の行の同じ語を
+# 拾っていた）。見張りを作る・見張らせる・無いときの逃げ道の3つを見る。
+if _ns("!('IntersectionObserver' in window)") not in _ns(_h20):
+    bad.append("IntersectionObserver が無い環境の逃げ道が無い")
+if _ns("new IntersectionObserver(") not in _ns(_h20):
+    bad.append("見張りを作っていない")
+if _ns("io.observe(") not in _ns(_h20):
+    bad.append("レールを見張らせていない")
+if "rootMargin" not in _h20:
+    bad.append("先回りの余白（rootMargin）が無い")
+if bad:
+    ng("ホームの作り方: %s" % "・".join(bad))
+else:
+    ok("ホームのレールは本数を抑え、近づいてから中身を作る")
+
+# ── 20-8 ブランドの行き先は綴りを推測しない ───────────────────────
+# ブランドページの slug は build_static.py の slugify()（Python の \w は
+# unicode なので aimé-leon-dore のように非 ASCII が残る）。同じものを
+# ブラウザ側で組むと JS の \w が ASCII だけなので綴りを外して 404 になる。
+# 確実に在る /catalog?brand= へ送る。
+bad = []
+if "'/catalog?brand=' + encodeURIComponent" not in _h20:
+    bad.append("/catalog?brand= へ送っていない")
+if "/brand/" in _h20:
+    bad.append("ブランドページの slug をブラウザ側で組んでいる")
+if bad:
+    ng("ブランドの札の行き先: %s" % "・".join(bad))
+else:
+    ok("ブランドの札は /catalog?brand= へ送る（slug を推測しない）")
+
+# ── 20-9 札の3行目はブランド（セラー名ではない） ──────────────────
+# uufinds はここにセラー名を出す。PANDORA は 2026-12-15 に
+# 「godmall や huskyreps は買い手に意味を持たない」として絞り込みから
+# 畳んだばかりで、全部の札に出すのは前日の判断と逆になる。
+if "p.brand || CJ[p.type]" not in _h20:
+    ng("札の3行目がブランドでない（12-15 にセラー名を畳んだ判断と食い違う）")
+elif "p.seller" in _h20:
+    ng("札にセラー名を出している（12-15 に畳んだばかり）")
+else:
+    ok("札の3行目はブランド（セラー名は出さない）")
+
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が
 # 報告されないまま sys.exit(1) で打ち切られ、落ちていないときは
 # 終了コードも 0 になる。項目16 を追記したとき実際にそうなった。

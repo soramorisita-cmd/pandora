@@ -18,6 +18,8 @@
   Cache-Control: no-cache, must-revalidate
 /catalog-ui.js
   Cache-Control: no-cache, must-revalidate
+/home-rails.js
+  Cache-Control: no-cache, must-revalidate
 /click-tracker.js
   Cache-Control: no-cache, must-revalidate
 /tabbar.js

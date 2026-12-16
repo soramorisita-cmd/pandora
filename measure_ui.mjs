@@ -478,9 +478,13 @@ async function main() {
           サイトの導線から参照されておらず、カードを押しても何も起きない。
           生成ページのカードは最初からリンクなので、同じ見た目のカードが
           場所によって押せたり押せなかったりしていた。 */
-    for (const [path, label] of [['/catalog', '一覧'], ['/', 'トップ']]) {
+    /* 2026-12-16: スマホのホームからは平らな一覧を畳んだ（uufinds の
+       ホームにも無い）ので、トップの #grid は PC 幅でしか描かれない。
+       スマホのホームの札は下の 7c で別に測る。 */
+    for (const [path, label, vw, vh, mob] of
+         [['/catalog', '一覧', 390, 844, true], ['/', 'トップ', 1440, 900, false]]) {
       const p = await open('about:blank');
-      await p.viewport(390, 844, true);
+      await p.viewport(vw, vh, mob);
       await p.goto(base + path);
       await p.waitFor("document.querySelectorAll('#grid .card').length>0");
       /* 商品ページの一覧（data/product-pages.json）が届くのを待つ。
@@ -633,6 +637,95 @@ async function main() {
         r.seen + '/' + r.n + '本');
       say(r.zb > r.zt, '  シートは下タブバーより前に出る',
         'シート ' + r.zb + ' / タブ ' + r.zt);
+      p.close();
+    }
+
+    /* 7c) スマホのホームを uufinds のホーム（/qcfinds）に合わせたこと
+          （2026-12-16）。向こうを 390x844 で描いて測った値:
+            h1 y=88 36/40（2行80px）/ 検索 y=192 h=64 / 帯 y=304 320x178 /
+            近道 y=530 h=88（丸60）/ 1本目の見出し y=666 20px /
+            1本目のレール y=718 カード154x222・間16・外側16 / 節の間 48 /
+            貼り付くのは上64と下50だけ。 */
+    {
+      const p = await open('about:blank');
+      await p.viewport(390, 844, true);
+      await p.goto(base + '/');
+      await p.waitFor("document.querySelectorAll('.rcard').length>0", 30000);
+      await new Promise(r => setTimeout(r, 600));
+      const r = await p.eval(`(()=>{
+        const n=s=>{const e=document.querySelector(s);if(!e)return null;
+          const b=e.getBoundingClientRect();const c=getComputedStyle(e);
+          return {y:Math.round(b.top+scrollY),h:+b.height.toFixed(1),
+            w:+b.width.toFixed(1),l:+b.left.toFixed(1),
+            fs:c.fontSize,lh:c.lineHeight,pos:c.position};};
+        const cards=[...document.querySelectorAll('.rail-track .rcard')];
+        const c0=cards[0].getBoundingClientRect(),c1=cards[1].getBoundingClientRect();
+        const secs=[...document.querySelectorAll('.rail')].map(e=>{
+          const b=e.getBoundingClientRect();return Math.round(b.top+scrollY);});
+        const gaps=[];
+        for(let i=1;i<secs.length;i++){
+          const prev=document.querySelectorAll('.rail')[i-1].getBoundingClientRect();
+          gaps.push(Math.round(secs[i]-(prev.top+scrollY+prev.height)));}
+        const hq=[...document.querySelectorAll('.hq-i')].map(e=>{
+          const b=e.getBoundingClientRect();return [+b.width.toFixed(1),+b.height.toFixed(1)];});
+        const ico=n('.hq-ico');
+        const bans=[...document.querySelectorAll('.hb-card')].map(e=>
+          +e.getBoundingClientRect().left.toFixed(1));
+        const stuck=[...document.querySelectorAll('body *')].filter(e=>{
+          const c=getComputedStyle(e);if(!/fixed|sticky/.test(c.position))return false;
+          const b=e.getBoundingClientRect();return b.height>4&&b.width>30;})
+          .map(e=>e.tagName.toLowerCase()+'.'+String(e.className||'').trim().split(/\\s+/)[0]);
+        const vis=s=>{const e=document.querySelector(s);
+          return !!e&&getComputedStyle(e).display!=='none';};
+        const linked=cards.filter(c=>/^\\/products\\//.test(c.getAttribute('href')||'')).length;
+        return {h1:n('.hero-title'), search:n('.hero-search-bar'),
+          ban:n('.hb-card'), banL:bans.slice(0,2), hq:hq, ico:ico,
+          head:n('.rail-h2'), track:n('.rail-track'),
+          card:{w:+c0.width.toFixed(1),h:+c0.height.toFixed(1),l:+c0.left.toFixed(1)},
+          step:+(c1.left-c0.left).toFixed(1), n:cards.length, linked,
+          rails:secs.length, gaps:[...new Set(gaps)],
+          stuck:stuck, browse:vis('.browse'), grid:vis('#grid'),
+          docH:Math.round(document.documentElement.scrollHeight),
+          overflowX:Math.max(0,document.documentElement.scrollWidth-390)};})()`);
+      const near = (a, b, t) => a !== null && Math.abs(a - b) <= (t || 1.5);
+      say(near(r.h1.y, 88, 2) && near(r.h1.h, 80, 2),
+        'ホーム: 見出しが uufinds と同じ位置と高さ（y=88 / 2行80px）',
+        'y=' + r.h1.y + ' h=' + r.h1.h);
+      say(r.h1.fs === '36px' && r.h1.lh === '40px',
+        '  字は 36px / 行送り 40px（直す前は 46.8px で「入れ／る」と割れていた）',
+        r.h1.fs + ' / ' + r.h1.lh);
+      say(near(r.search.y, 192, 2) && near(r.search.h, 64),
+        '  検索の丸が y=192・高さ64', 'y=' + r.search.y + ' h=' + r.search.h);
+      say(near(r.ban.y, 304, 2) && near(r.ban.w, 320) && near(r.ban.h, 178),
+        '  帯が y=304・320x178', 'y=' + r.ban.y + ' ' + r.ban.w + 'x' + r.ban.h);
+      say(r.banL.length > 1 && near(r.banL[1] - r.banL[0], 336),
+        '  次の帯が 38px 覗く（送れることが見える）',
+        '2枚目の左 ' + r.banL[1]);
+      say(r.hq.length === 4 && r.hq.every(x => near(x[0], 80) && near(x[1], 88, 2)),
+        '  近道の丸が4つ・80x88', JSON.stringify(r.hq[0] || []));
+      say(near(r.ico.w, 60) && near(r.ico.h, 60),
+        '  丸は 60x60', r.ico.w + 'x' + r.ico.h);
+      say(r.ico.pos !== 'sticky' && !r.stuck.some(x => x.indexOf('hq') >= 0),
+        '  近道は貼り付かない（<nav> は nav{position:sticky} を拾う）',
+        r.stuck.join(' '));
+      say(near(r.head.y, 666, 4) && r.head.fs === '20px',
+        '  1本目の見出しが y=666・20px', 'y=' + r.head.y + ' ' + r.head.fs);
+      say(near(r.track.y, 718, 4), '  1本目のレールが y=718', 'y=' + r.track.y);
+      say(near(r.card.w, 154) && near(r.card.h, 222, 2),
+        '  札が 154x222', r.card.w + 'x' + r.card.h);
+      say(near(r.card.l, 16) && near(r.step, 170),
+        '  外側16px・間16px（2枚入って3枚目が覗く）',
+        '左' + r.card.l + ' 送り' + r.step);
+      say(r.gaps.length === 1 && near(r.gaps[0], 48),
+        '  節の間はどこも 48px', JSON.stringify(r.gaps));
+      say(r.linked === r.n, '  札はすべて商品ページへ行く',
+        r.linked + '/' + r.n + '枚');
+      say(r.browse === false && r.grid === false,
+        '  絞り込みと平らな一覧は出さない（uufinds のホームにも無い）',
+        '絞り込み=' + r.browse + ' 一覧=' + r.grid);
+      say(r.overflowX <= 0, '  横にはみ出さない', r.overflowX + 'px');
+      say(r.docH < 844 * 9, '  全体の高さ（直す前は 11,136px = 13.2画面）',
+        r.docH + 'px = ' + (r.docH / 844).toFixed(1) + '画面');
       p.close();
     }
 
