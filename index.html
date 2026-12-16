@@ -376,6 +376,12 @@ a{color:inherit;text-decoration:none}
 @keyframes fadeIn{from{opacity:0;transform:translateY(calc(6 * var(--ui-unit,1px)))}to{opacity:1;transform:none}}
 .card{animation:fadeIn .18s ease both}
 .spinner{width:calc(32 * var(--ui-unit,1px));height:calc(32 * var(--ui-unit,1px));border:2px solid var(--border);border-top-color:var(--accent-dark);border-radius:50%;animation:spin .7s linear infinite}
+/* 一覧の終わり。無限スクロールの上限に達したとき番兵の代わりに出る。
+   id は load-more-wrap のままなので、スマホでは #grid と一緒に畳まれる。 */
+.grid-end{display:flex;flex-direction:column;align-items:center;gap:calc(14 * var(--ui-unit,1px));padding:calc(44 * var(--ui-unit,1px)) calc(16 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));text-align:center}
+.grid-end p{margin:0;font-size:max(12px,calc(13 * var(--ui-unit,1px)));line-height:calc(20 * var(--ui-unit,1px));color:var(--muted2)}
+.grid-end a{font-size:max(12px,calc(13 * var(--ui-unit,1px)));font-weight:700;color:var(--accent);border:1px solid var(--border2);padding:calc(11 * var(--ui-unit,1px)) calc(26 * var(--ui-unit,1px));border-radius:999px;display:inline-block;transition:background .15s}
+.grid-end a:hover{background:var(--s2)}
 @keyframes spin{to{transform:rotate(360deg)}}
 #loading p{font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);letter-spacing:calc(1 * var(--ui-unit,1px));font-weight:700}
 footer{position:relative;z-index:1;text-align:center;padding:calc(28 * var(--ui-unit,1px)) calc(24 * var(--ui-unit,1px));font-size:max(11px,calc(11 * var(--ui-unit,1px)));color:var(--muted);border-top:1px solid var(--border)}
@@ -1051,6 +1057,45 @@ function doHeroSearch(){
 /* リセット時のページ固有の後片付け（catalog-ui.js の resetFilters から呼ばれる） */
 function resetPageExtras(){
   const hs=document.getElementById('hero-search');if(hs)hs.value='';
+}
+
+/* 無限スクロールの上限（catalog-ui.js の syncLoadMoreBtn が見る）。
+   PAGE_SIZE=48 の3回ぶん。**PAGE_SIZE の倍数にすること。**
+   トップは店先で、全件を見る場所は /catalog。上限が無いと 17,759件まで
+   継ぎ足し続けるので、その下にある「注目商品」とフッターへは普通のスクロールでは
+   たどり着けなかった（2026-12-16 に実測。48→96 でページが 5,510px→9,058px）。
+   /catalog では window.SCROLL_LIMIT を置かないので今までどおり上限なし。 */
+window.SCROLL_LIMIT=144;
+
+/* 上限に達したとき一覧の下に出すもの。catalog-ui.js が id を付けて挿す。
+   shown=出した数、total=いまの絞り込みに該当する数。 */
+function scrollEndBlock(shown,total){
+  const d=document.createElement('div');d.className='grid-end';
+  const rest=total-shown;
+  const p=document.createElement('p');
+  p.textContent=rest>0
+    ?'トップに出すのはここまで（'+shown.toLocaleString()+'件）。'
+      +'のこり '+rest.toLocaleString()+' 件は全カタログに並んでいます。'
+    :'トップに出すのはここまでです。';
+  const a=document.createElement('a');
+  a.href=catalogHref();a.textContent='全カタログを見る \u2192';
+  d.appendChild(p);d.appendChild(a);
+  return d;
+}
+
+/* 絞り込みを引き継いで /catalog へ送る。**1つだけ。**
+   catalog.html の init が見るのは ?new= / ?brand= / ?cat= の else-if で、
+   どれか1つしか効かない。検索語を渡す口は無い。渡せない組み合わせでは
+   素の /catalog にする。効かないクエリを並べて「引き継いだ風」にしない。 */
+function catalogHref(){
+  const q=document.getElementById('search');
+  if(q&&q.value.trim())return '/catalog';
+  if(selSellers.size)return '/catalog';
+  if(selCats.size===1&&!selBrands.size)
+    return '/catalog?cat='+encodeURIComponent([...selCats][0]);
+  if(selBrands.size===1&&!selCats.size)
+    return '/catalog?brand='+encodeURIComponent([...selBrands][0]);
+  return '/catalog';
 }
 
 /* ── 起動 ── */

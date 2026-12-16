@@ -2876,6 +2876,68 @@ elif "p.seller" in _h20:
 else:
     ok("札の3行目はブランド（セラー名は出さない）")
 
+print("\n[21] 2026-12-16 トップの無限スクロールに上限を入れた")
+
+# トップは 48件ずつ際限なく継ぎ足していた。品質優先の 17,759件まで続くので、
+# その下にある「注目商品」とフッターへは普通のスクロールではたどり着けなかった
+# （実測: 1回の継ぎ足しでページが 5,510px → 9,058px）。
+# /catalog は全件を見る場所なので上限を置かない。ここで見るのは
+# 「上限がトップだけに掛かっていること」と「終わりの札がスマホに漏れないこと」。
+_c21 = read("catalog-ui.js")
+_i21 = read("index.html")
+_k21 = read("catalog.html")
+
+# ── 21-1 上限はトップだけ・PAGE_SIZE の倍数 ──────────────────────
+# 半端な数にすると最後の継ぎ足しが行き過ぎる（48件単位でしか継ぎ足さない）。
+_m21 = re.search(r"window\.SCROLL_LIMIT\s*=\s*(\d+)", _i21)
+_p21 = re.search(r"const PAGE_SIZE\s*=\s*(\d+)", _c21)
+if not _m21:
+    ng("index.html が window.SCROLL_LIMIT を置いていない（上限が消えた）")
+elif "window.SCROLL_LIMIT" in _k21:
+    ng("catalog.html にも上限がある（全件を見る場所なので置かない）")
+elif not _p21:
+    ng("catalog-ui.js の PAGE_SIZE が読めない")
+elif int(_m21.group(1)) % int(_p21.group(1)):
+    ng("上限 %s が PAGE_SIZE %s の倍数でない（最後の継ぎ足しで行き過ぎる）"
+       % (_m21.group(1), _p21.group(1)))
+else:
+    ok("無限スクロールの上限はトップだけ（%s 件 = PAGE_SIZE の %d 回ぶん）"
+       % (_m21.group(1), int(_m21.group(1)) // int(_p21.group(1))))
+
+# ── 21-2 共有側が上限を見ている ──────────────────────────────────
+# 置いただけで見ていなければ、画面は今までどおり際限なく伸びる。
+# **注の中を数えないこと。** 最初この検査は _c21 をそのまま見ていて、
+# 本体から window.SCROLL_LIMIT を外しても、上の説明の注に同じ字が
+# 残っているせいで通ってしまった（2026-12-16、わざと壊して気付いた）。
+_code21 = re.sub(r"/\*[\s\S]*?\*/", "", _c21)
+_code21 = re.sub(r"(?m)^\s*//.*$", "", _code21)
+if "window.SCROLL_LIMIT" not in _code21 or "scrollEndBlock(" not in _code21:
+    ng("catalog-ui.js が上限を見ていない（置いても効かない）")
+else:
+    ok("catalog-ui.js の syncLoadMoreBtn が上限と scrollEndBlock を見る")
+
+# ── 21-3 終わりの札の id は load-more-wrap のまま ─────────────────
+# index.html のスマホのメディアクエリが #grid と一緒にこの id を畳んでいる。
+# 別の id にすると、一覧を出さないスマホのホーム（レールと注目商品）の
+# 真ん中に「全カタログを見る」が1枚だけ出る。
+if "end.id='load-more-wrap'" not in _c21:
+    ng("終わりの札の id が load-more-wrap でない（スマホのホームの途中に出る）")
+elif "#load-more-wrap{display:none}" not in _i21:
+    ng("index.html のスマホで #load-more-wrap を畳んでいない")
+else:
+    ok("終わりの札は id を load-more-wrap のまま（スマホでは #grid と一緒に畳む）")
+
+# ── 21-4 引き継ぐ絞り込みは1つだけ ───────────────────────────────
+# catalog.html の init が見るのは ?new= / ?brand= / ?cat= の else-if で、
+# どれか1つしか効かない。2つ並べると「引き継いだ風」で効かないものが出る。
+if "function catalogHref(" not in _i21:
+    ng("catalogHref() が無い（絞り込みを捨てて素の /catalog へ送っている）")
+elif re.search(r"'/catalog\?(?:cat|brand)=[^']*&", _i21):
+    ng("catalogHref() がクエリを2つ並べている（/catalog は1つしか見ない）")
+else:
+    ok("全カタログへの行き先は絞り込みを1つだけ引き継ぐ")
+
+
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が
 # 報告されないまま sys.exit(1) で打ち切られ、落ちていないときは
 # 終了コードも 0 になる。項目16 を追記したとき実際にそうなった。

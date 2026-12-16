@@ -18,6 +18,11 @@
 //                                       buildChips/buildBrandSel/buildSellerSel/
 //                                       wireUI/applyFilters を呼ぶ
 //            resetPageExtras()          任意。リセット時にページ固有の後片付け
+//            scrollEndBlock(出した数, 該当する全体の数)
+//                                       任意。無限スクロールの上限に達したとき
+//                                       一覧の下に出す要素を返す
+//   変数     window.SCROLL_LIMIT        任意。無限スクロールの上限（件）。
+//                                       置かなければ上限なし
 //
 // 検査: python check_site.py （中で node test_ui.js も走る）
 
@@ -424,10 +429,27 @@ function appendPage(grid){
   renderedCount+=batch.length;
   syncLoadMoreBtn();
 }
+/* 継ぎ足しの番兵を置き直す。上限に達していたら番兵の代わりに
+   ページの scrollEndBlock() を出して、そこで止める。
+   上限を置くのはトップだけ。/catalog は全件を見る場所なので置かない。
+   **終わりの札も id は load-more-wrap のまま。** index.html のスマホの
+   メディアクエリが #grid と一緒にこの id を畳んでいる（一覧はスマホでは
+   出さず、レールと注目商品を出す）。別の id にすると、スマホのホームの
+   真ん中に「全カタログを見る」が1枚だけ出てしまう。
+   上限は PAGE_SIZE の倍数にすること。半端だと最後の継ぎ足しで行き過ぎる。 */
 function syncLoadMoreBtn(){
   if(scrollObs){scrollObs.disconnect();scrollObs=null;}
   const w=document.getElementById('load-more-wrap');if(w)w.remove();
   if(renderedCount>=pageGroups.length)return;
+  const lim=window.SCROLL_LIMIT;
+  if(typeof lim==='number'&&renderedCount>=lim){
+    if(typeof scrollEndBlock==='function'){
+      const end=scrollEndBlock(renderedCount,pageGroups.length);
+      if(end){end.id='load-more-wrap';
+        document.getElementById('grid').insertAdjacentElement('afterend',end);}
+    }
+    return;
+  }
   const sentinel=document.createElement('div');sentinel.id='load-more-wrap';
   sentinel.style.cssText='height:80px;display:flex;align-items:center;justify-content:center';
   sentinel.innerHTML='<div class="spinner"></div>';
