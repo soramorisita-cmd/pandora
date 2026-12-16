@@ -131,11 +131,11 @@ nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px sol
 .nav-right{flex-shrink:0}
 .nav-link{flex:0 0 auto;font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);text-decoration:none;padding:calc(7 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
 .nav-link:hover{color:var(--accent);border-color:var(--accent)}
-.hero{position:relative;z-index:1;padding:calc(56 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px)) calc(40 * var(--ui-unit,1px));text-align:center;max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto}
-.hero-eye{font-size:max(11px,calc(11 * var(--ui-unit,1px)));letter-spacing:calc(4 * var(--ui-unit,1px));text-transform:uppercase;color:var(--muted);margin-bottom:calc(12 * var(--ui-unit,1px))}
-.hero-title{font-size:clamp(max(14px,calc(36 * var(--ui-unit,1px))),6.5vw,max(14px,calc(64 * var(--ui-unit,1px))));font-weight:800;letter-spacing:-.025em;line-height:1.05;color:var(--text);margin-bottom:calc(12 * var(--ui-unit,1px))}
+.hero{position:relative;z-index:1;padding:calc(32 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px)) calc(24 * var(--ui-unit,1px));text-align:center;max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto}
+.hero-eye{font-size:max(11px,calc(11 * var(--ui-unit,1px)));letter-spacing:calc(4 * var(--ui-unit,1px));text-transform:uppercase;color:var(--muted);margin-bottom:calc(8 * var(--ui-unit,1px))}
+.hero-title{font-size:clamp(max(14px,calc(36 * var(--ui-unit,1px))),6.5vw,max(14px,calc(56 * var(--ui-unit,1px))));font-weight:800;letter-spacing:-.025em;line-height:1.08;color:var(--text);margin-bottom:calc(10 * var(--ui-unit,1px))}
 .hero-title span{color:var(--accent-dark)}
-.hero-sub{font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);line-height:1.8}
+.hero-sub{font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);line-height:1.5}
 /* 2026-12-16: 帯・近道の丸・横レールはスマホのホームだけのもの。
    PC の 1430px の並びは 12-15 と同じまま変えない */
 .hb,.hq,#home-rails,.hero-search-ico{display:none}
@@ -454,14 +454,14 @@ footer a{color:var(--accent-dark);text-decoration:none}
 .footer-legal{font-size:max(11px,calc(11 * var(--ui-unit,1px)));color:var(--muted);text-align:center;line-height:1.8}
 .footer-legal a{color:var(--muted2);text-decoration:none}
 /* HERO SEARCH */
-.hero-search-wrap{max-width:calc(620 * var(--ui-unit,1px));margin:calc(22 * var(--ui-unit,1px)) auto 0}
+.hero-search-wrap{max-width:calc(620 * var(--ui-unit,1px));margin:calc(16 * var(--ui-unit,1px)) auto 0}
 .hero-search-bar{display:flex;align-items:center;background:var(--s1);border:1px solid var(--border);border-radius:999px;overflow:hidden;padding:calc(4 * var(--ui-unit,1px)) calc(5 * var(--ui-unit,1px)) calc(4 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px));transition:border-color .2s,box-shadow .2s;box-shadow:0 calc(2 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px)) rgba(0,0,0,.05)}
 .hero-search-bar:focus-within{border-color:var(--accent);box-shadow:0 0 0 calc(4 * var(--ui-unit,1px)) rgba(79,57,217,.12)}
 #hero-search{flex:1;border:none;outline:none;font-family:inherit;font-size:max(14px,calc(15 * var(--ui-unit,1px)));color:var(--text);background:transparent;padding:calc(11 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px));min-width:0}
 #hero-search::placeholder{color:var(--muted)}
 .hero-search-btn{padding:calc(11 * var(--ui-unit,1px)) calc(22 * var(--ui-unit,1px));background:var(--accent);border:none;border-radius:999px;cursor:pointer;font-family:inherit;font-size:max(13px,calc(13 * var(--ui-unit,1px)));font-weight:700;color:var(--on-accent);display:flex;align-items:center;gap:calc(7 * var(--ui-unit,1px));transition:filter .15s;flex-shrink:0;white-space:nowrap}
 .hero-search-btn:hover{filter:brightness(1.12)}
-.hero-search-hint{font-size:max(11px,calc(11 * var(--ui-unit,1px)));color:var(--muted);margin-top:calc(9 * var(--ui-unit,1px));text-align:center;letter-spacing:calc(0.2 * var(--ui-unit,1px));transition:color .2s}
+.hero-search-hint{font-size:max(11px,calc(11 * var(--ui-unit,1px)));color:var(--muted);margin-top:calc(7 * var(--ui-unit,1px));text-align:center;letter-spacing:calc(0.2 * var(--ui-unit,1px));transition:color .2s}
 .hero-search-hint.is-link{color:var(--accent);font-weight:700}
 /* LOADING: reduce height since hero is now always visible */
 #loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:32vh;gap:calc(16 * var(--ui-unit,1px));position:relative;z-index:1}
@@ -670,7 +670,7 @@ footer a{color:var(--accent-dark);text-decoration:none}
        ・残り2つは真上の hero-sub と同じ文言で、「QC写真あり」は二重
        ・区切りの点は配色が --border2 で、背景との差が 1.45:1 しか無い
        消すと商品が約60px 上がる。件数は右上のナビに出ている。 -->
-  <div class="hero-cta" style="text-align:center;margin-top:16px">
+  <div class="hero-cta" style="text-align:center;margin-top:12px">
     <a href="/popular/" style="display:inline-block;background:linear-gradient(135deg,#ff7e5f,#feb47b);color:#fff;font-family:inherit;font-size:13px;font-weight:800;letter-spacing:1px;padding:10px 22px;border-radius:999px;text-decoration:none;box-shadow:0 4px 14px rgba(255,126,95,.35);transition:transform .15s,box-shadow .15s">🔥 人気商品ランキング TOP100 を見る →</a>
   </div>
   <div class="hero-search-wrap">
