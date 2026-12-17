@@ -810,10 +810,27 @@ async function main() {
     check('  同じ商品が2回出ていない', new Set(r).size, r.length);
 
     // 絞っている間・並びを明示した間は固定しない
+    // 固定が効いているかは「先頭に固定の12件がそのまま並んでいるか」で見る。
+    // catalog-ui.js の pinFirst は pins.concat(残り) を返すか items をその
+    // まま返すかの**二択**なので、これで確定的に分かる。
+    //
+    // 2026-12-17 まではここが
+    //     q.slice(0, 12).some(p => pins.includes(p))   → false を期待
+    // だった。**これは約8%の確率で誤って落ちる。** 並びの鍵 _r は読み込み
+    // ごとに Math.random() で振られ、getFiltered() はその順に並べるので、
+    // 固定が正しく切れていても固定分の商品が偶然そこに入る。実際に25回中
+    // 2回落ちた。誤検知で落ちる検査は、本物の退行を「もう一度走らせたら
+    // 通った」で見逃させるので、確定的な判定に替えた。
+    //
+    // 絞った結果が12件に満たないときは、そもそも固定されていない
+    // （固定されていれば pins.concat(...) で必ず12件以上になる）。
     const noPin = (label, set) => {
       set();
       const q = T.getFiltered();
-      check(label, q.slice(0, 12).some(p => pins.includes(p)), 'false');
+      const head = q.slice(0, pins.length);
+      const pinnedAtHead = head.length === pins.length
+        && head.every((p, i) => p === pins[i]);
+      check(label, pinnedAtHead, 'false');
     };
     noPin('検索中は固定しない', () => { dom.els.search.value = 'nike'; });
     // QC枚数と価格で絞る条件は 2026-12-08 に消した。残った絞り込みで見る。
