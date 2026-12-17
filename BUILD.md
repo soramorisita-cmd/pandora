@@ -2924,3 +2924,21 @@ sitemap から商品URLを1件消す           → ★NG
 呼び出し回数と字下げ4つで見るように直してある。
 
 `python check_site.py` **157件すべて通過**。ビルドは 10.5秒。
+
+## 2026-12-17（6回目）— `.claude/launch.json` を入れた
+
+12-17 の改修は全部ローカルプレビューを見ながら測って決めた。その立ち上げ方を
+リポジトリに残しておく。
+
+```json
+{ "name": "pandora", "runtimeExecutable": "python",
+  "runtimeArgs": ["preview.py", "8777"], "port": 8777 }
+```
+
+中身は `python preview.py 8777` を呼ぶだけ。素の `python -m http.server` では
+商品リンクが全部 404 になる（`preview.py` の注を読むこと。本番の Pages は
+`/products/199754476` を拡張子なしで配信する）。
+
+**デプロイ対象ファイル数は増えない。** `count_deploy_files()` は
+`git ls-files --cached --others --exclude-standard` で数えているので、
+追跡していない時点で既に 19,486 に入っていた。
