@@ -43,8 +43,9 @@
 })();
 </script>
 <style>
-/* uufinds と同じ比例拡縮。unit(w)=w<768?clamp(.82,w/390,1.15):min(1,w/1920) */
-:root{--ui-unit:min(1px,100vw/1920)}
+/* 比例拡縮。unit(w)=w<768?clamp(.82,w/390,1.15):min(1,w/1600)
+   PC の分母だけ uufinds の 1920 ではなく 1600。理由は fluid_css.py の SCALE_W */
+:root{--ui-unit:min(1px,100vw/1600)}
 @media(max-width:767.98px){:root{--ui-unit:clamp(.82px,100vw/390,1.15px)}}
 :root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f9f9fb;--s3:#f4f4f6;--border:#f4f4f6;--border2:#d8d8e0;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--pill:#e9e9ee;--r:15px;--r2:10px;--on-accent:#ffffff}
 html[data-theme=dark]{color-scheme:dark;--bg:#16161d;--s1:#21212a;--s2:#1d1d24;--s3:#282833;--border:#282833;--border2:#333342;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--pill:#2e2e3b;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}

@@ -52,6 +52,13 @@ def read(p):
     return io.open(p, encoding="utf-8", errors="replace").read()
 
 
+# PC 側の拡縮の定義。fluid_css.py の SCALE_W と揃える。
+# **1920 ではない。** 1600 にした理由は fluid_css.py の SCALE_W の注を読むこと。
+# 3箇所（product.css・生成ページ・fluid_css 本体）で見るので1つにまとめてある。
+# 写し取ると、一部だけ直して残りが黙ってすり抜ける。
+_UNIT_PC = "min(1px,100vw/1600)"
+
+
 # 2026-12-13、商品ページの CSS を /product.css へ外に出した。
 # ページの中だけ見ると「配色が無い」と誤報するので、
 # <link> を辿った先も含めた文字列で見る。
@@ -532,7 +539,7 @@ if not os.path.exists(os.path.join(ROOT, "product.css")):
 else:
     _pc = read("product.css")
     # 中身が本物か。空ファイルを置いても気づけるように芯を見る
-    for need, why in (("--ui-unit:min(1px,100vw/1920)", "拡縮の定義"),
+    for need, why in (("--ui-unit:" + _UNIT_PC, "拡縮の定義"),
                       ("html[data-theme=dark]", "配色の切り替え"),
 
                       (".btn-primary{", "購入ボタン")):
@@ -1697,8 +1704,12 @@ else:
     import fluid_css as FC
 
     # (a) unit の定義が uufinds の計算式どおりか
-    #     unit(w) = w<768 ? clamp(.82, w/390, 1.15) : min(1, w/1920)
-    want = [("min(1px,100vw/1920)", "PC 側 min(1,w/1920)"),
+    #     unit(w) = w<768 ? clamp(.82, w/390, 1.15) : min(1, w/1600)
+    #
+    # モバイル側は uufinds の実測どおり。**PC 側の分母だけ 1600 にしてある**
+    # （uufinds は 1920）。1920 に戻すと 1440 の画面でカードが 241→201px に
+    # 縮み、本文が画面の 74.5% しか使わなくなる。理由は fluid_css.py の SCALE_W。
+    want = [(_UNIT_PC, "PC 側 min(1,w/1600)"),
             ("clamp(.82px,100vw/390,1.15px)", "モバイル側 clamp(.82,w/390,1.15)"),
             ("767.98px", "切り替えは 768px")]
     miss = [d for frag, d in want if frag not in FC.UI_UNIT_CSS]
@@ -1902,7 +1913,7 @@ else:
         random.seed(1)
         smp = random.sample(fs, min(50, len(fs)))
         bad = [p for p in smp
-               if "--ui-unit:min(1px,100vw/1920)" not in read_with_css(p)]
+               if "--ui-unit:" + _UNIT_PC not in read_with_css(p)]
         if bad:
             ng("生成ページに拡縮が無い: %d/%d 件" % (len(bad), len(smp)))
         else:
