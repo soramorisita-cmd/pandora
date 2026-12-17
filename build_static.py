@@ -19,7 +19,7 @@ build_static.py — PR1 SSG ビルドスクリプト
   python build_static.py --domain https://example.com  # 独自ドメイン指定
 """
 
-import json, re, sys, io, os, argparse, time
+import json, re, sys, io, os, argparse, time, hashlib
 from pathlib import Path
 from urllib.parse import urlparse, quote
 
@@ -207,14 +207,101 @@ FONTS = ''
 def esc(s):
     return str(s or "").replace("&","&amp;").replace('"',"&quot;").replace("<","&lt;").replace(">","&gt;")
 
+#: 生成ページの中身の指紋。相対パス → md5 の先頭12桁。
+#
+#  これは **sitemap の <lastmod> を正しく出すため**だけにある（2026-12-17）。
+#  それまで build_sitemap は全商品の lastmod に**ビルドした日**を入れていた。
+#  商品が1件も変わっていなくても、日付をまたいで1回ビルドすれば
+#  sitemap.xml の 19,217行が全部書き換わる。生成物をコミットしている構成
+#  なので、その差分が毎回そのまま履歴に積まれ（.git は既に2GB）、検索
+#  エンジンにも「全商品が今日更新された」と毎日申告することになっていた。
+#
+#  products.json に「その商品が最後に変わった日」は無い。日付らしき項目は
+#  sku_fetched だけで、36.9% にしか無く、中身も SKU を取った日。だから
+#  「前回のページと中身が違うか」で判断する。
+#
+#  **ページを読み直して比べるのではなく、指紋を1ファイルに持つ。**
+#  19,217枚を読み直す実装も書いて測ったが、この環境では 9秒 のビルドが
+#  22秒〜5分37秒（振れ幅が大きい。読むたびにウイルス対策が噛むと思われる）
+#  になった。指紋なら読むのは data/page-hashes.json の1枚だけで済む。
+#
+#  **ページは毎回書く。**「中身が同じなら書かない」ようにすると速くはなるが、
+#  手で直したページがビルドで元に戻らなくなる。生成物を手で直したら次の
+#  ビルドで消える、という前提（CLAUDE.md）が崩れるので、書くのはやめない。
+PAGE_HASHES = ROOT / "data" / "page-hashes.json"
+_HASH_BEFORE = {}   # ビルド前（前回のビルドが残したもの）
+_HASH_NOW    = {}   # このビルドで書いたもの
+
+
+def load_page_hashes():
+    """前回のビルドが残した指紋を読む。無ければ空（＝全部「変わった」扱い）。"""
+    global _HASH_BEFORE
+    try:
+        _HASH_BEFORE = json.loads(PAGE_HASHES.read_text(encoding="utf-8"))
+    except Exception:
+        _HASH_BEFORE = {}
+
+
+def save_page_hashes():
+    """このビルドで書いたページの指紋を残す。**全部書き終わってから呼ぶこと。**
+
+    patch_index() が build_sitemap() より後に index.html を書くので、
+    main() の終わりで呼ぶ。今回書かなかったページは落ちる（消えたページの
+    指紋を残しても使い道が無い）。
+    """
+    PAGE_HASHES.parent.mkdir(parents=True, exist_ok=True)
+    PAGE_HASHES.write_text(
+        json.dumps(_HASH_NOW, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
+        encoding="utf-8")
+    moved = sum(1 for k, v in _HASH_NOW.items() if _HASH_BEFORE.get(k) != v)
+    print(f"  [hashes] {len(_HASH_NOW):,} ページの指紋 → data/page-hashes.json"
+          f"（中身が変わったのは {moved:,} 枚）")
+
+
+def page_changed(path) -> bool:
+    """このビルドでそのページの中身が変わったか。build_sitemap が見る。"""
+    k = _page_key(path)
+    return _HASH_NOW.get(k) != _HASH_BEFORE.get(k)
+
+
+#: ROOT の絶対パス。_page_key が毎回 resolve() を呼ぶとディスクに 19,355回
+#  問い合わせることになり、ビルドが 9秒 → 29秒 になる。一度だけ解決する。
+_ROOT_ABS = ROOT.resolve()
+
+
+def _page_key(path) -> str:
+    """指紋の見出し。どの OS でも同じになるよう ROOT からの相対パス・スラッシュ区切り。
+
+    **ディスクを見ない。** ROOT は `Path(__file__).parent`（= "."）なので、
+    渡ってくるのは "products/xxx.html" のような相対パス。
+    """
+    f = Path(path)
+    if not f.is_absolute():
+        f = _ROOT_ABS / f
+    try:
+        return f.relative_to(_ROOT_ABS).as_posix()
+    except ValueError:
+        return f.as_posix()
+
+
 def write_html(path, html):
     """HTML を書き出す唯一の口。<style> を必ず unit 形式に直してから書く。
 
     ページ個別の CSS（.product-wrap や .luxury-hero など）は f-string の中に
     素の px で書かれている。ここを通せば書き手が unit 形式を意識しなくて済み、
     px の書き忘れも起きない。fluidize は冪等なので二重に通っても変わらない。
+
+    ついでに中身の指紋を控える（PAGE_HASHES の注を読むこと）。
+    同じページが1回のビルドで2回以上書かれることがある
+    （1つの Yupoo アルバムに複数商品が入ると aid がぶつかる。21,284商品 →
+    20,688 aid、498 の aid は2件以上が共有、計1,094商品）。最後に書いたものが
+    残るので、**指紋も最後の1回で上書きする**。途中の書き込みで数えると
+    464件が毎日 lastmod を更新してしまう。
     """
-    Path(path).write_text(fluidize_html(html), encoding="utf-8")
+    out = fluidize_html(html)
+    Path(path).write_text(out, encoding="utf-8")
+    _HASH_NOW[_page_key(path)] = hashlib.md5(out.encode("utf-8")).hexdigest()[:12]
+
 
 def abs_img(img):
     """相対パス 'images/xxx' を '/images/xxx' に変換する"""
@@ -1512,6 +1599,29 @@ def build_luxury_page(products, out_dir):
 # ── 5. sitemap.xml ───────────────────────────────────────────────────
 def build_sitemap(products, out_path: Path, uids=None):
     today = time.strftime("%Y-%m-%d")
+
+    # 商品の <lastmod> は**ページが実際に変わった日**。
+    #
+    # 2026-12-17 まではここに無条件で today を入れていた。商品が1件も
+    # 変わっていなくても、日付をまたいで1回ビルドすれば 19,217行が全部
+    # 書き換わる。生成物をコミットしている構成なので、その差分が毎回
+    # 履歴に積まれていた（.git は既に2GB）。検索エンジンにも「全商品が
+    # 今日更新された」と毎日申告することになり、lastmod としての意味が無い。
+    #
+    # products.json に「その商品が最後に変わった日」は無い（日付らしき項目は
+    # sku_fetched だけで、36.9% にしか無く、中身も SKU を取った日）。そこで
+    # **前回の sitemap.xml を引き継ぐ**:
+    #   ページの中身が変わった商品（write_html が CHANGED_HTML に入れた）
+    #   と、前回に無い商品だけ today。残りは前回の日付をそのまま使う。
+    #
+    # sitemap.xml が無い（新規クローン）ときは全部 today。リポジトリには
+    # sitemap.xml が入っているので、Pages 側でビルドしても引き継がれる。
+    prev = {}
+    if out_path.exists():
+        prev = dict(re.findall(
+            r"<loc>[^<]*/products/([^<]+)</loc><lastmod>(\d{4}-\d{2}-\d{2})</lastmod>",
+            out_path.read_text(encoding="utf-8")))
+
     urls = [
         f"  <url><loc>{DOMAIN}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>",
         f"  <url><loc>{DOMAIN}/catalog</loc><changefreq>daily</changefreq><priority>0.9</priority></url>",
@@ -1533,12 +1643,18 @@ def build_sitemap(products, out_path: Path, uids=None):
         aid = product_uid(p)
         if aid and (uids is None or aid in uids) and aid not in seen_aid:
             seen_aid.add(aid)
-            urls.append(f'  <url><loc>{DOMAIN}/products/{aid}</loc><lastmod>{today}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>')
+            page = ROOT / "products" / f"{aid}.html"
+            lastmod = today if (page_changed(page) or aid not in prev) \
+                            else prev[aid]
+            urls.append(f'  <url><loc>{DOMAIN}/products/{aid}</loc><lastmod>{lastmod}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>')
 
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     xml += "\n".join(urls) + "\n</urlset>"
     out_path.write_text(xml, encoding="utf-8")
-    print(f"  [sitemap] {len(urls)} URL → sitemap.xml")
+    moved = sum(1 for a in seen_aid
+                if page_changed(ROOT / "products" / f"{a}.html") or a not in prev)
+    print(f"  [sitemap] {len(urls)} URL → sitemap.xml"
+          f"（lastmod を今日にしたのは {moved:,} 件。残りは前回の日付を引き継ぎ）")
 
 # ── 5. robots.txt ────────────────────────────────────────────────────
 def build_robots(out_path: Path):
@@ -1927,6 +2043,8 @@ def main():
     args = parser.parse_args()
     DOMAIN = args.domain.rstrip("/")
 
+    load_page_hashes()   # 前回のページの指紋。sitemap の lastmod に使う
+
     data     = json.loads((ROOT / "products.json").read_text(encoding="utf-8"))
     products = data.get("products", [])
 
@@ -1962,6 +2080,7 @@ def main():
     patch_index(products)
     patch_counts(products)
     generate_lookup_json(products)
+    save_page_hashes()   # **全部書き終わってから。** patch_index が最後に書く
 
     # products.json をminify化（モバイルロード高速化）
     pjson_path = ROOT / "products.json"

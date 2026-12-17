@@ -2949,6 +2949,118 @@ else:
     ok("全カタログへの行き先は絞り込みを1つだけ引き継ぐ")
 
 
+print("\n[22] 2026-12-17 sitemap の lastmod は「本当に変わった日」")
+# それまで build_sitemap は全商品の lastmod に**ビルドした日**を入れていた。
+# 商品が1件も変わっていなくても、日付をまたいで1回ビルドすれば 19,217行が
+# 全部書き換わる。生成物をコミットしている構成なので差分が毎回履歴に積まれ
+# （.git は既に2GB）、検索エンジンにも「全商品が今日更新された」と毎日伝わる。
+# いまは data/page-hashes.json に前回の指紋を持ち、変わったページだけ今日にする。
+_bs22 = read("build_static.py")
+# 自分で書いたコメントに同じ字が並んでいると、本体から消えても通ってしまう。
+# 項目21-2 で実際にやらかしたので、先に docstring とコメントを落とす。
+_code22 = re.sub(r'"""[\s\S]*?"""', "", _bs22)
+_code22 = re.sub(r"(?m)^\s*#.*$", "", _code22)
+
+bad = []
+if re.search(r"/products/\{aid\}</loc><lastmod>\{today\}", _code22):
+    bad.append("商品の lastmod にビルドした日をそのまま入れている")
+# 定義があるだけでは意味が無い。**呼んでいる場所**を数える。
+# （def page_changed( は数えない。呼び出しが 0 なら誰も比べていない）
+if len(re.findall(r"(?<!def )page_changed\(", _code22)) < 1 \
+        or "_HASH_BEFORE" not in _code22:
+    bad.append("build_sitemap が前回の指紋と比べていない"
+               "（page_changed() を呼んでいない / _HASH_BEFORE が無い）")
+if not re.search(r"prev\s*=\s*dict\(re\.findall", _code22):
+    bad.append("前回の sitemap.xml から lastmod を引き継いでいない")
+if not re.search(r"(?m)^\s+save_page_hashes\(\)", _code22):
+    bad.append("main が save_page_hashes() を呼んでいない"
+               "（指紋が残らず、毎回すべて今日になる）")
+if bad:
+    for b in bad:
+        ng("sitemap の lastmod: %s" % b)
+else:
+    ok("lastmod は変わったページだけ今日にして、残りは前回を引き継ぐ")
+
+# **ページは毎回書く。** 「中身が同じなら書かない」にすると速くはなるが、
+# 手で直したページがビルドで元に戻らなくなる。生成物を手で直したら次の
+# ビルドで消える、という前提（CLAUDE.md）が崩れる。
+_wh = re.search(r"(?s)\ndef write_html\(path, html\):.*?\n(?=\n\S|\ndef )", _bs22)
+if not _wh:
+    ng("write_html が見つからない")
+# **字下げ4つ ＝ 関数の直下**であること。if の中に入れて「同じなら書かない」に
+# すると 8 つになるので、ここで落ちる。速くはなるが、手で直したページが
+# ビルドで元に戻らなくなる（CLAUDE.md の前提が崩れる）。
+elif not re.search(r"(?m)^    Path\(path\)\.write_text\(out,", _wh.group(0)):
+    ng("write_html が無条件に書いていない"
+       "（手で直したページがビルドで戻らなくなる）")
+else:
+    ok("write_html はページを毎回書く（手で直した分は次のビルドで戻る）")
+
+_ph = os.path.join(ROOT, "data", "page-hashes.json")
+_files22 = {os.path.basename(f)[:-5]
+            for f in glob.glob(os.path.join(ROOT, "products", "*.html"))}
+if not os.path.exists(_ph):
+    ng("data/page-hashes.json が無い（python build_static.py を回す）")
+else:
+    try:
+        _hashes = _json.loads(read(os.path.join("data", "page-hashes.json")))
+    except Exception as e:
+        _hashes = None
+        ng("data/page-hashes.json が壊れている: %s" % e)
+    if _hashes is not None:
+        _miss = [a for a in _files22 if "products/%s.html" % a not in _hashes]
+        if _miss:
+            ng("指紋に載っていない商品ページ %d 件（例 %s）" % (len(_miss), _miss[0]))
+        else:
+            ok("data/page-hashes.json が商品ページ %d 枚を網羅している" % len(_files22))
+
+        # 指紋が古いままだと lastmod が動かなくなる。無作為に抜き取って照合する。
+        import hashlib as _hl
+        random.seed(22)
+        _smp22 = random.sample(sorted(_files22), min(50, len(_files22)))
+        _stale = []
+        for a in _smp22:
+            # **read() で開くこと。** ファイルは CRLF で書かれているが、
+            # build_static は改行 \n の文字列を md5 にかけている。
+            # newline="" で開くと \r が混ざって 50件とも食い違う。
+            b = read(os.path.join("products", "%s.html" % a))
+            if _hl.md5(b.encode("utf-8")).hexdigest()[:12] != _hashes.get("products/%s.html" % a):
+                _stale.append(a)
+        if _stale:
+            ng("指紋が中身と合っていない %d/%d 件（例 %s）。"
+               "python build_static.py を回す" % (len(_stale), len(_smp22), _stale[0]))
+        else:
+            ok("抜き取った %d 枚の指紋が中身と一致" % len(_smp22))
+
+_sm = os.path.join(ROOT, "sitemap.xml")
+if not os.path.exists(_sm):
+    ng("sitemap.xml が無い")
+else:
+    _smt = read("sitemap.xml")
+    _prod = re.findall(r"<loc>[^<]*/products/([^<]+)</loc>(<lastmod>[^<]*</lastmod>)?", _smt)
+    _nolm = [a for a, lm in _prod if not lm]
+    if _nolm:
+        ng("sitemap: lastmod が無い商品URL %d 件（例 %s）" % (len(_nolm), _nolm[0]))
+    else:
+        ok("sitemap の商品URL %d 件すべてに lastmod がある" % len(_prod))
+
+    import time as _t22
+    _today22 = _t22.strftime("%Y-%m-%d")
+    _days = sorted({re.sub(r"</?lastmod>", "", lm) for a, lm in _prod if lm})
+    _future = [d for d in _days if d > _today22]
+    if _future:
+        ng("sitemap: 未来の lastmod がある（%s）" % "・".join(_future[:3]))
+    else:
+        ok("sitemap の lastmod に未来の日付が無い（%d 種類）" % len(_days))
+
+    _locs = {a for a, lm in _prod}
+    if _files22 != _locs:
+        ng("sitemap と products/ が食い違う（sitemapのみ %d 件・ファイルのみ %d 件）"
+           % (len(_locs - _files22), len(_files22 - _locs)))
+    else:
+        ok("sitemap の商品URL %d 件が products/ のページと一致" % len(_locs))
+
+
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が
 # 報告されないまま sys.exit(1) で打ち切られ、落ちていないときは
 # 終了コードも 0 になる。項目16 を追記したとき実際にそうなった。
