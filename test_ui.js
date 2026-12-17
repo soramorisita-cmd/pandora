@@ -383,6 +383,36 @@ async function main() {
     check('select に反映される', /value="NIKE" selected/.test(dom.els.br.innerHTML), 'true');
   }
 
+  // ?seller= は 2026-12-17 まで**死んでいた**。catalog.html が読む
+  // パラメータは cat / brand / new の3つだけで params.get('seller') が
+  // どこにも無く、/catalog?seller=godmall は全件のまま出ていた。
+  // それでも6ファイルのコメントは「今までどおり動く」と書いてあった。
+  // ここに ?brand= と同じ検査が無かったから、誰も気づかなかった。
+  console.log('  ── ?seller=godmall（セラーページの「すべて見る」の行き先）');
+  {
+    const { dom, T } = loadPage('catalog.html', '?seller=godmall');
+    await T.init();
+    check('全件を読む', T.getALL().length, BASELINE['条件なし']);
+    check('セラーが選ばれている', [...T.selSellers][0], 'godmall');
+    const gm = T.dropDeadListings(raw)
+      .filter(p => p.seller === 'godmall' && p.yupoo).length;
+    check('絞られている（既定=品質優先）', T.getFiltered().length, gm);
+    check('  全件のままではない', T.getFiltered().length < BASELINE['条件なし'], 'true');
+    check('select に反映される', /value="godmall" selected/.test(dom.els.se.innerHTML), 'true');
+  }
+
+  // 絞り込みは重ねられる（2026-12-09 の決め事）。URL から2つ来ても同じ。
+  console.log('  ── ?seller=godmall&cat=BAGS（2つ重ねる）');
+  {
+    const { T } = loadPage('catalog.html', '?seller=godmall&cat=BAGS');
+    await T.init();
+    check('セラーが選ばれている', [...T.selSellers][0], 'godmall');
+    check('カテゴリも選ばれている', [...T.selCats][0], 'BAGS');
+    const both = T.dropDeadListings(raw)
+      .filter(p => p.seller === 'godmall' && p.type === 'BAGS' && p.yupoo).length;
+    check('両方で絞られている', T.getFiltered().length, both);
+  }
+
   console.log('  ── ?new=1');
   {
     const { dom, T } = loadPage('catalog.html', '?new=1');

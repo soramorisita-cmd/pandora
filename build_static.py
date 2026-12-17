@@ -1459,6 +1459,212 @@ h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
         count += 1
     print(f"  [brand] {count} ページ生成")
 
+# ── 3.5 セラー別ページ ───────────────────────────────────────────────
+#
+# uufinds の /vdSettlement（HTML の title は "Yupoo store"）に当たるもの。
+# 向こうは1セクションに「セラー名 / Item 件数 / QC 枚数 / FOLLOW /
+# BROWSE SHOP / 商品5枚の帯」を出している。こちらで**埋まらないのは3つ**:
+#   * QC 枚数 … qc_photos は seller=="uufinds" の 2,020件にしか無い。
+#               yupoo の36業者は1件も持たないので全部 0 になる。出さない
+#   * FOLLOW  … 静的サイトなのでアカウントも状態も無い
+#   * 販売数  … 持っていない
+# 代わりに、持っているデータだけから「何屋か」を出す（seller_profile）。
+# godmall=バッグ72%、repsmaster=スニーカーほぼ専門、baymaxsocks=靴下で
+# 中央値816円、のように業者の性格がはっきり出るので、QC枚数より効く。
+#
+# **肩書きを手書きの表にしないこと。** 36業者ぶん手で書くと、商品が増えた
+# ときに黙って古くなる。必ず products.json から算出する。
+
+SELLER_CARDS = 5    # 1セクションに出す枚数。PC の .grid は5列固定なので1行ぴったり
+
+# セラー名そのものは屋号（godmall / 2335499519 / wholesale9696）で、
+# 日本語の利用者には意味が無い。表示は「屋号 + 算出した肩書き」の2段にする。
+
+def seller_profile(items):
+    """セラー1業者の性格を products.json から算出する。手書きの表は作らない。"""
+    from collections import Counter
+    n  = len(items)
+    ty = Counter(p["type"] for p in items if p.get("type"))
+    pr = sorted(p["price_jpy"] for p in items if p.get("price_jpy"))
+    brands = {p["brand"] for p in items if p.get("brand")}
+    head = ""
+    if ty:
+        t1, c1 = ty.most_common(1)[0]
+        share = c1 / n if n else 0
+        if share >= 0.8:
+            head = f"{CAT_JA.get(t1, t1)}専門"
+        elif share >= 0.5:
+            head = f"{CAT_JA.get(t1, t1)}中心（{round(share * 100)}%）"
+        else:
+            head = "・".join(CAT_JA.get(t, t) for t, _ in ty.most_common(2)) + "が中心"
+    return {
+        "n": n, "head": head,
+        "median": (pr[len(pr) // 2] if pr else None),
+        "brands": len(brands), "cats": len(ty),
+        "top": ty.most_common(3),
+    }
+
+
+def seller_meta_line(pf):
+    """セクションの見出しに出す1行。QC枚数の代わりになるもの。"""
+    bits = [f"{pf['n']:,}点"]
+    if pf["head"]:
+        bits.append(pf["head"])
+    if pf["median"]:
+        bits.append(f"中央値 {pf['median']:,}円")
+    bits.append(f"{pf['brands']}ブランド")
+    return " ・ ".join(bits)
+
+
+# 配色の切り替え。既存の生成ページ10箇所にも同じものが inline で入っているが、
+# それらを書き換えると商品ページ 19,217枚が全部差分になるので触っていない。
+# 新しいページ（セラー一覧・セラー個別）はこの1つを使う。
+SELLER_THEME_JS = """<script>
+(function(){
+  var d=document.documentElement;
+  function ap(t){
+    d.dataset.theme=t;
+    var b=document.getElementById('theme-btn');
+    if(b){
+      var k=(t==='dark');
+      b.textContent=k?'\\u2600\\ufe0f':'\\ud83c\\udf19';
+      b.title=k?'\\u660e\\u308b\\u3044\\u914d\\u8272\\u306b\\u3059\\u308b':'\\u6697\\u3044\\u914d\\u8272\\u306b\\u3059\\u308b';
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',k?'true':'false');
+    }
+  }
+  var t=null;
+  try{t=localStorage.getItem('pdra_theme');}catch(e){}
+  if(t!=='dark'&&t!=='light'){
+    t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+  }
+  ap(t);
+  window.toggleTheme=function(){
+    var n=(d.dataset.theme==='dark')?'light':'dark';
+    try{localStorage.setItem('pdra_theme',n);}catch(e){}
+    ap(n);
+  };
+  document.addEventListener('DOMContentLoaded',function(){ap(d.dataset.theme||'light');});
+})();
+</script>"""
+
+# セクションの見た目。素の px で書いてよい（write_html が fluidize_html を通す）。
+# スマホでは .grid が2列になるので、3枚目以降を畳んで1行に収める。
+# そうしないと 36業者 x 3行 = 108行の帯になる。
+SELLER_CSS = """
+h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
+.sub{font-size:13px;color:var(--muted2);margin-bottom:18px}
+.seller-sec{margin:0 0 34px}
+.seller-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  padding-bottom:8px;border-bottom:1px solid var(--border2)}
+.seller-name{font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.seller-meta{font-size:12px;color:var(--muted2);flex:1 1 auto}
+.seller-more{font-size:12px;font-weight:700;color:var(--accent-dark);white-space:nowrap}
+.more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;
+  color:var(--accent-dark);border:1px solid var(--border2);padding:8px 18px;border-radius:23px}
+@media(max-width:767.98px){
+  .seller-sec{margin-bottom:24px}
+  .seller-sec .grid>*:nth-child(n+3){display:none}
+}
+"""
+
+
+def build_seller_pages(products, out_dir):
+    """セラー一覧（36セクション）1枚と、セラーごとのページ36枚を作る。"""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    from collections import defaultdict
+    by_seller = defaultdict(list)
+    for p in products:
+        s = p.get("seller")
+        # "uufinds" はセラーではなく出どころ（後から合流した 2,020件）。
+        # 業者の屋号ではないので一覧に出さない。
+        if s and s != "uufinds":
+            by_seller[s].append(p)
+
+    ranked = sorted(by_seller.items(), key=lambda kv: -len(kv[1]))
+
+    # ── セラー一覧（/seller/） ──
+    secs = []
+    for name, items in ranked:
+        slug = slugify(name)
+        pf   = seller_profile(items)
+        cards = "\n".join(make_card_html(p) for p in pick_featured(items, SELLER_CARDS))
+        secs.append(f"""<section class="seller-sec">
+  <div class="seller-head">
+    <div class="seller-name">{esc(name)}</div>
+    <div class="seller-meta">{esc(seller_meta_line(pf))}</div>
+    <a class="seller-more" href="/seller/{slug}/">この業者を見る &rarr;</a>
+  </div>
+  <div class="grid">{cards}</div>
+</section>""")
+
+    total = sum(len(v) for v in by_seller.values())
+    desc  = (f"PANDORA が掲載している仕入れ業者 {len(ranked)} 社の一覧。"
+             f"合計 {total:,} 点。業者ごとに取扱カテゴリと価格帯が違います。")
+    html = f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>セラー一覧 — {len(ranked)}社 | PANDORA</title>
+<meta name="description" content="{esc(desc[:150])}">
+<link rel="canonical" href="{DOMAIN}/seller/">
+{FONTS}
+{SELLER_THEME_JS}
+<style>{SHARED_CSS}{card_css()}{SELLER_CSS}</style>
+</head>
+<body>
+{NAV_HTML}
+<div class="wrap">
+  <h1>セラー一覧</h1>
+  <p class="sub">{esc(desc)}</p>
+  {"".join(secs)}
+  <a class="more-link" href="/catalog">全カタログへ</a>
+</div>
+{FOOTER_HTML}
+</body>
+</html>"""
+    write_html(out_dir / "index.html", html)
+
+    # ── セラーごとのページ（/seller/<slug>/） ──
+    count = 0
+    for name, items in ranked:
+        slug  = slugify(name)
+        s_dir = out_dir / slug
+        s_dir.mkdir(parents=True, exist_ok=True)
+        pf    = seller_profile(items)
+        cards = "\n".join(make_card_html(p) for p in pick_featured(items, 24))
+        tops  = "・".join(f"{CAT_JA.get(t, t)} {c:,}点" for t, c in pf["top"])
+        d2 = (f"仕入れ業者 {name} の取扱商品 {pf['n']:,} 点。{pf['head']}。"
+              f"主な内訳は {tops}。")
+        html = f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{esc(name)} の取扱商品 — {pf['n']:,}点 | PANDORA</title>
+<meta name="description" content="{esc(d2[:150])}">
+<link rel="canonical" href="{DOMAIN}/seller/{slug}/">
+{FONTS}
+{SELLER_THEME_JS}
+<style>{SHARED_CSS}{card_css()}{SELLER_CSS}</style>
+</head>
+<body>
+{NAV_HTML}
+<div class="wrap">
+  <h1>{esc(name)}</h1>
+  <p class="sub">{esc(seller_meta_line(pf))}<br>{esc(f"主な内訳は {tops}。" if tops else "")}</p>
+  <div class="grid">{cards}</div>
+  <a class="more-link" href="/catalog?seller={quote(name)}">{esc(name)}の商品をすべて見る &rarr;</a>
+  <a class="more-link" href="/seller/" style="margin-left:8px">セラー一覧へ</a>
+</div>
+{FOOTER_HTML}
+</body>
+</html>"""
+        write_html(s_dir / "index.html", html)
+        count += 1
+    print(f"  [seller] 一覧1ページ + {count} 業者ページ生成（合計 {total:,} 点）")
+
 # ── 4. ラグジュアリーページ ──────────────────────────────────────────
 def build_luxury_page(products, out_dir):
     from collections import defaultdict
@@ -1635,6 +1841,11 @@ def build_sitemap(products, out_path: Path, uids=None):
     brands = {p["brand"] for p in products if p.get("brand")}
     for brand in sorted(brands):
         urls.append(f'  <url><loc>{DOMAIN}/brand/{slugify(brand)}/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>')
+    # セラー（屋号。uufinds は出どころなので除く）
+    urls.append(f'  <url><loc>{DOMAIN}/seller/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>')
+    sellers = {p["seller"] for p in products if p.get("seller") and p["seller"] != "uufinds"}
+    for s in sorted(sellers):
+        urls.append(f'  <url><loc>{DOMAIN}/seller/{slugify(s)}/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>')
     # 商品
     seen_aid = set()
     for p in products:
@@ -2071,6 +2282,7 @@ def main():
     sync_shared_css()      # 手書きページの配色・カードCSSを正本に合わせる
     build_category_pages(products, ROOT / "category")
     build_brand_pages(products, ROOT / "brand")
+    build_seller_pages(products, ROOT / "seller")
     build_luxury_page(products, ROOT / "luxury")
     build_popular_page(products, ROOT / "popular")
     build_sitemap(products, ROOT / "sitemap.xml", uids=made)

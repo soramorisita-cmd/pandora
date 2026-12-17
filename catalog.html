@@ -599,7 +599,8 @@ async function init(){
        **カードを組む前に必ず await すること。** */
     const shortP=oopbuyLoadShortlinks();
     const params=new URLSearchParams(location.search);
-    const catParam=params.get('cat'),brandParam=params.get('brand');
+    const catParam=params.get('cat'),brandParam=params.get('brand'),
+          sellerParam=params.get('seller');
     if(params.get('new')){
       NEW_MODE=true;
       const res=await fetch('./products.json');
@@ -609,9 +610,17 @@ async function init(){
       prods.forEach((p,i)=>{p._i=i;});
       ALL=prods.slice(-NEW_LIMIT).reverse();
       loadedFull=true;
-    }else if(brandParam){
+    }else if(brandParam||sellerParam){
+      /* ?seller= は 2026-12-17 まで**読まれていなかった**。6ファイルのコメントは
+         「今までどおり動く」と書いてあるが params.get('seller') がどこにも無く、
+         /catalog?seller=godmall は 17,759件のまま（実測）。セラー別ページの
+         「すべて見る」がここへ来るので、ブランドと同じ扱いにする。
+         data/cat/*.json にも seller（屋号）が入っているので ?cat= とも重ねられる。
+         3つとも足すのは、絞り込みを重ねられるという 12-09 の決め事に合わせるため。 */
       await ensureFullData();
-      selBrands.add(brandParam);
+      if(brandParam)selBrands.add(brandParam);
+      if(sellerParam)selSellers.add(sellerParam);
+      if(catParam)selCats.add(catParam);
     }else if(catParam){
       try{
         ALL=await fetchCat(catParam);
@@ -634,6 +643,7 @@ async function init(){
       +'QC\u5199\u771f\u306e\u679a\u6570\u306f\u4ee3\u884c\u696d\u8005\u304c\u5b9f\u969b\u306b\u767a\u6ce8\u51e6\u7406\u3057\u305f\u969b\u306b\u751f\u6210\u3055\u308c\u308b\u305f\u3081\u3001'
       +'\u591a\u3044\u307b\u3069\u5b9f\u969b\u306b\u58f2\u308c\u3066\u3044\u308b\u5546\u54c1\u3067\u3059\uff08\u679a\u6570\u304c\u5206\u304b\u308b\u306e\u306f\u4e00\u90e8\u306e\u5546\u54c1\u306e\u307f\uff09\u3002<br>'
       +'\u8cfc\u5165\u30ea\u30f3\u30af\u306f <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy</a> \u7d4c\u7531\u3067\u3059\u3002'
+      +' \u30fb <a href="/seller/">\u30bb\u30e9\u30fc\u4e00\u89a7</a>'
       +' \u30fb <a href="/">\u30c8\u30c3\u30d7</a> \u30fb <a href="/popular/">\u4eba\u6c17</a> \u30fb <a href="/luxury/">LUXURY</a>'
       +' \u30fb <a href="/search">\u5546\u54c1\u691c\u7d22</a> \u30fb <a href="/tools">\u30c4\u30fc\u30eb</a>';
     document.getElementById('loading').style.display='none';

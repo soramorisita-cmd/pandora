@@ -3061,6 +3061,132 @@ else:
         ok("sitemap の商品URL %d 件が products/ のページと一致" % len(_locs))
 
 
+
+print("\n[23] 2026-12-17 セラー別のセクション（uufinds の /vdSettlement に当たるもの）")
+# uufinds は1セクションに「セラー名 / Item 件数 / QC 枚数 / FOLLOW /
+# BROWSE SHOP / 商品5枚」を出している。こちらが**埋められないのは3つ**:
+#   QC 枚数 … qc_photos は seller=="uufinds" の 2,020件にしか無い。
+#             yupoo の36業者は1件も持たないので、出せば全部 0 になる
+#   FOLLOW  … 静的サイトなのでアカウントも状態も無い
+#   販売数  … 持っていない
+# 代わりに products.json から算出した肩書き（何屋か・中央値・ブランド数）を出す。
+# **手書きの表にしないこと。** 36業者ぶん手で書くと商品が増えたとき黙って古くなる。
+_bs23   = read("build_static.py")
+_code23 = re.sub(r'"""[\s\S]*?"""', "", _bs23)
+_code23 = re.sub(r"(?m)^\s*#.*$", "", _code23)   # 自分のコメントで通らないように
+_cat23  = read("catalog.html")
+# **コメントを落としてから見る。** この節の説明コメント自体に
+# params.get('seller') の字が入っていて、本体を消しても通った。
+_cat23c = re.sub(r"/\*[\s\S]*?\*/", "", _cat23)
+
+# 生きているセラー（build_static.py と同じ除外をかける）
+_sell23 = sorted({p["seller"] for p in _items
+                  if p.get("seller") and p["seller"] != "uufinds" and not _dead(p)})
+
+def _slug23(s):
+    s = re.sub(r"[^\w\s-]", "", str(s or "")).strip()
+    return re.sub(r"[\s_-]+", "-", s).lower() or "unknown"
+
+# (a) 生成する側があること。定義だけでは誰も呼ばない
+bad = []
+if len(re.findall(r"(?<!def )build_seller_pages\(", _code23)) < 1:
+    bad.append("main が build_seller_pages() を呼んでいない")
+if not re.search(r"def seller_profile\s*\(", _code23):
+    bad.append("seller_profile() が無い（肩書きを算出する所）")
+# ファイル全体で探すと sitemap 側の同じ字を拾って通ってしまう。
+# **一覧を作っている関数の中だけ**を見る。
+_m23  = re.search(r"def build_seller_pages\([\s\S]*?\n(?=\S)", _code23)
+_fn23 = _m23.group(0) if _m23 else ""
+if not re.search(r'!=\s*["\']uufinds["\']', _fn23):
+    bad.append("build_seller_pages が uufinds をセラー一覧から外していない"
+               "（uufinds は業者の屋号ではなく、後から合流した 2,020件の出どころ）")
+if bad:
+    for b in bad:
+        ng("セラーページ: %s" % b)
+else:
+    ok("セラーページを生成する側がある（uufinds は屋号ではないので外す）")
+
+# (b) 肩書きは算出。屋号を build_static.py に並べたら負け
+_hard = [s for s in _sell23 if ('"%s"' % s) in _code23 or ("'%s'" % s) in _code23]
+if _hard:
+    ng("セラーの屋号が build_static.py に直接書いてある（手書きの表は商品が"
+       "増えると黙って古くなる。products.json から算出すること）: %s"
+       % "、".join(_hard[:5]))
+else:
+    ok("セラーの肩書きは products.json から算出している（手書きの表が無い）")
+
+# (c) ?seller= を catalog.html が読むこと。
+#     2026-12-17 まで**読んでいなかった**。6ファイルのコメントは「動く」と
+#     書いてあったが params.get('seller') がどこにも無く、/catalog?seller=godmall は
+#     17,759件のまま出ていた。セラーページの「すべて見る」がここへ来る。
+bad = []
+if not re.search(r"params\.get\(['\"]seller['\"]\)", _cat23c):
+    bad.append("catalog.html が params.get('seller') を読んでいない")
+if not re.search(r"selSellers\.add\(sellerParam\)", _cat23c):
+    bad.append("読んだ ?seller= を selSellers に入れていない")
+if bad:
+    for b in bad:
+        ng("?seller=: %s（セラーページの『すべて見る』が全件になる）" % b)
+else:
+    ok("catalog.html が ?seller= を読んで絞り込みに入れている")
+
+# (d) 出来上がりを数える。一覧は業者ぶんのセクションを持つこと
+if not os.path.exists("seller/index.html"):
+    ng("seller/index.html が無い（ビルドしていない）")
+else:
+    _sidx = read("seller/index.html")
+    _nsec = _sidx.count('class="seller-sec"')
+    if _nsec != len(_sell23):
+        ng("セラー一覧のセクションが %d 本。生きている業者は %d 社"
+           % (_nsec, len(_sell23)))
+    else:
+        ok("セラー一覧に %d 社ぶんのセクションがある" % _nsec)
+
+    # (e) QC 枚数を出していないこと。出せば36業者すべて 0 になる
+    _metas = re.findall(r'class="seller-meta">([^<]*)<', _sidx)
+    _qc = [m for m in _metas if "QC" in m]
+    if _qc:
+        ng("セクションの見出しに QC 枚数を出している。yupoo の %d 社は"
+           "qc_photos を1件も持たないので全部 0 になる: %s" % (len(_sell23), _qc[0]))
+    else:
+        ok("セクションの見出しに QC 枚数を出していない（全業者 0 になるため）")
+
+    # (f) 中身が空のセクションが無いこと
+    _empty = _sidx.count('<div class="grid"></div>')
+    if _empty:
+        ng("商品が1枚も入っていないセクションが %d 本ある" % _empty)
+    else:
+        ok("どのセクションにも商品が入っている")
+
+# (g) スマホで3枚目以降を畳むこと。畳まないと 36社 x 3行 の帯になる
+if "nth-child(n+3)" not in _bs23:
+    ng("スマホでセクションの3枚目以降を畳んでいない"
+       "（.grid は2列なので 5枚 = 3行。36社ぶんで画面が帯だらけになる）")
+else:
+    ok("スマホはセクションを1行に畳む（3枚目以降を出さない）")
+
+# (h) 業者ごとのページが実在し、「すべて見る」が ?seller= へ行くこと
+_miss = [s for s in _sell23 if not os.path.exists("seller/%s/index.html" % _slug23(s))]
+if _miss:
+    ng("セラーページが無い業者が %d 社: %s" % (len(_miss), "、".join(_miss[:5])))
+else:
+    ok("%d 社すべてにページがある（/seller/<slug>/）" % len(_sell23))
+    _one = read("seller/%s/index.html" % _slug23(_sell23[0]))
+    if "/catalog?seller=" not in _one:
+        ng("セラーページの「すべて見る」が /catalog?seller= へ行っていない")
+    else:
+        ok("セラーページから /catalog?seller= へ送っている")
+
+# (i) sitemap に載せること（載せないと検索から入れない）
+_sm23 = read("sitemap.xml")
+_nsm = len(re.findall(r"<loc>[^<]*/seller/[^<]+/</loc>", _sm23))
+if "/seller/</loc>" not in _sm23 or _nsm != len(_sell23):
+    ng("sitemap のセラーURLが %d 件（一覧の有無: %s）。業者は %d 社"
+       % (_nsm, "有" if "/seller/</loc>" in _sm23 else "無", len(_sell23)))
+else:
+    ok("sitemap に一覧 1 件と業者 %d 件が載っている" % _nsm)
+
+
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が
 # 報告されないまま sys.exit(1) で打ち切られ、落ちていないときは
 # 終了コードも 0 になる。項目16 を追記したとき実際にそうなった。

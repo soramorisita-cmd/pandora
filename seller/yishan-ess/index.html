@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>yishan-ess の取扱商品 — 110点 | PANDORA</title>
+<meta name="description" content="仕入れ業者 yishan-ess の取扱商品 110 点。パーカー・Tシャツが中心。主な内訳は パーカー 28点・Tシャツ 22点・パンツ 22点。">
+<link rel="canonical" href="https://pandora-doj.pages.dev/seller/yishan-ess/">
+
+<script>
+(function(){
+  var d=document.documentElement;
+  function ap(t){
+    d.dataset.theme=t;
+    var b=document.getElementById('theme-btn');
+    if(b){
+      var k=(t==='dark');
+      b.textContent=k?'\u2600\ufe0f':'\ud83c\udf19';
+      b.title=k?'\u660e\u308b\u3044\u914d\u8272\u306b\u3059\u308b':'\u6697\u3044\u914d\u8272\u306b\u3059\u308b';
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',k?'true':'false');
+    }
+  }
+  var t=null;
+  try{t=localStorage.getItem('pdra_theme');}catch(e){}
+  if(t!=='dark'&&t!=='light'){
+    t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+  }
+  ap(t);
+  window.toggleTheme=function(){
+    var n=(d.dataset.theme==='dark')?'light':'dark';
+    try{localStorage.setItem('pdra_theme',n);}catch(e){}
+    ap(n);
+  };
+  document.addEventListener('DOMContentLoaded',function(){ap(d.dataset.theme||'light');});
+})();
+</script>
+<style>
+/* 比例拡縮。unit(w)=w<768?clamp(.82,w/390,1.15):min(1,w/1600)
+   PC の分母だけ uufinds の 1920 ではなく 1600。理由は fluid_css.py の SCALE_W */
+:root{--ui-unit:min(1px,100vw/1600)}
+@media(max-width:767.98px){:root{--ui-unit:clamp(.82px,100vw/390,1.15px)}}
+:root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f9f9fb;--s3:#f4f4f6;--border:#f4f4f6;--border2:#d8d8e0;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--pill:#e9e9ee;--r:15px;--r2:10px;--on-accent:#ffffff}
+html[data-theme=dark]{color-scheme:dark;--bg:#16161d;--s1:#21212a;--s2:#1d1d24;--s3:#282833;--border:#282833;--border2:#333342;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--pill:#2e2e3b;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
+
+/* 「詳しい条件」。セラー（37業者の屋号）を既定の視界から外す折りたたみ。
+   godmall / huskyreps は買い手に意味を持たないが、気に入ったセラーで
+   絞る道は残す。#se は DOM に残るので ?seller= も検査も今までどおり動く。 */
+.adv{flex:0 0 auto}
+/* 読み上げ専用。見える位置に出すと貼り付きヘッダーの高さが変わる。 */
+.sr-only{position:absolute;width:calc(1 * var(--ui-unit,1px));height:calc(1 * var(--ui-unit,1px));padding:0;margin:calc(-1 * var(--ui-unit,1px));overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.adv>summary{list-style:none;cursor:pointer;font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--muted2);padding:calc(5 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border:1px solid var(--border2);border-radius:999px;background:var(--s1);white-space:nowrap}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::after{content:"▾";margin-left:calc(5 * var(--ui-unit,1px))}
+.adv[open]>summary{color:var(--accent);border-color:var(--accent)}
+.adv[open]>summary::after{content:"▴"}
+.adv-body{display:flex;flex-wrap:wrap;align-items:center;gap:calc(9 * var(--ui-unit,1px));padding-top:calc(9 * var(--ui-unit,1px))}
+/* キーボードでの居場所。これが無いと tab で通る209要素が全部無印になる。
+   outline 系は fluid_css.NO_SCALE_PROPS なので拡縮されない。 */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:calc(3 * var(--ui-unit,1px))}
+
+/* ── スマホの下タブバー ───────────────────────────────────────────
+   2026-12-15 に uufinds のスマホを実機相当（390×844・iPhone の UA・
+   touch 有効）で描画して測った値。uufinds は一覧ページで画面に貼り付く
+   ものが「上のヘッダー64px」と「下のタブバー50px」の2つだけで、
+   絞り込みの類は一切上に置いていない。その形をそのまま採る。
+
+     view.nut-tabbar  position:fixed; height:50px; z-index:888;
+                      justify-content:space-around; background:#fff
+     .nut-tabbar-item flex:1 1 0; height:50px
+       アイコン 20×20 / ラベル font-size:10px / line-height:12px
+     中央だけ 44×44・border-radius:50%・background:#0a5ef7・影つき
+
+   PC では出さない（uufinds も PC には無い）。 */
+.tabbar{display:none}
+.backtop{display:none}
+@media(max-width:767.98px){
+  /* top:auto と border-bottom:0 を明記するのは、生成ページの
+     nav{position:sticky;top:0;border-bottom:1px solid …} が <nav class=tabbar>
+     にも当たるから。top と bottom と height が同時に決まると top が勝ち、
+     下タブが画面の一番上に出てヘッダーを覆っていた（2026-12-15 に実測で発見。
+     catalog.html は nav{} の写しを持たないので、そこだけ正しく見えていた）。 */
+  .tabbar{display:flex;position:fixed;left:0;right:0;top:auto;bottom:0;z-index:888;height:calc(50 * var(--ui-unit,1px));align-items:center;justify-content:space-around;background:var(--s1);border-top:1px solid var(--border);border-bottom:0;box-shadow:0 calc(-1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.05)}
+  .tabbar-item{flex:1 1 0;min-width:0;height:calc(50 * var(--ui-unit,1px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2 * var(--ui-unit,1px));color:var(--muted)}
+  .tabbar-item.on{color:var(--accent)}
+  .tabbar-ico{width:calc(20 * var(--ui-unit,1px));height:calc(20 * var(--ui-unit,1px));display:block;flex:0 0 auto}
+  .tabbar-lb{font-size:max(10px,calc(10 * var(--ui-unit,1px)));line-height:calc(12 * var(--ui-unit,1px));white-space:nowrap}
+  /* 中央の丸。uufinds は 44×44 で左右に 15px の余白を取っている。 */
+  .tabbar-fab{flex:0 0 auto;width:calc(44 * var(--ui-unit,1px));height:calc(44 * var(--ui-unit,1px));margin:0 calc(15 * var(--ui-unit,1px));display:flex;align-items:center;justify-content:center;border:1px solid var(--accent);border-radius:50%;background:var(--accent);color:var(--on-accent);box-shadow:0 calc(4 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px)) rgba(0,0,0,.18);cursor:pointer;font:inherit;padding:0}
+  .tabbar-fab svg{width:calc(20 * var(--ui-unit,1px));height:calc(20 * var(--ui-unit,1px));display:block}
+  /* 効いている絞り込みの数。シートを閉じていると中が見えないので、
+     ここに出さないと「なぜ件数が少ないのか」が画面のどこにも無くなる。 */
+  .tabbar-fab{position:relative}
+  .tabbar-fab .fab-badge{position:absolute;top:calc(-2 * var(--ui-unit,1px));right:calc(-2 * var(--ui-unit,1px));min-width:calc(16 * var(--ui-unit,1px));height:calc(16 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;padding:0 calc(4 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--accent);background:var(--s1);color:var(--accent);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;line-height:1}
+  .tabbar-fab .fab-badge:empty{display:none}
+  /* 最後の行がタブバーに隠れないように場所を空ける。
+     body は * より詳しいので *{padding:0} に負けない。 */
+  body{padding-bottom:calc(50 * var(--ui-unit,1px))}
+  /* 右下に浮く「先頭へ」。uufinds の .floating-backtop__item は
+     44×44・角丸10px・background:rgba(0,0,0,.45)・bottom:100px。 */
+  .backtop{display:flex;position:fixed;right:calc(10 * var(--ui-unit,1px));bottom:calc(100 * var(--ui-unit,1px));z-index:887;width:calc(44 * var(--ui-unit,1px));height:calc(44 * var(--ui-unit,1px));align-items:center;justify-content:center;border:0;border-radius:calc(10 * var(--ui-unit,1px));background:rgba(0,0,0,.45);color:#fff;font-size:max(14px,calc(18 * var(--ui-unit,1px)));line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;padding:0;font-family:inherit}
+  .backtop.on{opacity:1;pointer-events:auto}
+}
+
+.theme-btn{appearance:none;font:inherit;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:1;cursor:pointer;flex:0 0 auto;padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border2);background:var(--s1);color:var(--muted)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;font-size:max(14px,calc(16 * var(--ui-unit,1px)));line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 calc(1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.04)}
+.nav-inner{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:0 calc(14 * var(--ui-unit,1px));height:calc(66 * var(--ui-unit,1px));display:flex;align-items:center;gap:calc(10 * var(--ui-unit,1px));overflow-x:auto;scrollbar-width:none}
+/* 横に送れることを見せる（2026-12-13 の UX 監査）。
+   .nav-inner は overflow-x:auto だが scrollbar-width:none でつまみを
+   消してあるので、390px のスマホでは 6本中3本（商品検索・ツール・Oopbuy）と
+   配色の切り替えボタン、計 282px 分が画面の外に居るのに気づけなかった。
+   送れる側だけ端を薄くする。印を付けるのは click-tracker.js。
+   覆い（::after）ではなく mask なのは、中のリンクを押せなくしないため。 */
+.nav-inner.sc-right{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%);mask-image:linear-gradient(to right,#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%)}
+.nav-inner.sc-left{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)));mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)))}
+.nav-inner.sc-left.sc-right{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)),#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)),#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%)}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-logo{font-weight:700;font-size:max(14px,calc(20 * var(--ui-unit,1px)));letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:calc(10 * var(--ui-unit,1px))}
+.nav-logo span{color:var(--accent)}
+.nav-link{flex:0 0 auto;font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:500;color:var(--muted);padding:0 calc(14 * var(--ui-unit,1px));height:calc(45 * var(--ui-unit,1px));display:inline-flex;align-items:center;border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
+.nav-link:hover{color:var(--accent);border-color:var(--accent)}
+.nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}html[data-theme=dark] .nav-luxury{color:var(--gold)!important}
+.nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
+.wrap{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:calc(24 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px)) calc(60 * var(--ui-unit,1px))}
+footer{text-align:center;padding:calc(24 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted)}
+footer a{color:var(--accent)}
+@media(max-width:767.98px){
+  /* 高さ70px・左右12px・間10px は uufinds のスマホヘッダーの実測値
+     （QcFindsMobileHeader の .qc-mobile-header）。index.html の .nav-inner と
+     同じ値にしてある。ずれると index 側の .cat-bar が nav の下に潜る。
+     朝に書いた 66px は calc(100vh - 66px) からの推定だった。 */
+  /* 2026-12-15 に測り直した。uufinds の header.site-header-mobile は
+     height:64px / padding:0 16px / align-items:center。70px は 12-08 に
+     読んだ古い版（.qc-mobile-header）の値で、作り直された今は 64px。 */
+  .nav-inner{gap:calc(10 * var(--ui-unit,1px));padding:0 calc(16 * var(--ui-unit,1px));height:calc(64 * var(--ui-unit,1px))}
+  .nav-logo{font-size:max(14px,calc(18 * var(--ui-unit,1px)))}
+  .nav-link{font-size:max(13px,calc(13 * var(--ui-unit,1px)));padding:0 calc(11 * var(--ui-unit,1px));height:calc(40 * var(--ui-unit,1px))}
+  /* 中身の左右も 16px に揃える。uufinds のスマホは本文が一律 16px 内寄せで、
+     #grid（0 16px）だけ直しても生成ページの .grid は .wrap の 14px のままで、
+     カードが 171px になって一覧とズレていた。 */
+  .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
+}
+
+.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+  padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
+  background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
+.gf-btn:hover{background:var(--s2)}
+.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+.card.g-hidden{display:none}
+.tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
+.tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
+
+a{color:inherit;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(calc(200 * var(--ui-unit,1px)),1fr));gap:calc(20 * var(--ui-unit,1px)) calc(16 * var(--ui-unit,1px));margin:calc(10 * var(--ui-unit,1px)) 0 0}
+/* catalog.html と index.html の #grid は body 直下の #app の中にあり、.wrap の外。
+   つまり中央寄せも左右の余白も効いていない。auto-fill で画面幅いっぱいに詰めて
+   いた間は「全幅のグリッド」として成立していたが、固定5列にした途端に左端へ
+   張り付き、中央寄せのヘッダーとずれた。ここで .wrap と同じ内寄せをする。
+   .wrap の中にある生成ページの .grid には影響しない（#grid は動的一覧だけ）。 */
+#grid{max-width:calc(1430 * var(--ui-unit,1px));margin-left:auto;margin-right:auto;padding:0 calc(14 * var(--ui-unit,1px));box-sizing:border-box}
+.card{width:100%;background:var(--s1);border-radius:var(--r);box-sizing:border-box;padding:calc(10 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px)) 0;transition:background .8s ease}
+.card-ph{position:relative;width:100%;display:flex;align-items:center;justify-content:center;height:calc(270 * var(--ui-unit,1px));overflow:hidden;box-sizing:border-box;border-radius:var(--r2) var(--r2) 0 0;border:1px solid var(--border);background:var(--s1);cursor:pointer;transition:border-color .8s ease}
+.card:hover .card-ph{border-color:var(--border2)}
+.card-img{width:100%;height:100%;object-fit:cover;display:block}
+.card-noimag{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:max(10px,calc(10 * var(--ui-unit,1px)));letter-spacing:calc(1 * var(--ui-unit,1px));color:var(--muted);text-transform:uppercase;font-weight:700}
+.card-noimag span{font-size:max(10px,calc(10 * var(--ui-unit,1px)));letter-spacing:calc(1 * var(--ui-unit,1px));color:var(--muted);text-transform:uppercase;font-weight:700}
+.brb{position:absolute;left:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--accent);color:var(--on-accent);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:700;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:88%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chb{position:absolute;right:calc(10 * var(--ui-unit,1px));top:calc(10 * var(--ui-unit,1px));background:var(--pill);color:var(--muted2);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:600;padding:calc(3 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px));border-radius:999px;max-width:50%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-body{font-size:max(14px,calc(14 * var(--ui-unit,1px)));width:100%;display:flex;flex-direction:column;justify-content:space-between;padding:calc(16 * var(--ui-unit,1px)) calc(10 * var(--ui-unit,1px));box-sizing:border-box;background:var(--s2);border-radius:0 0 var(--r2) var(--r2)}
+.card-title a{padding:calc(5 * var(--ui-unit,1px)) 0;margin:calc(-5 * var(--ui-unit,1px)) 0}
+.card-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis;height:calc(50 * var(--ui-unit,1px));line-height:calc(25 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--text);overflow-wrap:anywhere;word-break:normal;margin-bottom:calc(15 * var(--ui-unit,1px))}
+.card-num{display:flex;align-items:center;justify-content:space-between;gap:calc(6 * var(--ui-unit,1px))}
+.card-price{height:calc(21 * var(--ui-unit,1px));font-weight:700;font-size:max(14px,calc(18 * var(--ui-unit,1px)));color:var(--text);white-space:nowrap}
+.card-price span{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)))}
+.card-price-cny{font-weight:400;font-size:max(14px,calc(14 * var(--ui-unit,1px)));color:var(--muted);white-space:nowrap}
+/* 価格が取れていないとき。行ごと消すとボタンが詰まるので場所は空ける */
+.card-price-na{color:var(--muted2);font-weight:400;font-size:max(13px,calc(13 * var(--ui-unit,1px)))}
+.card-qc{display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);line-height:1;margin-top:calc(10 * var(--ui-unit,1px))}
+.card-weight{font-weight:500;font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted);display:flex;align-items:center;gap:calc(4 * var(--ui-unit,1px));overflow:hidden;white-space:nowrap;margin-top:calc(10 * var(--ui-unit,1px))}
+.card-weight svg{opacity:.55;flex:0 0 auto}
+.card-actions{margin-top:calc(12 * var(--ui-unit,1px));display:flex;align-items:center;justify-content:space-between}
+.btn-buy{flex:1;height:calc(36 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;gap:calc(6 * var(--ui-unit,1px));margin-right:calc(10 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:700;background:var(--accent);color:var(--on-accent)}
+.btn-buy:hover{filter:brightness(1.12)}
+/* 行き先が Oopbuy のときだけマークを出す。uufinds の .good-channel は
+   代理店のロゴ(16px)＋代理店名で、それに合わせた。
+   .oop が付いていないボタンは行き先が Oopbuy ではない（元URLや短縮リンク、
+   78件ある）。**そこにマークと「Oopbuy」を出してはいけない** — 行き先を
+   偽ることになる。だからビルダー側で class と文字を出し分けている。
+   ::before にしてあるのは、カードを組む3箇所の HTML を増やさないため。 */
+.btn-buy.oop::before{content:"";flex:0 0 auto;width:calc(16 * var(--ui-unit,1px));height:calc(16 * var(--ui-unit,1px));background:url(/oopbuy-mark.png) center/contain no-repeat}
+/* uufinds の副ボタンは 36×36 の丸（絵柄だけ）だが、虫眼鏡だけでは何のボタンか
+   分からないため「QC」の文字を添えている。意図的な相違点。高さ36pxと角丸23pxは
+   .btn-buy と揃えてある。 */
+.btn-qc{flex:0 0 auto;height:calc(36 * var(--ui-unit,1px));padding:0 calc(13 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;gap:calc(5 * var(--ui-unit,1px));border:1px solid var(--border2);border-radius:calc(23 * var(--ui-unit,1px));background:var(--s1);color:var(--accent);font-size:max(13px,calc(13 * var(--ui-unit,1px)));font-weight:700;white-space:nowrap}
+.btn-qc:hover{border-color:var(--accent)}
+.btn-qc svg{width:calc(14 * var(--ui-unit,1px));height:calc(14 * var(--ui-unit,1px));flex:0 0 auto}
+@media(max-width:767.98px){
+  /* 2026-12-15 実測の uufinds 一覧（390×844）。CSS ファイルではなく
+     描画結果を測った値:
+       外側 16px / 列の間 20px / 行の間 20px  → カード 169px
+       .li      169×329・border-radius:15px・border:1px・overflow:hidden
+       .topImg  165×167（ほぼ正方）・object-fit:cover
+       .details padding:10px 12px・background は1段明るい面
+       .name    font-size:12px / line-height:18.5px / 2行 = 37px / 下 5px
+       価格      font-size:15px / font-weight:700
+       買うボタン min-height:44px（iOS の最小当たり判定と同じ）
+     前は 外側13 / 間13 / 本文 10px 8px 12px / 行送り18px / ボタン36px。 */
+  /* uufinds は最初の商品がヘッダーの真下 y=64 に出る。.grid の上の
+     10px（PC 用）を残すとそこに隙間ができるので、スマホでは 0 にする。 */
+  .grid{grid-template-columns:repeat(2,minmax(calc(100 * var(--ui-unit,1px)),1fr));gap:calc(20 * var(--ui-unit,1px));margin-top:0}
+  #grid{padding:0 calc(16 * var(--ui-unit,1px))}
+  .card{padding:0;overflow:hidden;border:1px solid var(--border)}
+  .card-ph{aspect-ratio:1/1;height:auto}
+  .card-body{padding:calc(10 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px))}
+  .card-title{font-size:max(12px,calc(12 * var(--ui-unit,1px)));line-height:calc(18.5 * var(--ui-unit,1px));height:calc(37 * var(--ui-unit,1px));margin-bottom:calc(5 * var(--ui-unit,1px))}
+  .card-price{font-size:max(14px,calc(15 * var(--ui-unit,1px)));line-height:calc(20 * var(--ui-unit,1px));height:auto}
+  .card-price span,.card-price-cny{font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
+  .brb{left:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
+  .chb{right:calc(8 * var(--ui-unit,1px));top:calc(8 * var(--ui-unit,1px))}
+  /* 2列だとカードの内寸が約145pxしかない。QCの丸を詰めて購入ボタンの幅を残す */
+  .card-actions{margin-top:calc(8 * var(--ui-unit,1px))}
+  .btn-buy{height:calc(44 * var(--ui-unit,1px));margin-right:calc(6 * var(--ui-unit,1px));gap:calc(4 * var(--ui-unit,1px));font-size:max(13px,calc(13 * var(--ui-unit,1px)))}
+  .btn-buy.oop::before{width:calc(14 * var(--ui-unit,1px));height:calc(14 * var(--ui-unit,1px))}
+  .btn-qc{height:calc(44 * var(--ui-unit,1px));padding:0 calc(9 * var(--ui-unit,1px));gap:calc(3 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)))}
+  .btn-qc svg{width:calc(12 * var(--ui-unit,1px));height:calc(12 * var(--ui-unit,1px))}
+}
+
+h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spacing:-.015em;margin-bottom:calc(6 * var(--ui-unit,1px))}
+.sub{font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);margin-bottom:calc(18 * var(--ui-unit,1px))}
+.seller-sec{margin:0 0 calc(34 * var(--ui-unit,1px))}
+.seller-head{display:flex;align-items:baseline;gap:calc(10 * var(--ui-unit,1px));flex-wrap:wrap;
+  padding-bottom:calc(8 * var(--ui-unit,1px));border-bottom:1px solid var(--border2)}
+.seller-name{font-size:max(14px,calc(17 * var(--ui-unit,1px)));font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.seller-meta{font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted2);flex:1 1 auto}
+.seller-more{font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--accent-dark);white-space:nowrap}
+.more-link{display:inline-block;margin-top:calc(28 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;
+  color:var(--accent-dark);border:1px solid var(--border2);padding:calc(8 * var(--ui-unit,1px)) calc(18 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px))}
+@media(max-width:767.98px){
+  .seller-sec{margin-bottom:calc(24 * var(--ui-unit,1px))}
+  .seller-sec .grid>*:nth-child(n+3){display:none}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/">PANDORA<span>REPS</span></a>
+    <a class="nav-link" href="/catalog">全商品</a>
+    <a class="nav-link" href="/popular/">人気</a>
+    <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
+    <a class="nav-link" href="/search">商品検索</a>
+    <a class="nav-link" href="/tools">ツール</a>
+    <a class="nav-link" href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy</a>
+    <button class="theme-btn" id="theme-btn" type="button" onclick="toggleTheme()" aria-label="配色を切り替える">🌙</button>
+  </div>
+</nav>
+<div class="wrap">
+  <h1>yishan-ess</h1>
+  <p class="sub">110点 ・ パーカー・Tシャツが中心 ・ 中央値 2,553円 ・ 1ブランド<br>主な内訳は パーカー 28点・Tシャツ 22点・パンツ 22点。</p>
+  <div class="grid"><div class="card">
+  <a class="card-ph" href="/products/241881371"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/5d54b0bb59.jpg" alt="ESSENTIALS NBA Tee and Shorts" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">Tシャツ</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/241881371">ESSENTIALS NBA Tee and Shorts</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,908</div><div class="card-price-cny">80元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7786619699?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/241881371?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/241879770"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9324623348.jpg" alt="ESSENTIALS 25AS polo Fleece" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">トップス</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/241879770">ESSENTIALS 25AS polo Fleece</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>3,388</div><div class="card-price-cny">142元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7784913809?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/241879770?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/202435801"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ade79a9bd6.jpeg" alt="ESSENTIALS 22SS Kids Shorts" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">ショーツ</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/202435801">ESSENTIALS 22SS Kids Shorts</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,312</div><div class="card-price-cny">55元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7798661536?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/202435801?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/202435506"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/5dbd1bd401.jpeg" alt="ESSENTIALS 22SS Kids T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">Tシャツ</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/202435506">ESSENTIALS 22SS Kids T-shirt</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>1,312</div><div class="card-price-cny">55元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7798661536?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/202435506?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/202435345"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ebbb77b7c2.jpg" alt="ESSENTIALS 22SS Kids Sweatpants" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">パンツ</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/202435345">ESSENTIALS 22SS Kids Sweatpants</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,123</div><div class="card-price-cny">89元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7795611401?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/202435345?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/202435150"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/55311f91c9.jpg" alt="ESSENTIALS 22SS Kids Hoodie" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">パーカー</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/202435150">ESSENTIALS 22SS Kids Hoodie</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,123</div><div class="card-price-cny">89元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7795611401?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/202435150?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200325437"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/57bf9632ca.jpeg" alt="ESSENTIALS Kids Hoodie" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">パーカー</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200325437">ESSENTIALS Kids Hoodie</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,123</div><div class="card-price-cny">89元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7798659586?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200325437?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200325269"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bd992e65bf.jpeg" alt="ESSENTIALS Kids Sweatpants" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">パンツ</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200325269">ESSENTIALS Kids Sweatpants</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,123</div><div class="card-price-cny">89元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7798659586?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200325269?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200342492"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b8d2885659.jpeg" alt="ESSENTIALS 23FW Sweatshirt Crewneck" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">スウェット</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200342492">ESSENTIALS 23FW Sweatshirt Crewneck</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,910</div><div class="card-price-cny">122元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7782567269?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200342492?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200340968"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f2aeb2bd21.jpeg" alt="ESSENTIALS SS23 Crewneck Sweatshirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">スウェット</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200340968">ESSENTIALS SS23 Crewneck Sweatshirt</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,553</div><div class="card-price-cny">107元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7782559533?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200340968?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200340782"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/46fffa95c7.jpeg" alt="ESSENTIALS 2022FW Crewneck Sweatshirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">スウェット</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200340782">ESSENTIALS 2022FW Crewneck Sweatshirt</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,553</div><div class="card-price-cny">107元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7784963158?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200340782?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200340616"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/c57b8af000.png" alt="ESSENTIALS 2022SS Crewneck Front&amp;back velvety print" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">スウェット</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200340616">ESSENTIALS 2022SS Crewneck Front&amp;back velvety print</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,553</div><div class="card-price-cny">107元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7781985005?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200340616?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200340130"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/893d0fc916.jpeg" alt="ESSENTIALS 1977 Crewneck sweatshirt 2022SS" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">スウェット</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200340130">ESSENTIALS 1977 Crewneck sweatshirt 2022SS</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,553</div><div class="card-price-cny">107元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7781984973?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200340130?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200339677"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/333afbd17e.jpeg" alt="ESSENTIALS 2022SS Crewneck Sweatshirt Front White Velvety Letter" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">スウェット</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200339677">ESSENTIALS 2022SS Crewneck Sweatshirt Front White Velvety Letter</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,553</div><div class="card-price-cny">107元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7798628234?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200339677?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200326688"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/e81ddd45d1.jpeg" alt="SS Crewneck Sweatshirts Essentials 20SS-Sweatshirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">スウェット</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200326688">SS Crewneck Sweatshirts Essentials 20SS-Sweatshirt</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,553</div><div class="card-price-cny">107元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7787038460?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200326688?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200326172"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/76f56c89e9.jpeg" alt="ESSENTIALS 2021SS Ess Crewneck Sweatshirt 21SS-Sweatshirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">スウェット</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200326172">ESSENTIALS 2021SS Ess Crewneck Sweatshirt 21SS-Sweatshirt</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,553</div><div class="card-price-cny">107元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7787111850?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200326172?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200326053"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1bcdec9c74.jpeg" alt="ESSENTIALS 2019 ESS CrewNeck Sweatshirt 19SS-Sweatshirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">スウェット</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200326053">ESSENTIALS 2019 ESS CrewNeck Sweatshirt 19SS-Sweatshirt</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,409</div><div class="card-price-cny">101元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/1688/735958025628?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200326053?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200326233"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/008da488c4.jpeg" alt="ESSENTIALS 2021SS Hoodie 21SS-Hoodie" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">パーカー</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200326233">ESSENTIALS 2021SS Hoodie 21SS-Hoodie</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>3,030</div><div class="card-price-cny">127元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7787005238?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200326233?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200326407"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d744ea73bc.jpeg" alt="ESSENTIALS 2020SS Ess Full Zip hoodie" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">パーカー</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200326407">ESSENTIALS 2020SS Ess Full Zip hoodie</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>3,268</div><div class="card-price-cny">137元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7784040537?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200326407?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200325941"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bc26525224.jpeg" alt="ESSENTIALS Half Zip hoodie 2021SS 2020SS" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">パーカー</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200325941">ESSENTIALS Half Zip hoodie 2021SS 2020SS</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>3,030</div><div class="card-price-cny">127元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7787046320?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200325941?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200325883"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/145b377d69.jpeg" alt="ESSENTIALS 2020SS Half-zip sweatshirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">スウェット</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200325883">ESSENTIALS 2020SS Half-zip sweatshirt</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>3,030</div><div class="card-price-cny">127元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7786997074?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200325883?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200342776"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f23a2c1bee.jpeg" alt="ESSENTIALS 24SS Sweatpants" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">パンツ</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200342776">ESSENTIALS 24SS Sweatpants</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,910</div><div class="card-price-cny">122元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7787870792?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200342776?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200342440"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/a94d6ec88c.jpeg" alt="ESSENTIALS 23FW Cloud Sweatpants" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">パンツ</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200342440">ESSENTIALS 23FW Cloud Sweatpants</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,910</div><div class="card-price-cny">122元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7785633754?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200342440?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <a class="card-ph" href="/products/200342329"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f5668ed5c3.jpeg" alt="ESSENTIALS 22SS-Relaxed pants" loading="lazy" referrerpolicy="no-referrer"><div class="brb">ESSENTIALS</div><div class="chb">パンツ</div></a>
+  <div class="card-body">
+    <div class="card-title"><a href="/products/200342329">ESSENTIALS 22SS-Relaxed pants</a></div>
+    <div class="card-num"><div class="card-price"><span>¥</span>2,553</div><div class="card-price-cny">107元</div></div>
+    
+    
+    <div class="card-actions">
+      <a class="btn-buy oop" href="https://oopbuy.com/product/WEIDIAN/7781925577?&amp;inviteCode=LAWWFQBZ7&amp;goodsInviteCode=LAWWFQBZ7&amp;sourceChannel=41&amp;idp=1" target="_blank" rel="noopener">Oopbuy</a>
+      <a class="btn-qc" href="https://yishan-ess.x.yupoo.com/albums/200342329?uid=1&amp;isSubCate=false&amp;referrercate=5244874" target="_blank" rel="noopener" title="QC写真を見る" aria-label="QC写真を見る"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/><line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>
+    </div>
+  </div>
+</div></div>
+  <a class="more-link" href="/catalog?seller=yishan-ess">yishan-essの商品をすべて見る &rarr;</a>
+  <a class="more-link" href="/seller/" style="margin-left:8px">セラー一覧へ</a>
+</div>
+<footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
+<script src="/tabbar.js" defer></script>
+<script src="/click-tracker.js" defer></script>
+</body>
+</html>
