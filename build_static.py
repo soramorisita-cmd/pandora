@@ -430,12 +430,44 @@ GENDER_FILTER_JS = """<script>
 })();
 </script>"""
 
-GENDER_FILTER_HTML = """<div class="gender-bar">
-  <button class="gf-btn active" data-g="all">ALL</button>
-  <button class="gf-btn" data-g="WOMEN">♀ WOMEN</button>
-  <button class="gf-btn" data-g="MEN">♂ MEN</button>
-  <button class="gf-btn" data-g="UNISEX">UNISEX</button>
-</div>"""
+def gender_bar_html(featured):
+    """性別の絞り込みバー。**カードに1枚も無いボタンは出さない。**
+
+    2026-12-19 までは出すかどうかを
+    `any(p.get("gender") for p in items)` で決めていた。
+    items はそのブランド/カテゴリの**全商品**（Dior なら 1,833件）なのに、
+    ページに並ぶのは `pick_featured(items, 24)` の24枚だけ。
+    pick_featured は gender を見ない（上の注を読むこと。gender で並べると
+    uufinds の商品が1枚も出なくなるので、**わざと**見ないようにしてある）ので、
+    24枚にその性別が1枚も無いことがふつうに起きる。
+
+    実測（2026-12-19）: バーを出していた 72ページのうち **69ページ**に、
+    押すと0枚になるボタンがあった。10ページは3つとも0枚で、バーが飾りだった。
+    Dior は 24枚中 23枚が gender 無し・1枚 UNISEX なので、♀WOMEN を押すと
+    画面から商品が全部消えた（利用者の報告。「絞り込みができなくなる」）。
+
+    GENDER_FILTER_JS の UNISEX は gender 無しも拾う
+    （`cg !== '' && cg !== 'UNISEX'`）ので、数えるときも無印を UNISEX 側に入れる。
+    ここを変えるなら JS の判定も揃えること。
+
+    ボタンが1つしか残らないときはバーごと出さない。
+    ALL と同じものしか出ないボタンは、絞り込みではない。
+    件数を添えるのは、一覧の chips と同じやり方に揃えるため。
+    「1件以上と書いてあるものを選んだ先が0件にならない」を目で見て分かるようにする。
+    """
+    gs = [str(p.get("gender") or "").upper() for p in featured]
+    live = [(key, label, n) for key, label, n in (
+                ("WOMEN",  "♀ WOMEN", sum(1 for g in gs if g == "WOMEN")),
+                ("MEN",    "♂ MEN",   sum(1 for g in gs if g == "MEN")),
+                ("UNISEX", "UNISEX",       sum(1 for g in gs if g in ("", "UNISEX"))),
+            ) if n]
+    if len(live) < 2:
+        return ""
+    btns = "\n".join(f'  <button class="gf-btn" data-g="{key}">{label} {n}</button>'
+                     for key, label, n in live)
+    return ('<div class="gender-bar">\n'
+            f'  <button class="gf-btn active" data-g="all">ALL {len(gs)}</button>\n'
+            f"{btns}\n</div>")
 
 # uufinds の一覧カード（実測）。対応は下の通り。クラス名は変えない —
 # click-tracker.js が .card / .btn-buy / .btn-qc を見ているので名前を変えると
@@ -1121,7 +1153,7 @@ def build_category_pages(products, out_dir):
         desc = CAT_DESC.get(cat, f"PANDORAのレプリカ {cat} コレクション。厳選セラーから仕入れた高品質アイテム。")
         featured = pick_featured(items, 24)
         cards = "\n".join(make_card_html(p) for p in featured)
-        has_gender = any(p.get("gender") for p in items)
+        gender_bar = gender_bar_html(featured)
         jsonld = json.dumps({
             "@context":"https://schema.org","@type":"CollectionPage",
             "name":f"{cat} レプリカ | PANDORA",
@@ -1185,12 +1217,12 @@ h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
   <h1>{esc(CAT_JA.get(cat,cat))}</h1>
   <p class="sub">{esc(desc)}</p>
   <p class="sub">{len(items)}点のアイテム</p>
-  {GENDER_FILTER_HTML if has_gender else ''}
+  {gender_bar}
   <div class="grid">{cards}</div>
   <a class="more-link" href="/catalog?cat={esc(cat)}">全{len(items)}点を見る &rarr;</a>
 </div>
 {FOOTER_HTML}
-{GENDER_FILTER_JS if has_gender else ''}
+{GENDER_FILTER_JS if gender_bar else ''}
 </body>
 </html>"""
         write_html(cat_dir / "index.html", html)
@@ -1394,7 +1426,7 @@ def build_brand_pages(products, out_dir):
         desc = f"{brand} のレプリカアイテム一覧。PANDORAが厳選したセラーから{len(items)}点を掲載。"
         featured = pick_featured(items, 24)
         cards = "\n".join(make_card_html(p) for p in featured)
-        has_gender = any(p.get("gender") for p in items)
+        gender_bar = gender_bar_html(featured)
         html = f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -1446,13 +1478,13 @@ h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 <div class="wrap">
   <h1>{esc(brand)}</h1>
   <p class="sub">{esc(desc)}</p>
-  {GENDER_FILTER_HTML if has_gender else ''}
+  {gender_bar}
   <div class="grid">{cards}</div>
   <a class="more-link" href="/catalog?brand={quote(brand)}">{esc(brand)}をすべて見る（セラー別に絞込可） &rarr;</a>
   <a class="more-link" href="/catalog" style="margin-left:8px">全カタログへ</a>
 </div>
 {FOOTER_HTML}
-{GENDER_FILTER_JS if has_gender else ''}
+{GENDER_FILTER_JS if gender_bar else ''}
 </body>
 </html>"""
         write_html(b_dir / "index.html", html)

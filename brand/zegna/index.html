@@ -253,12 +253,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Zegna</h1>
   <p class="sub">Zegna のレプリカアイテム一覧。PANDORAが厳選したセラーから1点を掲載。</p>
-  <div class="gender-bar">
-  <button class="gf-btn active" data-g="all">ALL</button>
-  <button class="gf-btn" data-g="WOMEN">♀ WOMEN</button>
-  <button class="gf-btn" data-g="MEN">♂ MEN</button>
-  <button class="gf-btn" data-g="UNISEX">UNISEX</button>
-</div>
+  
   <div class="grid"><div class="card" data-gender="MEN">
   <a class="card-ph" href="/products/t_1060702444805"><img class="card-img" src="https://file.uufinds.com/product/2026/06/19/53d8dd0e0a054b82b8d10bd58911ae3f/major/2c9380839ed8a51d019ee05b5dba470c.webp" alt="Zegna メンズ スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Zegna</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
@@ -278,25 +273,6 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/tabbar.js" defer></script>
 <script src="/click-tracker.js" defer></script>
-<script>
-(function(){
-  var btns = document.querySelectorAll('.gf-btn');
-  btns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      btns.forEach(function(b){b.classList.remove('active')});
-      this.classList.add('active');
-      var g = this.dataset.g;
-      document.querySelectorAll('.card').forEach(function(card){
-        var cg = card.dataset.gender || '';
-        var hide = false;
-        if(g === 'all') hide = false;
-        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
-        else hide = (cg !== g);
-        card.classList.toggle('g-hidden', hide);
-      });
-    });
-  });
-})();
-</script>
+
 </body>
 </html>

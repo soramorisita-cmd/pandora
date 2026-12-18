@@ -3187,6 +3187,124 @@ else:
     ok("sitemap に一覧 1 件と業者 %d 件が載っている" % _nsm)
 
 
+print("\n[24] 2026-12-19 性別の絞り込みバー（押すと0枚になるボタンを出さない）")
+# 2026-12-19 まで、バーを出すかどうかを
+#     has_gender = any(p.get("gender") for p in items)
+# で決めていた。items はそのブランド/カテゴリの**全商品**（Dior なら
+# 1,833件）なのに、ページに並ぶのは pick_featured(items, 24) の24枚だけ。
+# pick_featured は gender を見ない（gender で並べると uufinds の商品が1枚も
+# 出なくなるので**わざと**見ない）ので、24枚にその性別が1枚も無いことが
+# ふつうに起きる。
+#
+# 実測: バーを出していた 72ページのうち **69ページ**に、押すと0枚になる
+# ボタンがあった。10ページは3つとも0枚で、バーが飾りだった。Dior は
+# ♀WOMEN を押すと商品が全部消えた（利用者の報告「絞り込みができなくなる」）。
+#
+# ここが見るのは**出来上がった HTML そのもの**。ボタンに書いてある件数と、
+# そのページに本当にある data-gender の枚数を突き合わせる。
+_bs24 = read("build_static.py")
+_code24 = re.sub(r'"""[\s\S]*?"""', "", _bs24)
+_code24 = re.sub(r"(?m)^\s*#.*$", "", _code24)
+
+# (a) 生成する側がある。手で直しても次のビルドで消える
+_a24 = []
+if not re.search(r"def gender_bar_html\s*\(", _code24):
+    _a24.append("gender_bar_html() が無い")
+if "has_gender" in _code24:
+    _a24.append("has_gender が残っている（全商品で判定すると 69ページが壊れる）")
+if len(re.findall(r"gender_bar\s*=\s*gender_bar_html\(featured\)", _code24)) != 2:
+    _a24.append("gender_bar = gender_bar_html(featured) が2箇所（カテゴリ・ブランド）無い")
+if _a24:
+    ng("build_static.py: " + " / ".join(_a24))
+else:
+    ok("バーは featured（ページに並ぶカード）から組んでいる")
+
+# (b) JS の UNISEX は無印も拾う。Python 側の数え方と揃っていること。
+#     片方だけ直すと、ボタンの件数だけが合わなくなる。
+_js24 = re.search(r"GENDER_FILTER_JS\s*=\s*\"\"\"([\s\S]*?)\"\"\"", _bs24)
+_fn24 = re.search(r"def gender_bar_html[\s\S]*?\n(?=\S)", _bs24)
+_jsu = bool(_js24) and "cg !== '' && cg !== 'UNISEX'" in _js24.group(1)
+_pyu = bool(_fn24) and 'g in ("", "UNISEX")' in _fn24.group(0)
+if _jsu and _pyu:
+    ok("UNISEX の数え方が JS と Python で揃っている（無印を含む）")
+else:
+    ng("UNISEX の扱いがずれている（JS: %s / Python: %s）" % (_jsu, _pyu))
+
+# ── 出来上がったページを全部見る ──
+_JS_MARK24 = "var btns = document.querySelectorAll('.gf-btn')"
+_pages24 = []
+for _kind24 in ("brand", "category"):
+    _root24 = os.path.join(ROOT, _kind24)
+    if not os.path.isdir(_root24):
+        continue
+    for _name24 in sorted(os.listdir(_root24)):
+        _f24 = os.path.join(_root24, _name24, "index.html")
+        if not os.path.isfile(_f24):
+            continue
+        _h24 = read(_f24)
+        _cards24 = re.findall(r'<div class="card"([^>]*)>', _h24)
+        _g24 = []
+        for _c24 in _cards24:
+            _m24 = re.search(r'data-gender="([^"]*)"', _c24)
+            _g24.append(_m24.group(1) if _m24 else "")
+        _have24 = {
+            "all":    len(_g24),
+            "WOMEN":  sum(1 for g in _g24 if g == "WOMEN"),
+            "MEN":    sum(1 for g in _g24 if g == "MEN"),
+            "UNISEX": sum(1 for g in _g24 if g in ("", "UNISEX")),
+        }
+        _btn24 = re.findall(r'<button class="gf-btn[^"]*" data-g="([^"]+)">([^<]*)</button>', _h24)
+        _pages24.append(("%s/%s" % (_kind24, _name24), _btn24,
+                         _have24, _JS_MARK24 in _h24, 'class="gender-bar"' in _h24))
+
+# (c) 押すと0枚になるボタンが1つも無いこと
+_dead24 = ["%s の %s" % (nm, g)
+           for nm, btns, have, _js, _bar in _pages24
+           for g, _lab in btns if have.get(g, 0) == 0]
+if _dead24:
+    ng("押すと0枚になるボタンが %d 個（例: %s）"
+       % (len(_dead24), "、".join(_dead24[:4])))
+else:
+    ok("押すと0枚になるボタンが無い（%d ページを見た）" % len(_pages24))
+
+# (d) ボタンに書いてある件数が、そのページの実数と合っていること
+_wrong24 = []
+for nm, btns, have, _js, _bar in _pages24:
+    for g, lab in btns:
+        _n24 = re.search(r"(\d+)\s*$", lab)
+        if not _n24:
+            _wrong24.append("%s の %s に件数が無い" % (nm, g))
+        elif int(_n24.group(1)) != have.get(g, 0):
+            _wrong24.append("%s の %s は %s と書いて %d 枚"
+                            % (nm, g, _n24.group(1), have.get(g, 0)))
+if _wrong24:
+    ng("件数の表記が実際と違うボタン %d 個（例: %s）"
+       % (len(_wrong24), "、".join(_wrong24[:3])))
+else:
+    ok("ボタンの件数がそのページの実数と合っている")
+
+# (e) バーを出しているページだけに絞り込み JS があること。
+#     バーが無いのに JS だけ残るのは、片方だけ直した印。
+_mis24 = ["%s（バー:%s JS:%s）" % (nm, bar, js)
+          for nm, _b, _h, js, bar in _pages24 if bool(bar) != bool(js)]
+if _mis24:
+    ng("バーと JS が揃っていないページ %d 枚（例: %s）"
+       % (len(_mis24), "、".join(_mis24[:3])))
+else:
+    ok("バーがあるページにだけ絞り込み JS がある（%d 枚）"
+       % sum(1 for _n, _b, _h, _j, bar in _pages24 if bar))
+
+# (f) ALL 以外が1つしか無いバーを出さないこと。
+#     ALL と同じものしか出ないボタンは、絞り込みではない。
+_thin24 = [nm for nm, btns, _h, _j, bar in _pages24
+           if bar and len([g for g, _l in btns if g != "all"]) < 2]
+if _thin24:
+    ng("ALL 以外が1つしか無いバーが %d 枚（例: %s）"
+       % (len(_thin24), "、".join(_thin24[:3])))
+else:
+    ok("ALL と同じものしか出ないバーは無い")
+
+
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が
 # 報告されないまま sys.exit(1) で打ち切られ、落ちていないときは
 # 終了コードも 0 になる。項目16 を追記したとき実際にそうなった。
