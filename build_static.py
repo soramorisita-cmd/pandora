@@ -1410,6 +1410,13 @@ async function renderPopular(period){{
 
 
 # ── 3. ブランドページ ────────────────────────────────────────────────
+# ブランド一覧の先頭に、カード付きで出すブランドの数。
+# セラー一覧は37社ぜんぶをセクションにできたが、ブランドは116ある。
+# 全部カードにすると 580枚・800KB を超え、ページ高も 5万px になる。
+# **上位だけカードにして、残りは頭文字の一覧で引かせる。**
+BRAND_SECTIONS = 8
+
+
 def build_brand_pages(products, out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     from collections import defaultdict
@@ -1417,6 +1424,95 @@ def build_brand_pages(products, out_dir):
     for p in products:
         if p.get("brand"):
             by_brand[p["brand"]].append(p)
+
+    # ── ブランド一覧（/brand/） ──
+    #
+    # 2026-12-19 まで **ここが 404 だった**。/brand/<slug>/ は116枚あるのに
+    # 索引が無く、Cloudflare は無いファイルにトップページの HTML を 200 で
+    # 返すので、壊れていることに気づけなかった。実際ブランドページへの
+    # リンクは /luxury/ からの27本しか無く、89ブランドはどこからも辿れなかった。
+    #
+    # 件数は**この関数の by_brand から出す**。ブランドページ自身と同じ辞書なので、
+    # 一覧に「1,897点」と書いてページを開いたら違った、が起こらない。
+    ranked = sorted(by_brand.items(), key=lambda kv: (-len(kv[1]), kv[0].upper()))
+
+    # "Other" は屋号ではなく「どれにも当てはまらなかったもの」の置き場。
+    # セラー一覧から "uufinds"（出どころであって業者名ではない）を外したのと
+    # 同じ理由で、**目立つ枠には出さない**。ページはあるので下の一覧には出す。
+    secs = []
+    for name, items in [kv for kv in ranked if kv[0] != "Other"][:BRAND_SECTIONS]:
+        cards = "\n".join(make_card_html(q) for q in pick_featured(items, SELLER_CARDS))
+        secs.append(f"""<section class="brand-sec">
+  <div class="brand-head">
+    <div class="brand-name">{esc(name)}</div>
+    <div class="brand-meta">{esc(brand_meta_line(items))}</div>
+    <a class="brand-more" href="/brand/{slugify(name)}/">このブランドを見る &rarr;</a>
+  </div>
+  <div class="grid">{cards}</div>
+</section>""")
+
+    # 頭文字ごとの一覧。**116ブランド全部**をここに出す。
+    groups = {}
+    for name in sorted(by_brand, key=lambda b: b.upper()):
+        head = name[0].upper()
+        groups.setdefault(head if (head.isascii() and head.isalpha()) else "#",
+                          []).append(name)
+    letters = [chr(c) for c in range(65, 91)] + (["#"] if "#" in groups else [])
+
+    def _aid(letter):
+        return "num" if letter == "#" else letter
+
+    # その文字のブランドが無いときはリンクにしない。押しても何も起きない
+    # 飛び先を出さないのは、性別の絞り込みバー（2026-12-19）と同じ考え。
+    bar = "".join(
+        f'<a class="az-btn" href="#az-{_aid(L)}">{L}</a>' if L in groups
+        else f'<span class="az-btn off" aria-hidden="true">{L}</span>'
+        for L in letters)
+
+    blocks = []
+    for L in letters:
+        if L not in groups:
+            continue
+        lis = "".join(
+            f'<a class="az-item" href="/brand/{slugify(b)}/">{esc(b)}'
+            f'<span class="az-n">{len(by_brand[b]):,}</span></a>'
+            for b in groups[L])
+        blocks.append(f'<div class="az-group" id="az-{_aid(L)}">'
+                      f'<div class="az-letter">{L}</div>'
+                      f'<div class="az-list">{lis}</div></div>')
+
+    n_brand = len(by_brand)
+    n_item  = sum(len(v) for v in by_brand.values())
+    desc = (f"PANDORA が掲載している {n_brand} ブランドの一覧。合計 {n_item:,} 点。"
+            f"頭文字から引けます。")
+    html = f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ブランド一覧 — {n_brand}ブランド | PANDORA</title>
+<meta name="description" content="{esc(desc[:150])}">
+<link rel="canonical" href="{DOMAIN}/brand/">
+{FONTS}
+{SELLER_THEME_JS}
+<style>{SHARED_CSS}{card_css()}{_INDEX_HEAD_CSS}{_section_css("brand")}{BRAND_INDEX_CSS}</style>
+</head>
+<body>
+{NAV_HTML}
+<div class="wrap">
+  <h1>ブランド一覧</h1>
+  <p class="sub">{esc(desc)}</p>
+  <div class="az-bar">{bar}</div>
+  <h2 class="sec-h2">掲載点数の多いブランド</h2>
+  {"".join(secs)}
+  <h2 class="sec-h2">すべてのブランド（{n_brand}）</h2>
+  {"".join(blocks)}
+  <a class="more-link" href="/catalog">全カタログへ</a>
+</div>
+{FOOTER_HTML}
+</body>
+</html>"""
+    write_html(out_dir / "index.html", html)
 
     count = 0
     for brand, items in by_brand.items():
@@ -1489,7 +1585,7 @@ h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 </html>"""
         write_html(b_dir / "index.html", html)
         count += 1
-    print(f"  [brand] {count} ページ生成")
+    print(f"  [brand] 一覧1ページ + {count} ブランド生成（合計 {n_item:,} 点）")
 
 # ── 3.5 セラー別ページ ───────────────────────────────────────────────
 #
@@ -1548,6 +1644,26 @@ def seller_meta_line(pf):
     return " ・ ".join(bits)
 
 
+
+def brand_meta_line(items):
+    """ブランドのセクション見出しに出す1行。seller_profile をそのまま使う。
+
+    seller_meta_line との違いは最後の1つだけ。あちらは「何ブランド扱うか」を
+    出すが、ブランドのページでそれは常に 1 になる。代わりに**何社のセラーが
+    そのブランドを扱っているか**を出す。1社しか無いときは書かない
+    （「1セラー」は情報量が無いうえ、少なく見える）。
+    """
+    pf   = seller_profile(items)
+    bits = [f"{pf['n']:,}点"]
+    if pf["head"]:
+        bits.append(pf["head"])
+    if pf["median"]:
+        bits.append(f"中央値 {pf['median']:,}円")
+    sellers = {p["seller"] for p in items if p.get("seller")}
+    if len(sellers) > 1:
+        bits.append(f"{len(sellers)}セラー")
+    return " ・ ".join(bits)
+
 # 配色の切り替え。既存の生成ページ10箇所にも同じものが inline で入っているが、
 # それらを書き換えると商品ページ 19,217枚が全部差分になるので触っていない。
 # 新しいページ（セラー一覧・セラー個別）はこの1つを使う。
@@ -1583,21 +1699,61 @@ SELLER_THEME_JS = """<script>
 # セクションの見た目。素の px で書いてよい（write_html が fluidize_html を通す）。
 # スマホでは .grid が2列になるので、3枚目以降を畳んで1行に収める。
 # そうしないと 36業者 x 3行 = 108行の帯になる。
-SELLER_CSS = """
+# 一覧ページの共通部分。/seller/ と /brand/ は「見出し＋数行の説明＋カード数枚」の
+# セクションを縦に積む、同じ形のページ。**写し取らないこと。** 同じものを2箇所に
+# 置くと、片方だけ直して同じ見た目のはずの2ページが黙ってずれる（CLAUDE.md の
+# 「同じ正規表現が3ファイルに写してあった」事故と同じ筋）。
+# クラス名だけ差し替えて使う。
+_INDEX_HEAD_CSS = """
 h1{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
 .sub{font-size:13px;color:var(--muted2);margin-bottom:18px}
-.seller-sec{margin:0 0 34px}
-.seller-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
-  padding-bottom:8px;border-bottom:1px solid var(--border2)}
-.seller-name{font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
-.seller-meta{font-size:12px;color:var(--muted2);flex:1 1 auto}
-.seller-more{font-size:12px;font-weight:700;color:var(--accent-dark);white-space:nowrap}
 .more-link{display:inline-block;margin-top:28px;font-size:12px;font-weight:700;
   color:var(--accent-dark);border:1px solid var(--border2);padding:8px 18px;border-radius:23px}
+"""
+
+
+def _section_css(prefix):
+    """セクション1本の体裁。prefix は seller / brand。
+
+    スマホで3枚目以降を畳むのは、PC の .grid が5列固定だから。
+    390px に5枚並べると1枚 70px になって何も読めない。
+    """
+    return """
+.%(p)s-sec{margin:0 0 34px}
+.%(p)s-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+  padding-bottom:8px;border-bottom:1px solid var(--border2)}
+.%(p)s-name{font-size:17px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.%(p)s-meta{font-size:12px;color:var(--muted2);flex:1 1 auto}
+.%(p)s-more{font-size:12px;font-weight:700;color:var(--accent-dark);white-space:nowrap}
 @media(max-width:767.98px){
-  .seller-sec{margin-bottom:24px}
-  .seller-sec .grid>*:nth-child(n+3){display:none}
+  .%(p)s-sec{margin-bottom:24px}
+  .%(p)s-sec .grid>*:nth-child(n+3){display:none}
 }
+""" % {"p": prefix}
+
+
+SELLER_CSS = _INDEX_HEAD_CSS + _section_css("seller")
+
+# ブランド一覧だけが使うもの。116ブランドあるので、頭文字で引ける一覧を足す。
+# **その文字のブランドが無いときはボタンにしない**（.off）。押しても何も
+# 起きない飛び先を出さないのは、性別の絞り込みバー（2026-12-19）と同じ考え。
+BRAND_INDEX_CSS = """
+.az-bar{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 20px;padding-bottom:14px;
+  border-bottom:1px solid var(--border2)}
+.az-btn{font-size:11px;font-weight:800;min-width:24px;height:24px;display:flex;
+  align-items:center;justify-content:center;border-radius:5px;padding:0 5px;
+  border:1px solid var(--border2);color:var(--accent-dark);background:var(--s1)}
+.az-btn:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.az-btn.off{color:var(--muted);border-color:transparent;background:transparent}
+.az-group{margin:0 0 16px;scroll-margin-top:84px}
+.az-letter{font-size:13px;font-weight:800;color:var(--muted2);letter-spacing:.08em;
+  margin-bottom:7px}
+.az-list{display:flex;flex-wrap:wrap;gap:6px}
+.az-item{font-size:12px;font-weight:700;color:var(--text);background:var(--s1);
+  border:1px solid var(--border);border-radius:999px;padding:5px 12px}
+.az-item:hover{border-color:var(--accent);color:var(--accent-dark)}
+.az-n{font-weight:600;color:var(--muted2);margin-left:5px}
+.sec-h2{font-size:15px;font-weight:800;letter-spacing:-.01em;margin:34px 0 14px}
 """
 
 
@@ -1869,7 +2025,8 @@ def build_sitemap(products, out_path: Path, uids=None):
     cats = {p["type"] for p in products if p.get("type")}
     for cat in sorted(cats):
         urls.append(f'  <url><loc>{DOMAIN}/category/{slugify(cat)}/</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>')
-    # ブランド
+    # ブランド（一覧 /brand/ は 2026-12-19 まで 404 だった。索引を作ったので載せる）
+    urls.append(f'  <url><loc>{DOMAIN}/brand/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>')
     brands = {p["brand"] for p in products if p.get("brand")}
     for brand in sorted(brands):
         urls.append(f'  <url><loc>{DOMAIN}/brand/{slugify(brand)}/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>')

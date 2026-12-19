@@ -2242,7 +2242,6 @@ _nospace = lambda t: t.replace(" ", "").replace("\t", "")
 # 1つも出していなかった。
 bad = []
 _pj = json.load(io.open("products.json", encoding="utf-8"))["products"]
-_dead = lambda p: False
 _withsz = [p for p in _pj if p.get("sizes")]
 _hit = _miss = 0
 for p in _withsz[:400]:
@@ -3303,6 +3302,119 @@ if _thin24:
        % (len(_thin24), "、".join(_thin24[:3])))
 else:
     ok("ALL と同じものしか出ないバーは無い")
+
+
+print("\n[25] 2026-12-19 ブランド一覧（/brand/。それまで 404 だった）")
+# /brand/<slug>/ は116枚あるのに索引が無く、Cloudflare は無いファイルに
+# トップページの HTML を 200 で返すので、壊れていることに気づけなかった。
+# ブランドページへのリンクは /luxury/ からの27本しか無く、89ブランドは
+# どこからも辿れなかった。
+_bs25   = read("build_static.py")
+_code25 = re.sub(r'"""[\s\S]*?"""', "", _bs25)
+_code25 = re.sub(r"(?m)^\s*#.*$", "", _code25)
+_bi25   = os.path.join(ROOT, "brand", "index.html")
+
+# (a) 生成する側がある。手で置いても次のビルドで消える
+_m25 = re.search(r"def build_brand_pages\([\s\S]*?\n(?=\S)", _code25)
+_fn25 = _m25.group(0) if _m25 else ""
+if _fn25 and 'write_html(out_dir / "index.html"' in _fn25 and "BRAND_SECTIONS" in _code25:
+    ok("ブランド一覧を build_brand_pages() が生成している")
+else:
+    ng("build_brand_pages() が /brand/index.html を生成していない")
+
+if not os.path.isfile(_bi25):
+    ng("/brand/index.html が無い（404 に戻っている）")
+    _h25 = ""
+else:
+    _h25 = read(_bi25)
+    ok("/brand/index.html がある")
+
+# ビルドが見るのと同じ集合（Taobao削除済みを除いたもの）で数える
+_bc25 = {}
+for _p25 in _items:
+    if _p25.get("brand") and not _dead(_p25):
+        _bc25[_p25["brand"]] = _bc25.get(_p25["brand"], 0) + 1
+
+_az25 = re.findall(r'class="az-item" href="/brand/([^/"]+)/">([^<]*)<span class="az-n">([\d,]+)<', _h25)
+
+# (b) 116ブランドが1つ残らず載っていること
+_names25 = set(x[1] for x in _az25)
+_want25  = set(_bc25)
+if _names25 == _want25:
+    ok("一覧に %d ブランドがすべて載っている" % len(_want25))
+else:
+    ng("一覧のブランドが合わない（足りない: %s / 余分: %s）"
+       % (sorted(_want25 - _names25)[:3] or "無", sorted(_names25 - _want25)[:3] or "無"))
+
+# (c) 一覧に書いた点数が、そのブランドの実数と合っていること。
+#     一覧に「1,897点」と書いて開いたら違った、を起こさない。
+_bad25 = ["%s は %s と書いて %d 点" % (nm, cnt, _bc25.get(nm, 0))
+          for _sl, nm, cnt in _az25 if int(cnt.replace(",", "")) != _bc25.get(nm, 0)]
+if _bad25:
+    ng("一覧の点数が実数と違うブランド %d 件（例: %s）"
+       % (len(_bad25), "、".join(_bad25[:3])))
+else:
+    ok("一覧の点数がブランドの実数と合っている")
+
+# (d) リンク先がすべて実在すること（404 を教えない）
+_miss25 = [sl for sl, _n, _c in _az25
+           if not os.path.isfile(os.path.join(ROOT, "brand", sl, "index.html"))]
+if _miss25:
+    ng("一覧からのリンク先が無い %d 件（例: /brand/%s/）" % (len(_miss25), _miss25[0]))
+else:
+    ok("一覧のリンク先 %d 件がすべて実在する" % len(_az25))
+
+# (e) その文字のブランドが無い頭文字を押せないこと。
+#     押しても何も起きない飛び先を出さないのは、性別の絞り込みバーと同じ考え。
+_have25 = set()
+for _n25 in _bc25:
+    _c25 = _n25[0].upper()
+    _have25.add(_c25 if (_c25.isascii() and _c25.isalpha()) else "#")
+_on25  = set(re.findall(r'<a class="az-btn" href="#az-([^"]+)">', _h25))
+_on25  = set(("#" if x == "num" else x) for x in _on25)
+_off25 = set(re.findall(r'class="az-btn off"[^>]*>([^<]+)<', _h25))
+if _on25 == _have25 and not (_off25 & _have25):
+    ok("頭文字はブランドがある %d 文字だけ押せる" % len(_on25))
+else:
+    ng("頭文字ボタンが実態と合わない（押せる: %s / 実際にある: %s）"
+       % ("".join(sorted(_on25)), "".join(sorted(_have25))))
+
+# (f) 飛び先のアンカーがページにあること
+_ids25 = set(re.findall(r'class="az-group" id="az-([^"]+)"', _h25))
+_tgt25 = set(re.findall(r'<a class="az-btn" href="#az-([^"]+)">', _h25))
+if _tgt25 and _tgt25 <= _ids25:
+    ok("頭文字の飛び先がすべてページ内にある")
+else:
+    ng("飛び先の無い頭文字ボタンがある: %s" % sorted(_tgt25 - _ids25)[:5])
+
+# (g) "Other" を目立つ枠に出さないこと。
+#     屋号ではなく「どれにも当てはまらなかったもの」の置き場。
+#     セラー一覧から "uufinds" を外したのと同じ理由。ページはあるので一覧には出す。
+_sec25 = re.findall(r'class="brand-name">([^<]+)<', _h25)
+if "Other" in _sec25:
+    ng('"Other" をカード付きの枠に出している（屋号ではない）')
+elif "Other" not in _names25:
+    ng('"Other" が下の一覧からも消えている（ページはあるので載せる）')
+else:
+    ok('"Other" は目立つ枠に出さず、一覧には載っている')
+
+# (h) sitemap に /brand/ があること（無いと検索から入れない）
+if "/brand/</loc>" in read("sitemap.xml"):
+    ok("sitemap に /brand/ が載っている")
+else:
+    ng("sitemap に /brand/ が無い")
+
+# (i) 一覧の CSS を写し取っていないこと。
+#     /seller/ と /brand/ は同じ形のページ。片方だけ直すと黙ってずれる。
+_src25   = re.sub(r"(?m)^\s*#.*$", "", _bs25)   # 行コメントだけ落とす
+_ncall25 = len(re.findall(r'_section_css\(\s*"(?:seller|brand)"\s*\)', _src25))
+_ndef25  = len(re.findall(r"def _section_css\s*\(", _src25))
+_copy25  = len(re.findall(r"\.(?:seller|brand)-head\{display:flex", _bs25))
+if _ndef25 == 1 and _ncall25 == 2 and _copy25 == 0:
+    ok("一覧のセクション CSS は1箇所から seller/brand 両方に使っている")
+else:
+    ng("セクション CSS が共有されていない（def %d / 呼び出し %d / 生の写し %d）"
+       % (_ndef25, _ncall25, _copy25))
 
 
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が
