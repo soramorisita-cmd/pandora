@@ -1087,19 +1087,33 @@ function scrollEndBlock(shown,total){
   return d;
 }
 
-/* 絞り込みを引き継いで /catalog へ送る。**1つだけ。**
-   catalog.html の init が見るのは ?new= / ?brand= / ?cat= の else-if で、
-   どれか1つしか効かない。検索語を渡す口は無い。渡せない組み合わせでは
-   素の /catalog にする。効かないクエリを並べて「引き継いだ風」にしない。 */
+/* 絞り込みを引き継いで /catalog へ送る。
+   catalog.html の init は ?brand= / ?seller= / ?cat= を**重ねて**読む
+   （2026-12-17 にそう直した。同じ枝の中で3つとも add している）。
+   ?new= だけが別の枝なので、ここからは渡さない。
+
+   2026-12-19 まで、ここは**直す前の** catalog.html のつもりで動いていた。
+   セラーを選ぶと丸ごと捨て（`if(selSellers.size)return '/catalog'`）、
+   カテゴリとブランドの両方を選ぶとどちらも渡さなかった。押すと素の
+   19,779件が出て、画面で「on」になっていた絞り込みが消えた。トップの
+   セラー欄は「詳しい条件」に畳んであるが #se は DOM にあるので選べる。
+   同じ日の朝に直した性別の絞り込みバーと同じ形の間違いで、
+   **引き継いだ風のリンクが引き継いでいない。**
+
+   検索語を渡す口は**今も無い**（catalog.html に ?q= の類は無い）。
+   落ちるのは検索語だけで、行き先は chips と欄に渡した条件をそのまま
+   映すので、画面と中身は食い違わない。渡せないものを並べない方針は
+   変えていない。
+
+   3つとも clear() してから add() するので中身は高々1つ。それでも
+   size===1 で見るのは、いつか複数選べるようにしたとき、黙って1つ目だけを
+   渡す実装にしないため。渡せないなら渡さない。 */
 function catalogHref(){
-  const q=document.getElementById('search');
-  if(q&&q.value.trim())return '/catalog';
-  if(selSellers.size)return '/catalog';
-  if(selCats.size===1&&!selBrands.size)
-    return '/catalog?cat='+encodeURIComponent([...selCats][0]);
-  if(selBrands.size===1&&!selCats.size)
-    return '/catalog?brand='+encodeURIComponent([...selBrands][0]);
-  return '/catalog';
+  const qs=[];
+  if(selBrands.size===1) qs.push('brand='+encodeURIComponent([...selBrands][0]));
+  if(selSellers.size===1)qs.push('seller='+encodeURIComponent([...selSellers][0]));
+  if(selCats.size===1)   qs.push('cat='+encodeURIComponent([...selCats][0]));
+  return qs.length?'/catalog?'+qs.join('&'):'/catalog';
 }
 
 /* ── 起動 ── */

@@ -3417,6 +3417,134 @@ else:
        % (_ndef25, _ncall25, _copy25))
 
 
+print("\n[26] 2026-12-19 本番の HTML ページが自分の中身を返しているか")
+# ───────────────────────────────────────────────
+# Cloudflare Pages は無いパスに 404 ではなく **200 とトップページの HTML** を
+# 返す。項目17 はこの罠を JS と画像について見張っているが、**HTML ページは
+# 1枚も見ていなかった。** /brand/ はそのせいで、いつから無かったのかも
+# 分からないまま残っていた（2026-12-19 に作った。それまでブランドページへの
+# リンクは /luxury/ からの27本だけで、89ブランドはどこからも辿れなかった）。
+# 開くと「それらしい画面」が 200 で返るので、目で見ても気づけない。
+#
+# 見るページは直書きしない。手書きページの内部リンクと sitemap から引くので、
+# 入口を足せば勝手に増える。商品ページのように数が多い族は1枚だけ見る
+# （族が丸ごと上がり損ねたときに気づくのが目的で、全数を見るのは --live の
+#  往復 19,388回になって現実的でないため）。
+
+
+def _page_file(path):
+    """URL のパスから、配信されるローカルのファイルを出す。
+    Pages の決まりと同じ: /x/ は x/index.html、/x は x.html があればそれ。"""
+    p = path.strip("/")
+    if not p:
+        return "index.html"
+    if path.endswith("/"):
+        return p + "/index.html"
+    if os.path.exists(p + ".html"):
+        return p + ".html"
+    return p + "/index.html"
+
+
+_hand26 = [f for f in ("index.html", "catalog.html", "search.html",
+                       "tools.html", "converter.html") if os.path.exists(f)]
+_cand26 = set()
+for _f26 in _hand26:
+    _cand26.update(re.findall(r'href="(/[^"#?]*)"', read(_f26)))
+if os.path.exists("sitemap.xml"):
+    _cand26.update(re.findall(r"<loc>[^<]*?//[^/]+(/[^<]*)</loc>",
+                              read("sitemap.xml")))
+
+_top26, _fam26 = set(), {}
+for _u26 in sorted(_cand26):
+    _seg26 = [s for s in _u26.split("/") if s]
+    if len(_seg26) <= 1:
+        _top26.add(_u26)
+    else:
+        _fam26.setdefault(_seg26[0], _u26)      # 族ごとに1枚
+PAGES26 = sorted(_top26 | set(_fam26.values()))
+
+# (a) 行き先がローカルに実在するか。push 前でも見る。
+#     /brand/ が 404 だったのは、つまるところこれが無かったから。
+#     リンクを足したのにページを作っていない・ページを消したのにリンクが
+#     残っている、のどちらも here で落ちる。
+_gone26 = [(u, _page_file(u)) for u in PAGES26 if not os.path.exists(_page_file(u))]
+if _gone26:
+    ng("リンクや sitemap の行き先が無い: %s。Pages は 404 ではなく 200 と"
+       "トップの HTML を返すので、開いても気づけない"
+       % "・".join("%s→%s" % (u, f) for u, f in _gone26))
+else:
+    ok("入口 %d 枚の行き先がすべて実在する（%s）"
+       % (len(PAGES26), "・".join(PAGES26)))
+
+# (b) 族ごとの1枚が、ちゃんとその族のものか。
+#     族の取り方を間違えると (a) も (c) も素通りするので、ここで見ておく。
+_want_fam26 = {"products", "category", "brand", "seller"}
+_have_fam26 = set(_fam26)
+if _want_fam26 - _have_fam26:
+    ng("sitemap から族が引けていない: %s。族ごとの見張りが効いていない"
+       % "・".join(sorted(_want_fam26 - _have_fam26)))
+else:
+    ok("生成ページの族 %d 系統から1枚ずつ見ている（%s）"
+       % (len(_have_fam26), "・".join("%s→%s" % (k, _fam26[k])
+                                      for k in sorted(_have_fam26))))
+
+# (c) 本番が身代わりではなく自分の中身を返しているか。--live のときだけ。
+if not LIVE:
+    print("  --   本番の HTML は見ていない（見るには --live）")
+else:
+    import time
+    import urllib.request
+
+    def _fetch26(path):
+        # SITE は末尾に / を持つ。cb= は Pages のキャッシュ外し（項目17 と同じ）
+        url = "%s%s?cb=%d" % (SITE, path.lstrip("/"), time.time())
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "pandora-check/1.0",
+            "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.read()
+
+    try:
+        _topbody26 = _fetch26("/")
+    except Exception as e:
+        _topbody26 = None
+        ng("本番のトップが取れない: %s" % e)
+    if _topbody26 is not None:
+        _bad26, _seen26 = [], 0
+        for u in PAGES26:
+            f = _page_file(u)
+            try:
+                body = _fetch26(u)
+            except Exception as e:
+                _bad26.append("%s が取れない（%s）" % (u, e))
+                continue
+            # 身代わりはトップの HTML そのもの。バイト列で比べれば
+            # ページごとの印をいちいち決めなくても分かる。
+            if u not in ("/", "") and body == _topbody26:
+                _bad26.append("%s がトップの HTML を返している（Pages の身代わり）" % u)
+                continue
+            # 中身が「何か」ではなく「そのページ」であること。
+            # 比べる相手はコミット済みのバイト列（作業ツリーではない。
+            # 項目17 と同じ理由で、答えるのは「push したものが届いたか」）。
+            try:
+                blob = subprocess.run(
+                    ["git", "-c", "safe.directory=*", "show", "HEAD:" + f],
+                    capture_output=True, check=True).stdout.decode("utf-8", "replace")
+            except Exception:
+                blob = read(f)
+            m = re.search(r"<title>(.*?)</title>", blob, re.S)
+            if m and m.group(1) not in body.decode("utf-8", "replace"):
+                _bad26.append("%s の題名が本番と違う（期待 %r）"
+                              % (u, m.group(1)[:40]))
+                continue
+            _seen26 += 1
+        if _bad26:
+            for b in _bad26:
+                ng("本番の " + b)
+        else:
+            ok("本番の HTML %d 枚が自分の中身を返している（身代わりなし）" % _seen26)
+
+
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が
 # 報告されないまま sys.exit(1) で打ち切られ、落ちていないときは
 # 終了コードも 0 になる。項目16 を追記したとき実際にそうなった。

@@ -128,6 +128,9 @@ globalThis.__T = {
   CAT_ORDER,
   pinFirst,
   pinnedFirst: typeof pinnedFirst === 'function' ? pinnedFirst : null,
+  // index.html にしか無い。catalog.html から呼ぶと undefined になるのが正しい
+  catalogHref: typeof catalogHref === 'function' ? catalogHref : null,
+  scrollEndBlock: typeof scrollEndBlock === 'function' ? scrollEndBlock : null,
   prepData,
   buyLinkOf, oopbuyUseShortlinks, makeCard,
   facetPool, refreshFacets, pickBrand, pickCat,
@@ -427,6 +430,78 @@ async function main() {
     T.forceMode('quality');
     check('  品質優先に切り替えると0件（新着はコスパ側の商品）',
       T.getFiltered().length, 0);
+  }
+
+  // ── 3b. トップの「全カタログを見る」が絞り込みを引き継ぐか ──
+  // 上の 3 が見ているのは**受け取る側**だけ。index.html の catalogHref() が
+  // 何を渡しているかは誰も見ていなかった。
+  // 2026-12-17 に ?seller= を読めるようにしたとき「?brand= と同じ検査が
+  // 無かったから誰も気づかなかった」と上に書いたのに、**送る側に同じ穴が
+  // そのまま残っていた**。catalogHref() は「どれか1つしか効かない」という
+  // 直す前の catalog.html のつもりのままで、
+  //   ・セラーを選ぶと丸ごと捨てる（`if(selSellers.size)return '/catalog'`）
+  //   ・カテゴリとブランドを両方選ぶとどちらも渡さない
+  // ので、押すと素の 19,779件が出て、画面で「on」になっていた絞り込みが
+  // 消えた（2026-12-19 に直した）。
+  // だから**往復で**見る。作ったリンクをそのまま catalog.html に食わせて、
+  // 向こうで同じ絞り込みになることまで確かめる。片側だけ直しても通らない。
+  console.log('\n=== トップの「全カタログを見る」が絞り込みを引き継ぐか ===');
+  {
+    const { T } = loadPage('index.html', '');
+    check('index.html に catalogHref がある', typeof T.catalogHref, 'function');
+    const href = (o) => {
+      T.selCats.clear(); T.selBrands.clear(); T.selSellers.clear();
+      if (o.cat) T.selCats.add(o.cat);
+      if (o.brand) T.selBrands.add(o.brand);
+      if (o.seller) T.selSellers.add(o.seller);
+      return T.catalogHref();
+    };
+
+    check('何も選ばなければ素の /catalog', href({}), '/catalog');
+    check('カテゴリだけ', href({ cat: 'BAGS' }), '/catalog?cat=BAGS');
+    check('ブランドだけ', href({ brand: 'NIKE' }), '/catalog?brand=NIKE');
+    // ここが 2026-12-19 まで '/catalog' だった
+    check('セラーだけ', href({ seller: 'godmall' }), '/catalog?seller=godmall');
+    // ここも '/catalog' だった（どちらも渡さなかった）
+    check('ブランド＋カテゴリ', href({ brand: 'NIKE', cat: 'SNEAKERS' }),
+      '/catalog?brand=NIKE&cat=SNEAKERS');
+    check('セラー＋カテゴリ', href({ seller: 'godmall', cat: 'BAGS' }),
+      '/catalog?seller=godmall&cat=BAGS');
+
+    // 3つ重ねる。空白を含むブランド名にするのは、encodeURIComponent と
+    // URLSearchParams の往復まで見るため（%20 が戻らないと 0 件になる）
+    const three = href({ brand: 'Louis Vuitton', seller: 'godmall', cat: 'BAGS' });
+    check('3つとも渡す',
+      three, '/catalog?brand=Louis%20Vuitton&seller=godmall&cat=BAGS');
+
+    // 「全カタログを見る」の a が本当にこれを使っているか。
+    // catalogHref() が正しくても、呼ぶのをやめたら同じことになる
+    check('scrollEndBlock がある', typeof T.scrollEndBlock, 'function');
+    {
+      const d = T.scrollEndBlock(144, 1000);
+      const a = d.children[d.children.length - 1];
+      check('  上限の下に出すリンクが catalogHref を使っている', a.href, three);
+      check('  文言はそのまま', /全カタログを見る/.test(a.textContent), 'true');
+    }
+  }
+
+  // 往復の後半。上で作ったリンクを受け取る側に食わせる。
+  console.log('  ── 往復：作ったリンクを /catalog が受け取れるか');
+  {
+    const { dom, T } = loadPage(
+      'catalog.html', '?brand=Louis%20Vuitton&seller=godmall&cat=BAGS');
+    await T.init();
+    check('ブランドが戻る（%20 がほどける）', [...T.selBrands][0], 'Louis Vuitton');
+    check('セラーも戻る', [...T.selSellers][0], 'godmall');
+    check('カテゴリも戻る', [...T.selCats][0], 'BAGS');
+    const want = T.dropDeadListings(raw).filter(
+      (p) => p.seller === 'godmall' && p.brand === 'Louis Vuitton'
+          && p.type === 'BAGS' && p.yupoo).length;
+    check('3つとも効いている', T.getFiltered().length, want);
+    check('  全件のままではない', T.getFiltered().length < BASELINE['条件なし'], 'true');
+    check('  0 件でもない（検査が死んでいない証拠）', want > 0, 'true');
+    check('select に反映される',
+      /value="Louis Vuitton" selected/.test(dom.els.br.innerHTML), 'true');
   }
 
   // ── 4. 操作の配線 ──────────────────────────
