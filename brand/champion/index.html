@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,8 +267,15 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Champion</h1>
   <p class="sub">Champion のレプリカアイテム一覧。PANDORAが厳選したセラーから5点を掲載。</p>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 5</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 2</button>
+  <button class="cf-btn" data-c="ACCESSORIES" data-label="アクセサリー">アクセサリー 1</button>
+  <button class="cf-btn" data-c="SNEAKERS" data-label="スニーカー">スニーカー 1</button>
+  <button class="cf-btn" data-c="Other" data-label="その他">その他 1</button>
+</div>
   
-  <div class="grid"><div class="card">
+  <div class="grid"><div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/236082556"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_236082556.jpg" alt="Sup Championships Jersey" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Champion</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/236082556">Sup Championships Jersey</a></div>
@@ -267,7 +288,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_945689106725"><img class="card-img" src="https://cbu01.alicdn.com/O1CN01METPd51ZkJ58Jsh9M_!!2218124863232-0-cib.jpg" alt="Champion Pure コットン Terry ジップ パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Champion</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_945689106725">Champion Pure コットン Terry ジップ パーカー</a></div>
@@ -280,7 +301,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="UNISEX">
+<div class="card" data-gender="UNISEX" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_979379879600"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01wNCTQ71DLeJ2TaAQE_!!2220760410200-0-cib.jpg" alt="Alexander 世代 イエロー Champion Sga Shai 001 Student メンズ レディース Wear-Resistant 通気 Practical バスケ シューズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Champion</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_979379879600">Alexander 世代 イエロー Champion Sga Shai 001 Student メンズ レディース Wear-Resistant 通気 Practical バスケ シューズ</a></div>
@@ -293,7 +314,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_1000056959314"><img class="card-img" src="https://file.uufinds.com/product/2026/07/28/5cfce0694db9470883ec27acf47b2089/major/2c9280839fa6d4bf019fa7c96e2c061f.webp" alt="Hot ホイール 合金 Car 26C D Ferrari Wild Rabbit Champion Car Mclaren Collectible Car モデル Mazda" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Champion</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1000056959314">Hot ホイール 合金 Car 26C D Ferrari Wild Rabbit Champion Car Mclaren Collectible Car モデル Mazda</a></div>
@@ -306,7 +327,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_4435077385"><img class="card-img" src="https://si.geilicdn.com/weidian1423745562-3cc20000017c9e59184c0a20e2c5_1080_1080.jpg" alt="Champion クラシック ロゴ スウェット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Champion</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_4435077385">Champion クラシック ロゴ スウェット</a></div>
@@ -325,6 +346,57 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/tabbar.js" defer></script>
 <script src="/click-tracker.js" defer></script>
-
+<script>
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
+      });
+    });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
+})();
+</script>
 </body>
 </html>

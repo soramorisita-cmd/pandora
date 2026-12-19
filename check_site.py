@@ -3220,9 +3220,11 @@ else:
 
 # (b) JS の UNISEX は無印も拾う。Python 側の数え方と揃っていること。
 #     片方だけ直すと、ボタンの件数だけが合わなくなる。
+# 2026-12-19（4回目）、カテゴリのバーを足したときに JS を書き直した。
+# 判定は裏返して**肯定形**になっている（隠す条件ではなく、残す条件）。
 _js24 = re.search(r"GENDER_FILTER_JS\s*=\s*\"\"\"([\s\S]*?)\"\"\"", _bs24)
 _fn24 = re.search(r"def gender_bar_html[\s\S]*?\n(?=\S)", _bs24)
-_jsu = bool(_js24) and "cg !== '' && cg !== 'UNISEX'" in _js24.group(1)
+_jsu = bool(_js24) and "return (cg === '' || cg === 'UNISEX');" in _js24.group(1)
 _pyu = bool(_fn24) and 'g in ("", "UNISEX")' in _fn24.group(0)
 if _jsu and _pyu:
     ok("UNISEX の数え方が JS と Python で揃っている（無印を含む）")
@@ -3230,7 +3232,7 @@ else:
     ng("UNISEX の扱いがずれている（JS: %s / Python: %s）" % (_jsu, _pyu))
 
 # ── 出来上がったページを全部見る ──
-_JS_MARK24 = "var btns = document.querySelectorAll('.gf-btn')"
+_JS_MARK24 = "var gb = [].slice.call(document.querySelectorAll('.gf-btn'));"
 _pages24 = []
 for _kind24 in ("brand", "category"):
     _root24 = os.path.join(ROOT, _kind24)
@@ -3252,13 +3254,16 @@ for _kind24 in ("brand", "category"):
             "MEN":    sum(1 for g in _g24 if g == "MEN"),
             "UNISEX": sum(1 for g in _g24 if g in ("", "UNISEX")),
         }
-        _btn24 = re.findall(r'<button class="gf-btn[^"]*" data-g="([^"]+)">([^<]*)</button>', _h24)
-        _pages24.append(("%s/%s" % (_kind24, _name24), _btn24,
-                         _have24, _JS_MARK24 in _h24, 'class="gender-bar"' in _h24))
+        # data-label が後ろに付いた（2026-12-19 4回目）。属性を固定で読まない
+        _btn24 = re.findall(
+            r'<button class="gf-btn[^"]*" data-g="([^"]+)"[^>]*>([^<]*)</button>', _h24)
+        _pages24.append(("%s/%s" % (_kind24, _name24), _btn24, _have24,
+                         _JS_MARK24 in _h24, 'class="gender-bar"' in _h24,
+                         'class="catf-bar"' in _h24))
 
 # (c) 押すと0枚になるボタンが1つも無いこと
 _dead24 = ["%s の %s" % (nm, g)
-           for nm, btns, have, _js, _bar in _pages24
+           for nm, btns, have, _js, _bar, _cbar in _pages24
            for g, _lab in btns if have.get(g, 0) == 0]
 if _dead24:
     ng("押すと0枚になるボタンが %d 個（例: %s）"
@@ -3268,7 +3273,7 @@ else:
 
 # (d) ボタンに書いてある件数が、そのページの実数と合っていること
 _wrong24 = []
-for nm, btns, have, _js, _bar in _pages24:
+for nm, btns, have, _js, _bar, _cbar in _pages24:
     for g, lab in btns:
         _n24 = re.search(r"(\d+)\s*$", lab)
         if not _n24:
@@ -3284,18 +3289,21 @@ else:
 
 # (e) バーを出しているページだけに絞り込み JS があること。
 #     バーが無いのに JS だけ残るのは、片方だけ直した印。
-_mis24 = ["%s（バー:%s JS:%s）" % (nm, bar, js)
-          for nm, _b, _h, js, bar in _pages24 if bool(bar) != bool(js)]
+#     2026-12-19（4回目）からカテゴリのバー（.catf-bar）も同じ JS を使うので、
+#     **どちらか1本でも出ていれば JS が要る**。性別だけで数えると、
+#     カテゴリのバーしか無いブランドページ 70枚が誤って落ちる。
+_mis24 = ["%s（性別:%s カテゴリ:%s JS:%s）" % (nm, bar, cbar, js)
+          for nm, _b, _h, js, bar, cbar in _pages24 if (bar or cbar) != bool(js)]
 if _mis24:
     ng("バーと JS が揃っていないページ %d 枚（例: %s）"
        % (len(_mis24), "、".join(_mis24[:3])))
 else:
     ok("バーがあるページにだけ絞り込み JS がある（%d 枚）"
-       % sum(1 for _n, _b, _h, _j, bar in _pages24 if bar))
+       % sum(1 for _n, _b, _h, _j, bar, cbar in _pages24 if (bar or cbar)))
 
 # (f) ALL 以外が1つしか無いバーを出さないこと。
 #     ALL と同じものしか出ないボタンは、絞り込みではない。
-_thin24 = [nm for nm, btns, _h, _j, bar in _pages24
+_thin24 = [nm for nm, btns, _h, _j, bar, _cbar in _pages24
            if bar and len([g for g, _l in btns if g != "all"]) < 2]
 if _thin24:
     ng("ALL 以外が1つしか無いバーが %d 枚（例: %s）"
@@ -3543,6 +3551,252 @@ else:
                 ng("本番の " + b)
         else:
             ok("本番の HTML %d 枚が自分の中身を返している（身代わりなし）" % _seen26)
+
+
+print("\n[27] 2026-12-19 ブランドページのカテゴリの絞り込み（2本を重ねられる）")
+# ───────────────────────────────────────────────
+# 利用者の報告：「luxuryセクションからブランドを指定すると絞り込みができなくなる」。
+# 実測すると、LUXURY に出ている27ブランドのうち **19枚のページに絞り込む部品が
+# 1つも無かった**（Dior・Louis Vuitton・Prada など）。カード24枚が並ぶだけ。
+#
+# 原因はこの日の朝の直しの裏側。性別バーの行き止まりを消すとき、使えるボタンが
+# 1つしか残らないバーは出さないことにした。Dior は24枚中23枚が gender 無しなので
+# バーごと消える。**消したのは正しいが、代わりを置いていなかった。**
+#
+# カテゴリなら24枚はたいてい数種類に散るので、こちらが本来の絞り込みになる。
+# 性別バーと**同じ規則**で組み、**2本は重ねられる**ようにする。
+
+_bs27 = read("build_static.py")
+_code27 = re.sub(r'"""[\s\S]*?"""', "", _bs27)
+_code27 = re.sub(r"(?m)^\s*#.*$", "", _code27)
+_js27 = re.search(r'GENDER_FILTER_JS\s*=\s*"""([\s\S]*?)"""', _bs27)
+_js27 = _js27.group(1) if _js27 else ""
+
+# (a) 生成する側があり、バーを組む規則が1箇所にまとまっていること。
+#     性別とカテゴリで写し取ると、片方だけ直して同じはずの2本が黙ってずれる。
+_a27 = []
+if not re.search(r"def cat_bar_html\s*\(", _code27):
+    _a27.append("cat_bar_html() が無い")
+if len(re.findall(r"def _facet_bar_html\s*\(", _code27)) != 1:
+    _a27.append("_facet_bar_html() が1つではない")
+if len(re.findall(r"_facet_bar_html\(", _code27)) != 3:   # 定義1 + 呼び出し2
+    _a27.append("_facet_bar_html を性別とカテゴリの両方が使っていない")
+# {btn_cls} は ALL のぶんと合わせて _facet_bar_html の中に2回出る。
+# 見るのは**関数の外に直書きが無いこと**。class を直に書いたボタンがあれば、
+# それは写し取りで、_facet_bar_html を直しても付いてこない。
+for _hard27 in ('<button class="gf-btn', '<button class="cf-btn'):
+    if _hard27 in _bs27:
+        _a27.append("%s… を直書きしている（_facet_bar_html を通していない）" % _hard27)
+if _a27:
+    ng("build_static.py: " + " / ".join(_a27))
+else:
+    ok("バーを組む規則は1箇所（性別とカテゴリが同じ _facet_bar_html を通る）")
+
+# (b) 名前がぶつかっていないこと。
+#     `.cat-bar` はスマホの貼り付くカテゴリタブで、高さを index.html と
+#     突き合わせている（検査項目15）。別物なので `.catf-bar` にしてある。
+_h27dior = read("brand/dior/index.html")
+if ".catf-bar" not in _bs27:
+    ng("カテゴリバーの class が .catf-bar ではない")
+elif 'class="catf-bar"' not in _h27dior:
+    ng("ブランドページが .catf-bar を使っていない")
+elif 'class="cat-bar"' in _h27dior:
+    ng("ブランドページに .cat-bar（スマホの貼り付くタブ）が紛れている")
+else:
+    ok("カテゴリバーの class は .catf-bar（スマホの .cat-bar とぶつけていない）")
+
+# ── 出来上がったページを見る ──
+_bp27, _cards_no_cat27 = [], []
+_broot27 = os.path.join(ROOT, "brand")
+if os.path.isdir(_broot27):
+    for _nm27 in sorted(os.listdir(_broot27)):
+        _f27 = os.path.join(_broot27, _nm27, "index.html")
+        if not os.path.isfile(_f27):
+            continue
+        _h27 = read(_f27)
+        _cards27 = re.findall(r'<div class="card"([^>]*)>', _h27)
+        _rows27 = []
+        for _c27 in _cards27:
+            _mc = re.search(r'data-cat="([^"]*)"', _c27)
+            _mg = re.search(r'data-gender="([^"]*)"', _c27)
+            _rows27.append((_mc.group(1) if _mc else "",
+                            _mg.group(1) if _mg else ""))
+        _btn27 = re.findall(
+            r'<button class="cf-btn[^"]*" data-c="([^"]+)" data-label="([^"]*)">([^<]*)</button>',
+            _h27)
+        _bp27.append((_nm27, _rows27, _btn27,
+                      'class="catf-bar"' in _h27, 'class="gender-bar"' in _h27))
+        if _cards27 and not any(c for c, _g in _rows27):
+            _cards_no_cat27.append(_nm27)
+
+# (c) data-cat はブランドページのカードだけに付くこと。
+#     既定で付けると商品ページ 19,217枚ぶんが差分になる
+#     （12-15 に 95MB → 178MB を出している）。
+_leak27 = []
+if "def make_card_html(p, link_to_product=True, cat_attr=False):" not in _code27:
+    _leak27.append("make_card_html の既定が cat_attr=False ではない")
+for _d27, _s27 in (("category", "accessories"), ("seller", None)):
+    _dir27 = os.path.join(ROOT, _d27)
+    if not os.path.isdir(_dir27):
+        continue
+    _one27 = _s27 or next((x for x in sorted(os.listdir(_dir27))
+                           if os.path.isfile(os.path.join(_dir27, x, "index.html"))), None)
+    if _one27:
+        if "data-cat=" in read(os.path.join(_dir27, _one27, "index.html")):
+            _leak27.append("/%s/%s/ のカードに data-cat が付いている" % (_d27, _one27))
+# 商品ページは products/<ID>.html という平たい形。<ID>/index.html ではない。
+# ここを間違えると「見たつもりで1枚も見ていない」検査になる（最初そうだった）。
+_pdir27 = os.path.join(ROOT, "products")
+_p27 = None
+if os.path.isdir(_pdir27):
+    with os.scandir(_pdir27) as _it27:
+        for _e27 in _it27:
+            if _e27.is_file() and _e27.name.endswith(".html"):
+                _p27 = _e27.path
+                break
+if not _p27:
+    _leak27.append("商品ページが1枚も見つからない（検査が死んでいる）")
+elif "data-cat=" in read(_p27):
+    _leak27.append("商品ページ %s に data-cat が付いている" % os.path.basename(_p27))
+if _leak27:
+    ng("data-cat が要らないページにも付いている: " + " / ".join(_leak27))
+elif _cards_no_cat27:
+    ng("data-cat が付いていないブランドページ %d 枚（例: %s）"
+       % (len(_cards_no_cat27), "、".join(_cards_no_cat27[:3])))
+else:
+    ok("data-cat はブランドページ %d 枚のカードだけに付いている" % len(_bp27))
+
+# (d) 押すと0枚になるボタンが無いこと
+_dead27 = ["%s の %s" % (nm, c) for nm, rows, btns, _b, _g in _bp27
+           for c, _lab, _txt in btns
+           if (len(rows) if c == "all" else sum(1 for rc, _rg in rows if rc == c)) == 0]
+if _dead27:
+    ng("カテゴリのバーに押すと0枚になるボタンが %d 個（例: %s）"
+       % (len(_dead27), "、".join(_dead27[:4])))
+else:
+    ok("押すと0枚になるボタンが無い（%d ページを見た）" % len(_bp27))
+
+# (e) ボタンの件数と字が、そのページの実数・data-label と合っていること
+_wrong27 = []
+for nm, rows, btns, _b, _g in _bp27:
+    for c, lab, txt in btns:
+        want = len(rows) if c == "all" else sum(1 for rc, _rg in rows if rc == c)
+        m = re.match(r"^(.*?)\s+(\d+)$", txt)
+        if not m:
+            _wrong27.append("%s の %s に件数が無い" % (nm, c))
+        elif int(m.group(2)) != want:
+            _wrong27.append("%s の %s は %s と書いて %d 枚" % (nm, c, m.group(2), want))
+        elif m.group(1) != lab:
+            _wrong27.append("%s の %s は data-label が %r で字が %r"
+                            % (nm, c, lab, m.group(1)))
+if _wrong27:
+    ng("カテゴリのボタンの件数・字が合わない %d 件（例: %s）"
+       % (len(_wrong27), "、".join(_wrong27[:3])))
+else:
+    ok("カテゴリのボタンの件数と字が実数・data-label と合っている")
+
+# (f) ALL 以外が1つしか無いバーを出さないこと
+_thin27 = [nm for nm, _r, btns, bar, _g in _bp27
+           if bar and len([c for c, _l, _t in btns if c != "all"]) < 2]
+if _thin27:
+    ng("ALL と同じものしか出ないカテゴリバー %d 枚（例: %s）"
+       % (len(_thin27), "、".join(_thin27[:3])))
+else:
+    ok("ALL と同じものしか出ないカテゴリバーは無い（出ているのは %d 枚）"
+       % sum(1 for _n, _r, _b, bar, _g in _bp27 if bar))
+
+# (g) LUXURY の27ブランドに、絞り込みが1本も無いページを残さないこと。
+#     残ってよいのは「カテゴリも性別も1種類しか無い」ページだけ
+#     （そこにバーを出しても ALL と同じボタンが1つ出るだけになる）。
+_lux27 = sorted(set(re.findall(r'href="/brand/([^"/]+)/"', read("luxury/index.html"))))
+_by27 = {nm: (rows, cbar, gbar) for nm, rows, _b, cbar, gbar in _bp27}
+_bare27 = []
+for _s27 in _lux27:
+    if _s27 not in _by27:
+        _bare27.append("%s のページが無い" % _s27)
+        continue
+    rows, cbar, gbar = _by27[_s27]
+    if cbar or gbar:
+        continue
+    ckinds = {c for c, _g in rows if c}
+    gkinds = {("UNISEX" if g in ("", "UNISEX") else g) for _c, g in rows}
+    if len(ckinds) > 1 or len(gkinds) > 1:
+        _bare27.append("%s（カテゴリ %d 種・性別 %d 種あるのに絞り込みが無い）"
+                       % (_s27, len(ckinds), len(gkinds)))
+if _bare27:
+    ng("LUXURY から開くと絞り込みができないページ: " + " / ".join(_bare27[:4]))
+else:
+    _n27 = sum(1 for s in _lux27 if s in _by27 and (_by27[s][1] or _by27[s][2]))
+    ok("LUXURY の %d ブランドのうち %d 枚に絞り込みがある（残り %d 枚は1種類しか無い）"
+       % (len(_lux27), _n27, len(_lux27) - _n27))
+
+# (h) 2本は重ねられること。**片方がもう片方を消さない**（2026-12-09 の決め事）。
+#     隠す class を分けてあるので、構造として消し合いようがない。
+_h27c = []
+if ".card.g-hidden,.card.c-hidden{display:none}" not in _bs27:
+    _h27c.append("CSS が g-hidden と c-hidden の両方を隠していない")
+for _need27 in ("card.classList.toggle('g-hidden', !okG(card, sel.g));",
+                "card.classList.toggle('c-hidden', !okC(card, sel.c));",
+                "sel[key] = this.dataset[key];"):
+    if _need27 not in _js27:
+        _h27c.append("JS に %s が無い" % _need27)
+if len(re.findall(r"sel\s*=\s*\{", _js27)) != 1:
+    _h27c.append("JS が途中で sel を作り直している（片方を消している）")
+if _h27c:
+    ng("2本が重ならない: " + " / ".join(_h27c))
+else:
+    ok("2本は別の class で隠すので重ねられる（片方が他方を消さない）")
+
+# (h2) hover が .active を追い越さないこと。
+#      2026-12-19、Dior で実測して見つけた。押せないボタンを薄くするために
+#      `:hover:not(:disabled)` と書いたら、詳細度が (0,3,0) になって
+#      `.active` の (0,2,0) を追い越した。**地だけ hover に奪われ、字と枠は
+#      .active のまま**残るので、選んだボタンが暗い地に暗い字になって読めない。
+#      押したあともマウスは乗ったままなので、必ず起きる。
+#      `:not(.active)` を足して、active なボタンには hover を当てない。
+_hov27 = re.findall(r"(?m)^\.(?:gf|cf)-btn:hover[^{\n,]*", _bs27)
+if not _hov27:
+    ng("絞り込みボタンの :hover が見つからない")
+elif all(":not(.active)" in h for h in _hov27):
+    ok("hover が .active を追い越さない（選んだボタンが読めなくならない）")
+else:
+    ng("hover に :not(.active) が無い（選んだボタンが暗い地に暗い字になる）: %s"
+       % "、".join(h for h in _hov27 if ":not(.active)" not in h))
+
+# (i) 件数を**相手を掛けた残り**から数え直すこと。
+#     ♀WOMEN を押したあともカテゴリの数字が24枚ぶんのままだと、
+#     「3」と書いてあるボタンを押して0枚になる。朝に消した行き止まりと同じ。
+_i27 = []
+for _need27 in ("recount(gb, 'g', function(card){ return okC(card, sel.c); });",
+                "recount(cb, 'c', function(card){ return okG(card, sel.g); });",
+                "b.disabled = (n === 0 && !b.classList.contains('active'));",
+                "b.textContent = b.dataset.label + ' ' + n;"):
+    if _need27 not in _js27:
+        _i27.append(_need27)
+if _i27:
+    ng("件数を数え直す仕掛けが無い: " + " / ".join(_i27[:2]))
+else:
+    # 数え直しが本当に要るページがどれだけあるか（検査に歯があることの確認）
+    _need_n27 = 0
+    for nm, rows, btns, cbar, gbar in _bp27:
+        if not (cbar and gbar):
+            continue
+        cs = {c for c, _g in rows if c}
+        gs = {g for _c, g in rows}
+        if any(not any(rc == c and rg == g for rc, rg in rows) for c in cs for g in gs):
+            _need_n27 += 1
+    ok("件数は相手を掛けた残りから数え直す（2本出るページ %d 枚中 %d 枚で必要）"
+       % (sum(1 for _n, _r, _b, cb, gb in _bp27 if cb and gb), _need_n27))
+
+# (j) バーが出ているページにだけ JS があること（項目24(e) のカテゴリ側）
+_jsmark27 = "var cb = [].slice.call(document.querySelectorAll('.cf-btn'));"
+_mis27 = [nm for nm, _r, _b, cbar, gbar in _bp27
+          if (cbar or gbar) != (_jsmark27 in read(os.path.join(ROOT, "brand", nm, "index.html")))]
+if _mis27:
+    ng("バーと JS が揃っていないブランドページ %d 枚（例: %s）"
+       % (len(_mis27), "、".join(_mis27[:3])))
+else:
+    ok("バーがあるブランドページにだけ絞り込み JS がある")
 
 
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が

@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,8 +267,14 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Parajumpers</h1>
   <p class="sub">Parajumpers のレプリカアイテム一覧。PANDORAが厳選したセラーから19点を掲載。</p>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 17</button>
+  <button class="cf-btn" data-c="JACKETS" data-label="ジャケット">ジャケット 8</button>
+  <button class="cf-btn" data-c="SWEATERS" data-label="スウェット">スウェット 6</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 3</button>
+</div>
   
-  <div class="grid"><div class="card">
+  <div class="grid"><div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/226638827"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_226638827.jpg" alt="Parajumpers PJS #NO-011 Everest Hoodie" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/226638827">Parajumpers PJS #NO-011 Everest Hoodie</a></div>
@@ -267,7 +287,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/224835890"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_224835890.png" alt="Parajumpers PJS #NO-010 Steven Crewneck Ste" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/224835890">Parajumpers PJS #NO-010 Steven Crewneck Ste</a></div>
@@ -280,7 +300,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/218824597"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_218824597.jpg" alt="Parajumpers PJS #NO-009 Dillon Down Jacket DLON" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/218824597">Parajumpers PJS #NO-009 Dillon Down Jacket DLON</a></div>
@@ -293,7 +313,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/218168827"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_218168827.png" alt="Parajumpers PJS #NO-008 Tyrik Down Jacket TRK" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/218168827">Parajumpers PJS #NO-008 Tyrik Down Jacket TRK</a></div>
@@ -306,7 +326,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/210415755"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_210415755.jpg" alt="Parajumpers PJS #NO-007 MRKU rubber badge down jacket" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/210415755">Parajumpers PJS #NO-007 MRKU rubber badge down jacket</a></div>
@@ -319,7 +339,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/203070415"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_203070415.jpg" alt="Parajumpers PJS #NO-005 ARMSTRONG Crewneck ARMSスウェット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/203070415">Parajumpers PJS #NO-005 ARMSTRONG Crewneck ARMSスウェット</a></div>
@@ -332,7 +352,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/206090984"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_206090984.png" alt="Parajumpers PJS #NO-006 Aldrin Hoodie ADRNスウェット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/206090984">Parajumpers PJS #NO-006 Aldrin Hoodie ADRNスウェット</a></div>
@@ -345,7 +365,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/200087445"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_200087445.png" alt="Parajumpers PJS #NO-004 JEORDIE Down Vest JUN" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/200087445">Parajumpers PJS #NO-004 JEORDIE Down Vest JUN</a></div>
@@ -358,7 +378,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/190253977"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_190253977.png" alt="Parajumpers PJS #NO-003 JAYDEN Hybrid Cardigan" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/190253977">Parajumpers PJS #NO-003 JAYDEN Hybrid Cardigan</a></div>
@@ -371,7 +391,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/179296650"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_179296650.png" alt="Parajumpers PJS #NO-002 NOLAN Hybrid Cardigan" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/179296650">Parajumpers PJS #NO-002 NOLAN Hybrid Cardigan</a></div>
@@ -384,7 +404,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/179204523"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_179204523.png" alt="Parajumpers PJS #NO-001 PHARRELL Hooded Bomber Down Jacket" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/179204523">Parajumpers PJS #NO-001 PHARRELL Hooded Bomber Down Jacket</a></div>
@@ -397,7 +417,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/t_7597875235"><img class="card-img" src="https://file.uufinds.com/product/2026/02/10/2021079570990583810/major/2c9280869c2d5ccd019c45d345146e41.webp" alt="Parajumpers ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7597875235">Parajumpers ジャケット</a></div>
@@ -410,7 +430,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/t_7823334914"><img class="card-img" src="https://si.geilicdn.com/ch1967444957-35cf0000019a6667bf370a2304aa_860_860.jpg" alt="Parajumpers ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7823334914">Parajumpers ジャケット</a></div>
@@ -423,7 +443,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/t_7591873199"><img class="card-img" src="https://si.geilicdn.com/open1830694365-1234478995-4b0e0000019a4a1f062f0aa081c2_860_860.jpg" alt="Parajumpers ダウン ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7591873199">Parajumpers ダウン ジャケット</a></div>
@@ -436,7 +456,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/t_7566644370"><img class="card-img" src="https://si.geilicdn.com/pcitem1956464456-0aa500000199a61d141a0a20e672_778_783.jpg" alt="Parajumpers ダウン ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7566644370">Parajumpers ダウン ジャケット</a></div>
@@ -449,7 +469,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/t_7563999756"><img class="card-img" src="https://si.geilicdn.com/pcitem901983689734-39f400000199154db3980a23111a_720_741.jpg" alt="Parajumpers カーディガン" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7563999756">Parajumpers カーディガン</a></div>
@@ -462,7 +482,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/t_7764025112"><img class="card-img" src="https://si.geilicdn.com/ch902000737632-21840000019b68ec4c170a2315ef-unadjust_790_790.png" alt="Parajumpers ニット ダウン ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Parajumpers</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7764025112">Parajumpers ニット ダウン ジャケット</a></div>
@@ -481,6 +501,57 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/tabbar.js" defer></script>
 <script src="/click-tracker.js" defer></script>
-
+<script>
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
+      });
+    });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
+})();
+</script>
 </body>
 </html>

@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,12 +267,21 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Moncler</h1>
   <p class="sub">Moncler のレプリカアイテム一覧。PANDORAが厳選したセラーから128点を掲載。</p>
-  <div class="gender-bar">
-  <button class="gf-btn active" data-g="all">ALL 24</button>
-  <button class="gf-btn" data-g="MEN">♂ MEN 1</button>
-  <button class="gf-btn" data-g="UNISEX">UNISEX 23</button>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="JACKETS" data-label="ジャケット">ジャケット 11</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 6</button>
+  <button class="cf-btn" data-c="TOPS" data-label="トップス">トップス 3</button>
+  <button class="cf-btn" data-c="SHORTS" data-label="ショーツ">ショーツ 2</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 1</button>
+  <button class="cf-btn" data-c="SWEATERS" data-label="スウェット">スウェット 1</button>
 </div>
-  <div class="grid"><div class="card">
+  <div class="gender-bar">
+  <button class="gf-btn active" data-g="all" data-label="ALL">ALL 24</button>
+  <button class="gf-btn" data-g="MEN" data-label="♂ MEN">♂ MEN 1</button>
+  <button class="gf-btn" data-g="UNISEX" data-label="UNISEX">UNISEX 23</button>
+</div>
+  <div class="grid"><div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/228960218"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_228960218.png" alt="Moncler #PRO0ae Meidassa shell-satin jacket" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/228960218">Moncler #PRO0ae Meidassa shell-satin jacket</a></div>
@@ -271,7 +294,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/228959498"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_228959498.png" alt="Moncler #PRO0ad F uyue Jacket FYUE" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/228959498">Moncler #PRO0ad F uyue Jacket FYUE</a></div>
@@ -284,7 +307,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/226633964"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_226633964.png" alt="Moncler #PRO0ac Double logo zipper swimming shorts" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/226633964">Moncler #PRO0ac Double logo zipper swimming shorts</a></div>
@@ -297,7 +320,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="TOPS">
   <a class="card-ph" href="/products/224834950"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_224834950.png" alt="Moncler #PRO0ab Ciri Polo POLO" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">トップス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/224834950">Moncler #PRO0ab Ciri Polo POLO</a></div>
@@ -310,7 +333,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/198289561"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_198289561.png" alt="Moncler #PRO060 Blurred Logo T-shirt logoTシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/198289561">Moncler #PRO060 Blurred Logo T-shirt logoTシャツ</a></div>
@@ -323,7 +346,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/203066934"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_203066934.png" alt="Moncler #PRO063 leather badge t-shirt Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/203066934">Moncler #PRO063 leather badge t-shirt Tシャツ</a></div>
@@ -336,7 +359,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/161599413"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161599413.jpg" alt="Moncler #PRO004 Tricolor Sleeve Edge T-Shirt Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161599413">Moncler #PRO004 Tricolor Sleeve Edge T-Shirt Tシャツ</a></div>
@@ -349,7 +372,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/161603317"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161603317.jpg" alt="Moncler #PRO008 Basic T-Shirt Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161603317">Moncler #PRO008 Basic T-Shirt Tシャツ</a></div>
@@ -362,7 +385,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="TOPS">
   <a class="card-ph" href="/products/220643299"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_220643299.png" alt="Moncler #PRO067 rubber badge POLO POLO" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">トップス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/220643299">Moncler #PRO067 rubber badge POLO POLO</a></div>
@@ -375,7 +398,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="TOPS">
   <a class="card-ph" href="/products/161740911"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161740911.jpg" alt="Moncler #PRO021 RCW POLO POLO" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">トップス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161740911">Moncler #PRO021 RCW POLO POLO</a></div>
@@ -388,7 +411,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/161598933"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161598933.jpg" alt="Moncler #PRO011 Classical Short Sleeve Polo POLO" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161598933">Moncler #PRO011 Classical Short Sleeve Polo POLO</a></div>
@@ -401,7 +424,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/189239672"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_189239672.png" alt="Moncler New Colors &amp; New Version Grimpeurs jacket" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/189239672">Moncler New Colors &amp; New Version Grimpeurs jacket</a></div>
@@ -414,7 +437,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/161599701"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161599701.jpg" alt="Moncler #PRO003 Grimpeurs Jacket" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161599701">Moncler #PRO003 Grimpeurs Jacket</a></div>
@@ -427,7 +450,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/169403331"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_169403331.jpg" alt="Moncler #PRO050 Etiache Rain Jacket ETIA" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/169403331">Moncler #PRO050 Etiache Rain Jacket ETIA</a></div>
@@ -440,7 +463,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/161600282"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161600282.jpg" alt="Moncler #PRO005 GUI gilet GUI" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161600282">Moncler #PRO005 GUI gilet GUI</a></div>
@@ -453,7 +476,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/163418517"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_163418517.jpg" alt="Moncler #PRO039 Bormes Down Gilet BRS" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/163418517">Moncler #PRO039 Bormes Down Gilet BRS</a></div>
@@ -466,7 +489,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/161741181"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161741181.jpg" alt="Moncler #PRO022 Logo Patch Swimming Shorts" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161741181">Moncler #PRO022 Logo Patch Swimming Shorts</a></div>
@@ -479,7 +502,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/224834601"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_224834601.png" alt="Moncler #PRO0aa Morgan Wool Cardigan" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/224834601">Moncler #PRO0aa Morgan Wool Cardigan</a></div>
@@ -492,7 +515,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_1058916181459"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01tPzn8K1e2PLTyaCRW_!!2219478253813-0-cib.jpg" alt="Moncler ロゴ スウェット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1058916181459">Moncler ロゴ スウェット</a></div>
@@ -505,7 +528,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="SWEATERS">
   <a class="card-ph" href="/products/t_1075573953789"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01GyvBpDeZ16I1caAz_!!2222691702111-0-cib.jpg" alt="Moncler メンズ ダウン ジャケット ニット フード付き カーディガン" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1075573953789">Moncler メンズ ダウン ジャケット ニット フード付き カーディガン</a></div>
@@ -518,7 +541,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/t_1079564681610"><img class="card-img" src="https://file.uufinds.com/product/2026/09/04/a7e7062d603a4d8582f16e406ba91710/major/2c938083a0654c7001a068dcd53b7bf5.webp" alt="Moncler Maya コットン ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1079564681610">Moncler Maya コットン ジャケット</a></div>
@@ -531,7 +554,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/t_7653664804"><img class="card-img" src="https://si.geilicdn.com/pcitem1998975699-73190000019b87ccf2f30a231177_1200_1200.jpg" alt="CO-1 保温 冬 Moncler ダウン ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7653664804">CO-1 保温 冬 Moncler ダウン ジャケット</a></div>
@@ -544,7 +567,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_7233319156"><img class="card-img" src="https://si.geilicdn.com/wdseller1827543360-228a0000018eb33adcc60a2397e0_2560_3413.jpg" alt="Moncler ベスト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7233319156">Moncler ベスト</a></div>
@@ -557,7 +580,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/t_7282421673"><img class="card-img" src="https://file.uufinds.com/product/2026/01/14/2011277835380019201/major/2c9280869bba82a3019bba88d4660b2a.webp" alt="Moncler ファッション ダウン ジャケット コレクション" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Moncler</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7282421673">Moncler ファッション ダウン ジャケット コレクション</a></div>
@@ -578,22 +601,54 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <script src="/click-tracker.js" defer></script>
 <script>
 (function(){
-  var btns = document.querySelectorAll('.gf-btn');
-  btns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      btns.forEach(function(b){b.classList.remove('active')});
-      this.classList.add('active');
-      var g = this.dataset.g;
-      document.querySelectorAll('.card').forEach(function(card){
-        var cg = card.dataset.gender || '';
-        var hide = false;
-        if(g === 'all') hide = false;
-        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
-        else hide = (cg !== g);
-        card.classList.toggle('g-hidden', hide);
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
       });
     });
-  });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
 })();
 </script>
 </body>

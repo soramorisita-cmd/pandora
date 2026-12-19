@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,8 +267,19 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>CP Company</h1>
   <p class="sub">CP Company のレプリカアイテム一覧。PANDORAが厳選したセラーから28点を掲載。</p>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 8</button>
+  <button class="cf-btn" data-c="JACKETS" data-label="ジャケット">ジャケット 6</button>
+  <button class="cf-btn" data-c="SWEATERS" data-label="スウェット">スウェット 5</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 1</button>
+  <button class="cf-btn" data-c="TOPS" data-label="トップス">トップス 1</button>
+  <button class="cf-btn" data-c="HATS" data-label="ハット">ハット 1</button>
+  <button class="cf-btn" data-c="SHORTS" data-label="ショーツ">ショーツ 1</button>
+  <button class="cf-btn" data-c="PANTS" data-label="パンツ">パンツ 1</button>
+</div>
   
-  <div class="grid"><div class="card">
+  <div class="grid"><div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/222252656"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_222252656.png" alt="CP Company #ProID022 Uranus Half Zipper Crewneck" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/222252656">CP Company #ProID022 Uranus Half Zipper Crewneck</a></div>
@@ -267,7 +292,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/222253219"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_222253219.png" alt="CP Company #ProID021 Neptune Half Zipper Sweater" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/222253219">CP Company #ProID021 Neptune Half Zipper Sweater</a></div>
@@ -280,7 +305,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/218126441"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_218126441.png" alt="CP Company #ProID020 Nada Jacket NDA" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/218126441">CP Company #ProID020 Nada Jacket NDA</a></div>
@@ -293,7 +318,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/217332828"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_217332828.jpg" alt="CP Company #ProID019 GRS FULL ZIP SWEATER" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/217332828">CP Company #ProID019 GRS FULL ZIP SWEATER</a></div>
@@ -306,7 +331,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/216212979"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_216212979.png" alt="CP Company #ProID018 TAYLON OVERSHIRT Jacket" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/216212979">CP Company #ProID018 TAYLON OVERSHIRT Jacket</a></div>
@@ -319,7 +344,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/199752772"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_199752772.png" alt="CP Company #ProID016 Mixed Hooded Wool Cardigan" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/199752772">CP Company #ProID016 Mixed Hooded Wool Cardigan</a></div>
@@ -332,7 +357,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/199750804"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_199750804.png" alt="CP Company #ProID015 Quilted Google Hooded Down Gilet" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/199750804">CP Company #ProID015 Quilted Google Hooded Down Gilet</a></div>
@@ -345,7 +370,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/179318396"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_179318396.png" alt="CP Company #ProID012 New Batch Padded Quilted Ripstop Hooded Down Jacket" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/179318396">CP Company #ProID012 New Batch Padded Quilted Ripstop Hooded Down Jacket</a></div>
@@ -358,7 +383,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/197165699"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_197165699.jpg" alt="CP Company #ProID014 Shell-R Google Hood Jacket" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/197165699">CP Company #ProID014 Shell-R Google Hood Jacket</a></div>
@@ -371,7 +396,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/197165683"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_197165683.png" alt="CP Company #ProID013 Shell-R Utility Vest" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/197165683">CP Company #ProID013 Shell-R Utility Vest</a></div>
@@ -384,7 +409,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/167557934"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_167557934.jpg" alt="CP Company #ProID011 Jersey Logo T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/167557934">CP Company #ProID011 Jersey Logo T-shirt</a></div>
@@ -397,7 +422,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="TOPS">
   <a class="card-ph" href="/products/167557844"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_167557844.jpg" alt="CP Company #ProID010 Piquet Striped Collar Polo POLO" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">トップス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/167557844">CP Company #ProID010 Piquet Striped Collar Polo POLO</a></div>
@@ -410,7 +435,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/161312020"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161312020.jpg" alt="CP Company #ProID008 Cotton Goggle Beanie CP" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161312020">CP Company #ProID008 Cotton Goggle Beanie CP</a></div>
@@ -423,7 +448,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/161312256"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161312256.jpg" alt="CP Company #ProID009 Saturn Light Fleece Shorts CP" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161312256">CP Company #ProID009 Saturn Light Fleece Shorts CP</a></div>
@@ -436,7 +461,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/161310963"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161310963.jpg" alt="CP Company #ProID001 CP DIASED Fleece Sweatshirt CP" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161310963">CP Company #ProID001 CP DIASED Fleece Sweatshirt CP</a></div>
@@ -449,7 +474,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/161314444"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161314444.jpg" alt="CP Company #ProID007 Mercury Cotton Crepe Knit Sweater" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161314444">CP Company #ProID007 Mercury Cotton Crepe Knit Sweater</a></div>
@@ -462,7 +487,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="PANTS">
   <a class="card-ph" href="/products/161314005"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161314005.jpg" alt="CP Company #ProID003 Diagonal Raised Fleece Sweatpants" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161314005">CP Company #ProID003 Diagonal Raised Fleece Sweatpants</a></div>
@@ -475,7 +500,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/161313208"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161313208.jpg" alt="CP Company #ProID004 Diagonal Raised Fleece Hoodie" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161313208">CP Company #ProID004 Diagonal Raised Fleece Hoodie</a></div>
@@ -488,7 +513,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/161314761"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_161314761.jpg" alt="CP Company #ProID005 Mars Diagonal Zipper Hoodie CP" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161314761">CP Company #ProID005 Mars Diagonal Zipper Hoodie CP</a></div>
@@ -501,7 +526,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_1064579385749"><img class="card-img" src="https://file.uufinds.com/product/2026/08/26/ec5ed97d21164bd39a01bd1ff737b298/major/2c928083a037100401a03a8f5a5b5288.webp" alt="CP Company クリア Lens 袖 フード付き ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1064579385749">CP Company クリア Lens 袖 フード付き ジャケット</a></div>
@@ -514,7 +539,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_1066630657674"><img class="card-img" src="https://file.uufinds.com/product/2026/08/04/2084493090460082177/major/2c9280849fb2e8f9019fcafdaa12549c.webp" alt="CP Company フード付き スウェット Goggles" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1066630657674">CP Company フード付き スウェット Goggles</a></div>
@@ -527,7 +552,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/t_995128663503"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01YIcTx11loDxygtMvV_!!2220701284865-0-cib.jpg" alt="CP Company ダウン ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_995128663503">CP Company ダウン ジャケット</a></div>
@@ -540,7 +565,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/t_7739088384"><img class="card-img" src="https://si.geilicdn.com/open333180848-333180848-2c030000019b732216f80aa086a7_1920_1920.jpg" alt="CP Company コットン ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7739088384">CP Company コットン ジャケット</a></div>
@@ -553,7 +578,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_1003408974179"><img class="card-img" src="https://file.uufinds.com/product/2026/11/27/2126220045996609538/major/2c928086a21aef6e01a21c0dc6730066.webp" alt="CP Company Shell フード付き Lens ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">CP Company</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1003408974179">CP Company Shell フード付き Lens ジャケット</a></div>
@@ -572,6 +597,57 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/tabbar.js" defer></script>
 <script src="/click-tracker.js" defer></script>
-
+<script>
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
+      });
+    });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
+})();
+</script>
 </body>
 </html>

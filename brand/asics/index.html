@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,12 +267,21 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Asics</h1>
   <p class="sub">Asics のレプリカアイテム一覧。PANDORAが厳選したセラーから30点を掲載。</p>
-  <div class="gender-bar">
-  <button class="gf-btn active" data-g="all">ALL 24</button>
-  <button class="gf-btn" data-g="MEN">♂ MEN 1</button>
-  <button class="gf-btn" data-g="UNISEX">UNISEX 23</button>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 8</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 6</button>
+  <button class="cf-btn" data-c="SHORTS" data-label="ショーツ">ショーツ 4</button>
+  <button class="cf-btn" data-c="Other" data-label="その他">その他 4</button>
+  <button class="cf-btn" data-c="JACKETS" data-label="ジャケット">ジャケット 1</button>
+  <button class="cf-btn" data-c="SNEAKERS" data-label="スニーカー">スニーカー 1</button>
 </div>
-  <div class="grid"><div class="card">
+  <div class="gender-bar">
+  <button class="gf-btn active" data-g="all" data-label="ALL">ALL 24</button>
+  <button class="gf-btn" data-g="MEN" data-label="♂ MEN">♂ MEN 1</button>
+  <button class="gf-btn" data-g="UNISEX" data-label="UNISEX">UNISEX 23</button>
+</div>
+  <div class="grid"><div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/213357218"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/c3e571e968.jpeg" alt="Akimbo Basics Washed Zip hoodie Black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/213357218">Akimbo Basics Washed Zip hoodie Black</a></div>
@@ -271,7 +294,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/201271064"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ac90c57aff.jpeg" alt="Bpm Washing Basics Shorts Midnight Black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/201271064">Bpm Washing Basics Shorts Midnight Black</a></div>
@@ -284,7 +307,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/200254425"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f45b410d5e.jpeg" alt="Bpm Basics Tee" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/200254425">Bpm Basics Tee</a></div>
@@ -297,7 +320,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/184344784"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/98e0a9efaf.jpeg" alt="Basics Shorts Outerspace Blue" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184344784">Basics Shorts Outerspace Blue</a></div>
@@ -310,7 +333,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/134400205"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/41f6dcb4f5.jpeg" alt="BPM Basics - Black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/134400205">BPM Basics - Black</a></div>
@@ -323,7 +346,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/137488228"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/77f9848c97.jpeg" alt="BPM Basics Set" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/137488228">BPM Basics Set</a></div>
@@ -336,7 +359,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/142616105"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/05e470cdab.jpeg" alt="Basics Set - Outerspace Blue" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/142616105">Basics Set - Outerspace Blue</a></div>
@@ -349,7 +372,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/135367722"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/c8240bf2a4.jpeg" alt="BPM Basics Shorts" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/135367722">BPM Basics Shorts</a></div>
@@ -362,7 +385,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/163735668"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/32258e74c6.jpeg" alt="Basics Tee" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/163735668">Basics Tee</a></div>
@@ -375,7 +398,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/161874618"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9df2fa7b93.jpeg" alt="Basics Short Sleeve Set" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/161874618">Basics Short Sleeve Set</a></div>
@@ -388,7 +411,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/165223080"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3fb8297b3c.jpeg" alt="Basics Tee - Arctic" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/165223080">Basics Tee - Arctic</a></div>
@@ -401,7 +424,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/134467574"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/fd88e0bb66.jpeg" alt="BPM Basics Midnight T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/134467574">BPM Basics Midnight T-shirt</a></div>
@@ -414,7 +437,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/138134265"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/c30ebfcd1d.jpeg" alt="Olive - Basics Set" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/138134265">Olive - Basics Set</a></div>
@@ -427,7 +450,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/133361894"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/66a2a30294.jpeg" alt="BPM Basics T-shirt - Outer Space Blue" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/133361894">BPM Basics T-shirt - Outer Space Blue</a></div>
@@ -440,7 +463,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/137560533"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/963b0f3c6f.jpeg" alt="Kyanite - Basics Hoodie &amp; Straight Leg Sweatpants" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/137560533">Kyanite - Basics Hoodie &amp; Straight Leg Sweatpants</a></div>
@@ -453,7 +476,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/137205074"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/115d46f6aa.jpeg" alt="Bone White - Basics T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/137205074">Bone White - Basics T-shirt</a></div>
@@ -466,7 +489,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/136317747"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ef70e89bfe.jpeg" alt="Shadow Gray - Basics T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/136317747">Shadow Gray - Basics T-shirt</a></div>
@@ -479,7 +502,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/136760399"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/c9c14cf859.jpeg" alt="BPM Basics Shorts - Stone Arctic" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/136760399">BPM Basics Shorts - Stone Arctic</a></div>
@@ -492,7 +515,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_7283070059"><img class="card-img" src="https://file.uufinds.com/product/2026/08/02/2083784641946394626/major/2c9280849fb2e8f9019fc0e9e354561e.webp" alt="ASICS Gel-NYC リンク 1" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7283070059">ASICS Gel-NYC リンク 1</a></div>
@@ -505,7 +528,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_7267396817"><img class="card-img" src="https://file.uufinds.com/product/2026/08/01/2083393662475116545/major/2c9280849fb2e8f9019fbb5b1ef22653.webp" alt="Asics GEL-NYC" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7267396817">Asics GEL-NYC</a></div>
@@ -518,7 +541,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_7782629042"><img class="card-img" src="https://file.uufinds.com/product/2026/06/04/8f3e5d2d82284952acadf0583e177021/major/2c9280839e8b66c1019e8f3b295f276f.webp" alt="Asics GEL-NYC" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7782629042">Asics GEL-NYC</a></div>
@@ -531,7 +554,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="JACKETS">
   <a class="card-ph" href="/products/t_1067271625588"><img class="card-img" src="https://file.uufinds.com/product/2026/07/21/c52a0b48a4464243852fe9f09fb0e959/major/2c9280839f838d2b019f8485b49d07f2.webp" alt="Asics 夏 速乾 スポーツ ショート 袖 ショートパンツ ジャケット メンズ セット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1067271625588">Asics 夏 速乾 スポーツ ショート 袖 ショートパンツ ジャケット メンズ セット</a></div>
@@ -544,7 +567,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_7711726208"><img class="card-img" src="https://si.geilicdn.com/pcitem1891636209-38a10000019cf5bbe4c90a20e7c7_3024_3024.jpg" alt="MX BATCH Asics GEL-NYC" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7711726208">MX BATCH Asics GEL-NYC</a></div>
@@ -557,7 +580,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_7785513167"><img class="card-img" src="https://si.geilicdn.com/pcitem2031287472-33c00000019ec600ba730a231316_1282_1282.jpg" alt="ASICS Gel-Kayano 14 ランニング シューズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Asics</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7785513167">ASICS Gel-Kayano 14 ランニング シューズ</a></div>
@@ -578,22 +601,54 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <script src="/click-tracker.js" defer></script>
 <script>
 (function(){
-  var btns = document.querySelectorAll('.gf-btn');
-  btns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      btns.forEach(function(b){b.classList.remove('active')});
-      this.classList.add('active');
-      var g = this.dataset.g;
-      document.querySelectorAll('.card').forEach(function(card){
-        var cg = card.dataset.gender || '';
-        var hide = false;
-        if(g === 'all') hide = false;
-        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
-        else hide = (cg !== g);
-        card.classList.toggle('g-hidden', hide);
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
       });
     });
-  });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
 })();
 </script>
 </body>

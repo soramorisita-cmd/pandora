@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,12 +267,21 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Amiri</h1>
   <p class="sub">Amiri のレプリカアイテム一覧。PANDORAが厳選したセラーから313点を掲載。</p>
-  <div class="gender-bar">
-  <button class="gf-btn active" data-g="all">ALL 24</button>
-  <button class="gf-btn" data-g="MEN">♂ MEN 1</button>
-  <button class="gf-btn" data-g="UNISEX">UNISEX 23</button>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="SOCKS" data-label="ソックス">ソックス 13</button>
+  <button class="cf-btn" data-c="HATS" data-label="ハット">ハット 4</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 3</button>
+  <button class="cf-btn" data-c="JEANS" data-label="ジーンズ">ジーンズ 2</button>
+  <button class="cf-btn" data-c="Other" data-label="その他">その他 1</button>
+  <button class="cf-btn" data-c="BELTS" data-label="ベルト">ベルト 1</button>
 </div>
-  <div class="grid"><div class="card">
+  <div class="gender-bar">
+  <button class="gf-btn active" data-g="all" data-label="ALL">ALL 24</button>
+  <button class="gf-btn" data-g="MEN" data-label="♂ MEN">♂ MEN 1</button>
+  <button class="gf-btn" data-g="UNISEX" data-label="UNISEX">UNISEX 23</button>
+</div>
+  <div class="grid"><div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/151942151"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_151942151.jpg" alt="AMIRI HAT COLLECTION" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/151942151">AMIRI HAT COLLECTION</a></div>
@@ -271,7 +294,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/146153323"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_146153323.jpg" alt="AMIRI BROWNE TRUKCER" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/146153323">AMIRI BROWNE TRUKCER</a></div>
@@ -284,7 +307,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/139545481"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_139545481.jpg" alt="AMIRI star hat real leather" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/139545481">AMIRI star hat real leather</a></div>
@@ -297,7 +320,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/137871821"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_137871821.jpg" alt="AMIRI hatas" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/137871821">AMIRI hatas</a></div>
@@ -310,7 +333,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/120936476"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_120936476.jpg" alt="Amiri towel socks with tag" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/120936476">Amiri towel socks with tag</a></div>
@@ -323,7 +346,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/120936476"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_120936476.jpg" alt="Amiri towel socks with tag" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/120936476">Amiri towel socks with tag</a></div>
@@ -336,7 +359,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/142697159"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_142697159.jpg" alt="AMIRI 2023 Amiri x Wes Lang Men's Skull Head Logo" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/142697159">AMIRI 2023 Amiri x Wes Lang Men's Skull Head Logo</a></div>
@@ -349,7 +372,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/192028453"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_192028453.jpg" alt="Amiri towel socks with tag" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/192028453">Amiri towel socks with tag</a></div>
@@ -362,7 +385,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/127086904"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127086904.jpg" alt="AMIRI 2022 new season socks skull towel socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/127086904">AMIRI 2022 new season socks skull towel socks</a></div>
@@ -375,7 +398,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/127086892"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127086892.jpg" alt="AMIRI 2022 new season skull towel socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/127086892">AMIRI 2022 new season skull towel socks</a></div>
@@ -388,7 +411,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/127568020"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127568020.jpg" alt="AMIRI 2022 new season socks skull towel socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/127568020">AMIRI 2022 new season socks skull towel socks</a></div>
@@ -401,7 +424,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/127086928"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127086928.jpg" alt="AMIRI 2022 new season socks back logo towel socks black with tag" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/127086928">AMIRI 2022 new season socks back logo towel socks black with tag</a></div>
@@ -414,7 +437,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/138793433"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_138793433.jpg" alt="AMIRI-2023 M embroidery towel socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/138793433">AMIRI-2023 M embroidery towel socks</a></div>
@@ -427,7 +450,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/141027134"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_141027134.jpg" alt="AMIRI SCRIPT TUBE SOCK white now" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/141027134">AMIRI SCRIPT TUBE SOCK white now</a></div>
@@ -440,7 +463,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/137727977"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_137727977.jpg" alt="AMIRI flame socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/137727977">AMIRI flame socks</a></div>
@@ -453,7 +476,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/141027422"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_141027422.jpg" alt="AMIRI SCRIPT TUBE SOCK black— now" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/141027422">AMIRI SCRIPT TUBE SOCK black— now</a></div>
@@ -466,7 +489,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/127877418"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127877418.jpg" alt="AMIRI side logo socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/127877418">AMIRI side logo socks</a></div>
@@ -479,7 +502,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/152353384"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_152353384.jpg" alt="AMIRI BONES SOCK black white &amp; white black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/152353384">AMIRI BONES SOCK black white &amp; white black</a></div>
@@ -492,7 +515,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_872333550612"><img class="card-img" src="https://file.uufinds.com/product/2026/07/31/2083066761730662402/major/2c9280849fb2e8f9019fb6b5c7127159.webp" alt="トレンド 半袖 バージョン ロゴ クルーネック ハイ t Amiri Splash Ink コレクション 半袖 メンズ Fluid 夏" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_872333550612">トレンド 半袖 バージョン ロゴ クルーネック ハイ t Amiri Splash Ink コレクション 半袖 メンズ Fluid 夏</a></div>
@@ -505,7 +528,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/t_990945004424"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01z4j61k1kNpWHm8aVK_!!2219081494672-0-cib.jpg" alt="パープル アメリカン ハイ ストリート ダメージ ワッペン Trendyy レトロ Straight Amiri ジーンズ Brand" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_990945004424">パープル アメリカン ハイ ストリート ダメージ ワッペン Trendyy レトロ Straight Amiri ジーンズ Brand</a></div>
@@ -518,7 +541,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="UNISEX">
+<div class="card" data-gender="UNISEX" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_805026645352"><img class="card-img" src="https://file.uufinds.com/product/2026/08/01/2083417062807511041/major/2c9280849fb2e8f9019fbbb067752210.webp" alt="Amiri アメリカン スタイル ファッション Brand ハイ ストリート ルーズ Half 袖 Tシャツ メンズ レディース ペア 夏 Thin クルーネック ショート 袖 Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_805026645352">Amiri アメリカン スタイル ファッション Brand ハイ ストリート ルーズ Half 袖 Tシャツ メンズ レディース ペア 夏 Thin クルーネック ショート 袖 Tシャツ</a></div>
@@ -531,7 +554,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_984367953678"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01iNYBH21KP2UhP4dyW_!!2217902461155-0-cib.jpg" alt="Amiri ロゴ プリント Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_984367953678">Amiri ロゴ プリント Tシャツ</a></div>
@@ -544,7 +567,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/t_1007465262454"><img class="card-img" src="https://file.uufinds.com/product/2026/05/12/a551df2f489c473b8575c874b81c2060/major/2c9380839e16570e019e17db12571133.webp" alt="Amiri ダメージ ジーンズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1007465262454">Amiri ダメージ ジーンズ</a></div>
@@ -557,7 +580,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/t_962602370811"><img class="card-img" src="https://file.uufinds.com/product/2026/06/28/2071072083913285634/major/2c9280849ef27d02019f0c416e55267f.webp" alt="Amiri ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Amiri</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_962602370811">Amiri ベルト</a></div>
@@ -578,22 +601,54 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <script src="/click-tracker.js" defer></script>
 <script>
 (function(){
-  var btns = document.querySelectorAll('.gf-btn');
-  btns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      btns.forEach(function(b){b.classList.remove('active')});
-      this.classList.add('active');
-      var g = this.dataset.g;
-      document.querySelectorAll('.card').forEach(function(card){
-        var cg = card.dataset.gender || '';
-        var hide = false;
-        if(g === 'all') hide = false;
-        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
-        else hide = (cg !== g);
-        card.classList.toggle('g-hidden', hide);
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
       });
     });
-  });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
 })();
 </script>
 </body>

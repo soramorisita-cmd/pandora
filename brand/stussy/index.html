@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,12 +267,19 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Stussy</h1>
   <p class="sub">Stussy のレプリカアイテム一覧。PANDORAが厳選したセラーから1694点を掲載。</p>
-  <div class="gender-bar">
-  <button class="gf-btn active" data-g="all">ALL 24</button>
-  <button class="gf-btn" data-g="MEN">♂ MEN 2</button>
-  <button class="gf-btn" data-g="UNISEX">UNISEX 22</button>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="HATS" data-label="ハット">ハット 13</button>
+  <button class="cf-btn" data-c="SOCKS" data-label="ソックス">ソックス 5</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 3</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 3</button>
 </div>
-  <div class="grid"><div class="card">
+  <div class="gender-bar">
+  <button class="gf-btn active" data-g="all" data-label="ALL">ALL 24</button>
+  <button class="gf-btn" data-g="MEN" data-label="♂ MEN">♂ MEN 2</button>
+  <button class="gf-btn" data-g="UNISEX" data-label="UNISEX">UNISEX 22</button>
+</div>
+  <div class="grid"><div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/178066565"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_178066565.jpg" alt="STUSSY HAT ZG^03" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/178066565">STUSSY HAT ZG^03</a></div>
@@ -271,7 +292,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/173705893"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_173705893.jpg" alt="STUSSY bucket hat 2 design big logo and small logo ZG^02" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/173705893">STUSSY bucket hat 2 design big logo and small logo ZG^02</a></div>
@@ -284,7 +305,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/152539546"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_152539546.jpg" alt="STUSSY 8 BALL BEANIE" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/152539546">STUSSY 8 BALL BEANIE</a></div>
@@ -297,7 +318,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/152346274"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_152346274.jpg" alt="stussy beanie o'rii'goriiginal" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/152346274">stussy beanie o'rii'goriiginal</a></div>
@@ -310,7 +331,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/145528360"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_145528360.jpg" alt="STUSSY beanie only one batch" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/145528360">STUSSY beanie only one batch</a></div>
@@ -323,7 +344,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/173705893"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_173705893.jpg" alt="STUSSY bucket hat 2 design big logo and small logo ZG^02" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/173705893">STUSSY bucket hat 2 design big logo and small logo ZG^02</a></div>
@@ -336,7 +357,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/178066565"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_178066565.jpg" alt="STUSSY HAT ZG^03" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/178066565">STUSSY HAT ZG^03</a></div>
@@ -349,7 +370,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/171992929"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_171992929.jpg" alt="STUSSY WHITE CAP ZG^01" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/171992929">STUSSY WHITE CAP ZG^01</a></div>
@@ -362,7 +383,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/171345177"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_171345177.jpg" alt="STUSSY S hat ZG^01" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/171345177">STUSSY S hat ZG^01</a></div>
@@ -375,7 +396,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/138696025"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_138696025.jpg" alt="Stussy hat" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/138696025">Stussy hat</a></div>
@@ -388,7 +409,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/167189548"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_167189548.jpg" alt="stussy waterwash fade grey hat" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/167189548">stussy waterwash fade grey hat</a></div>
@@ -401,7 +422,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121689381"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121689381.jpg" alt="Stussy socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121689381">Stussy socks</a></div>
@@ -414,7 +435,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/171749553"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_171749553.jpg" alt="stussy NK towel socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/171749553">stussy NK towel socks</a></div>
@@ -427,7 +448,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121226342"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121226342.jpg" alt="Stussy socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121226342">Stussy socks</a></div>
@@ -440,7 +461,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/138696025"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_138696025.jpg" alt="Stussy hat" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/138696025">Stussy hat</a></div>
@@ -453,7 +474,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/184822508"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_184822508.jpg" alt="stussy NO. 8 BALL towel socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184822508">stussy NO. 8 BALL towel socks</a></div>
@@ -466,7 +487,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/178066565"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_178066565.jpg" alt="STUSSY HAT ZG^03" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/178066565">STUSSY HAT ZG^03</a></div>
@@ -479,7 +500,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/153894254"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_153894254.jpg" alt="STUSSY TOWEL socks many sockks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/153894254">STUSSY TOWEL socks many sockks</a></div>
@@ -492,7 +513,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_970493365151"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01YtwziU1oddfJ7X78H_!!2218082855248-0-cib.jpg" alt="Stussy パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_970493365151">Stussy パーカー</a></div>
@@ -505,7 +526,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_1054115599470"><img class="card-img" src="https://file.uufinds.com/product/2026/08/04/2084529010454372354/major/2c9280849fb2e8f9019fcb7d637d0e40.webp" alt="Stussy Dice Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1054115599470">Stussy Dice Tシャツ</a></div>
@@ -518,7 +539,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_889626823518"><img class="card-img" src="https://file.uufinds.com/product/2026/07/30/2082666461475708930/major/2c9280849f8d19af019fb1057e3712e6.webp" alt="Stussy Terry パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_889626823518">Stussy Terry パーカー</a></div>
@@ -531,7 +552,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_1055438225209"><img class="card-img" src="https://file.uufinds.com/product/2026/08/02/2083792406991413249/major/2c9280849fb2e8f9019fc1068bbe7a85.webp" alt="St ssy Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1055438225209">St ssy Tシャツ</a></div>
@@ -544,7 +565,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_936936695776"><img class="card-img" src="https://cbu01.alicdn.com/O1CN019Yg2nF1isOgWaB0ka_!!2219976784468-0-cib.jpg" alt="日本 レトロ Stussy ユニフォーム Flamengo Italy Brazil 02 Brazil ホーム サッカー Uniform" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_936936695776">日本 レトロ Stussy ユニフォーム Flamengo Italy Brazil 02 Brazil ホーム サッカー Uniform</a></div>
@@ -557,7 +578,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_7820687633"><img class="card-img" src="https://si.geilicdn.com/open1792080087-1234478995-0aa50000019fdadb086c0aa08269_800_800.jpg" alt="Stussy Basic メンズ パーカー French Terry Billiard" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Stussy</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7820687633">Stussy Basic メンズ パーカー French Terry Billiard</a></div>
@@ -578,22 +599,54 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <script src="/click-tracker.js" defer></script>
 <script>
 (function(){
-  var btns = document.querySelectorAll('.gf-btn');
-  btns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      btns.forEach(function(b){b.classList.remove('active')});
-      this.classList.add('active');
-      var g = this.dataset.g;
-      document.querySelectorAll('.card').forEach(function(card){
-        var cg = card.dataset.gender || '';
-        var hide = false;
-        if(g === 'all') hide = false;
-        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
-        else hide = (cg !== g);
-        card.classList.toggle('g-hidden', hide);
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
       });
     });
-  });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
 })();
 </script>
 </body>

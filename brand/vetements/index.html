@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,12 +267,19 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Vetements</h1>
   <p class="sub">Vetements のレプリカアイテム一覧。PANDORAが厳選したセラーから27点を掲載。</p>
-  <div class="gender-bar">
-  <button class="gf-btn active" data-g="all">ALL 24</button>
-  <button class="gf-btn" data-g="MEN">♂ MEN 5</button>
-  <button class="gf-btn" data-g="UNISEX">UNISEX 19</button>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="SOCKS" data-label="ソックス">ソックス 18</button>
+  <button class="cf-btn" data-c="Other" data-label="その他">その他 4</button>
+  <button class="cf-btn" data-c="ACCESSORIES" data-label="アクセサリー">アクセサリー 1</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 1</button>
 </div>
-  <div class="grid"><div class="card">
+  <div class="gender-bar">
+  <button class="gf-btn active" data-g="all" data-label="ALL">ALL 24</button>
+  <button class="gf-btn" data-g="MEN" data-label="♂ MEN">♂ MEN 5</button>
+  <button class="gf-btn" data-g="UNISEX" data-label="UNISEX">UNISEX 19</button>
+</div>
+  <div class="grid"><div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/187206797"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_187206797.jpg" alt="VETEMENTS 2024 new socks towel version VT" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/187206797">VETEMENTS 2024 new socks towel version VT</a></div>
@@ -271,7 +292,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/184806712"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_184806712.jpg" alt="VETEMENTS 2024 new socks flat version VT" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184806712">VETEMENTS 2024 new socks flat version VT</a></div>
@@ -284,7 +305,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/184214468"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_184214468.jpg" alt="DHL x Vetements towel socks socks and length" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184214468">DHL x Vetements towel socks socks and length</a></div>
@@ -297,7 +318,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121229199"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121229199.jpg" alt="Vetements red and blue towel and flat socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121229199">Vetements red and blue towel and flat socks</a></div>
@@ -310,7 +331,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121106959"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121106959.jpg" alt="VETEMENTS CLASSICAL SOCKS with original bag" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121106959">VETEMENTS CLASSICAL SOCKS with original bag</a></div>
@@ -323,7 +344,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/121683703"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121683703.jpg" alt="vetements scosk turn A A flat and towel verion" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121683703">vetements scosk turn A A flat and towel verion</a></div>
@@ -336,7 +357,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121228747"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121228747.jpg" alt="Vetements socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121228747">Vetements socks</a></div>
@@ -349,7 +370,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121227809"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121227809.jpg" alt="Vetements socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121227809">Vetements socks</a></div>
@@ -362,7 +383,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121227666"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121227666.jpg" alt="Vetements socks Vetements left some black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121227666">Vetements socks Vetements left some black</a></div>
@@ -375,7 +396,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121227455"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121227455.jpg" alt="Vetements percentage socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121227455">Vetements percentage socks</a></div>
@@ -388,7 +409,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121226253"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121226253.jpg" alt="Vetements all logo socks logo" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121226253">Vetements all logo socks logo</a></div>
@@ -401,7 +422,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121225801"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121225801.jpg" alt="Vetements socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121225801">Vetements socks</a></div>
@@ -414,7 +435,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121225161"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121225161.jpg" alt="Vetements 3M" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121225161">Vetements 3M</a></div>
@@ -427,7 +448,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121224250"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121224250.jpg" alt="1 Vetements Towel Socks 19ss" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121224250">1 Vetements Towel Socks 19ss</a></div>
@@ -440,7 +461,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121224074"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121224074.jpg" alt="Vetements socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121224074">Vetements socks</a></div>
@@ -453,7 +474,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/139542923"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_139542923.jpg" alt="VETEMENTS TOWEL SOCKS A" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/139542923">VETEMENTS TOWEL SOCKS A</a></div>
@@ -466,7 +487,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/205249138"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_205249138.jpg" alt="vetements" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/205249138">vetements</a></div>
@@ -479,7 +500,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/190713228"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_190713228.jpg" alt="Vetements MVT SHUT UP hoodie" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/190713228">Vetements MVT SHUT UP hoodie</a></div>
@@ -492,7 +513,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/191169095"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_191169095.jpg" alt="Vetements MVT Russia zip" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/191169095">Vetements MVT Russia zip</a></div>
@@ -505,7 +526,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="SOCKS">
   <a class="card-ph" href="/products/t_7598191449"><img class="card-img" src="https://si.geilicdn.com/pcitem1234071531-7e440000019a66c3da5e0a23111a_1276_1276.jpg" alt="VETEMENTS ソックス" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7598191449">VETEMENTS ソックス</a></div>
@@ -518,7 +539,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="Other">
   <a class="card-ph" href="/products/t_7237328727"><img class="card-img" src="https://file.uufinds.com/product/2026/03/28/2037746257187958786/major/2c92808a9d0a82c2019d32aad45275fe.webp" alt="Vetements メンズ ボクサー ブリーフ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7237328727">Vetements メンズ ボクサー ブリーフ</a></div>
@@ -531,7 +552,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="SOCKS">
   <a class="card-ph" href="/products/t_607985049826"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i2/2547881482/O1CN01hleWea1MonXW1ox7P_!!2547881482.jpg" alt="Vetements Two-Stripe ソックス" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_607985049826">Vetements Two-Stripe ソックス</a></div>
@@ -544,7 +565,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="Other">
   <a class="card-ph" href="/products/t_631589226751"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i3/1664732655/O1CN01HFZ0521VU2BtQDmB2_!!1664732655.jpg" alt="Vetements スマホケース Apple" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_631589226751">Vetements スマホケース Apple</a></div>
@@ -557,7 +578,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="SOCKS">
   <a class="card-ph" href="/products/t_7449109790"><img class="card-img" src="https://si.geilicdn.com/open1847561709-1234478995-494500000196395e1b7d0a22d249_2560_1920.jpg" alt="Vetements Inverted ソックス" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Vetements</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7449109790">Vetements Inverted ソックス</a></div>
@@ -578,22 +599,54 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <script src="/click-tracker.js" defer></script>
 <script>
 (function(){
-  var btns = document.querySelectorAll('.gf-btn');
-  btns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      btns.forEach(function(b){b.classList.remove('active')});
-      this.classList.add('active');
-      var g = this.dataset.g;
-      document.querySelectorAll('.card').forEach(function(card){
-        var cg = card.dataset.gender || '';
-        var hide = false;
-        if(g === 'all') hide = false;
-        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
-        else hide = (cg !== g);
-        card.classList.toggle('g-hidden', hide);
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
       });
     });
-  });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
 })();
 </script>
 </body>

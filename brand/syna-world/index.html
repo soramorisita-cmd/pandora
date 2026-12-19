@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,8 +267,20 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Syna World</h1>
   <p class="sub">Syna World のレプリカアイテム一覧。PANDORAが厳選したセラーから274点を掲載。</p>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="SWEATERS" data-label="スウェット">スウェット 5</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 5</button>
+  <button class="cf-btn" data-c="PANTS" data-label="パンツ">パンツ 4</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 4</button>
+  <button class="cf-btn" data-c="SHORTS" data-label="ショーツ">ショーツ 2</button>
+  <button class="cf-btn" data-c="ACCESSORIES" data-label="アクセサリー">アクセサリー 1</button>
+  <button class="cf-btn" data-c="JACKETS" data-label="ジャケット">ジャケット 1</button>
+  <button class="cf-btn" data-c="TOPS" data-label="トップス">トップス 1</button>
+  <button class="cf-btn" data-c="HATS" data-label="ハット">ハット 1</button>
+</div>
   
-  <div class="grid"><div class="card">
+  <div class="grid"><div class="card" data-cat="PANTS">
   <a class="card-ph" href="/products/233427363"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b8b5544f12.jpg" alt="Syna World cny CUFFED OG JOGGER 2.0 - GREY MARL S SY-224" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233427363">Syna World cny CUFFED OG JOGGER 2.0 - GREY MARL S SY-224</a></div>
@@ -267,7 +293,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="PANTS">
   <a class="card-ph" href="/products/233427262"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/45262cf94c.jpg" alt="Syna World cny OG JOGGER 2.0 - GREY MARL S SY-223" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233427262">Syna World cny OG JOGGER 2.0 - GREY MARL S SY-223</a></div>
@@ -280,7 +306,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/233427101"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/e22443d353.jpg" alt="Syna World cny OG HOODIE 2.0 - GREY MARL S SY-222" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233427101">Syna World cny OG HOODIE 2.0 - GREY MARL S SY-222</a></div>
@@ -293,7 +319,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="PANTS">
   <a class="card-ph" href="/products/233426814"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b352d49055.jpg" alt="Syna World cny CUFFED OG JOGGER 2.0 - NAVY S SY-221" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233426814">Syna World cny CUFFED OG JOGGER 2.0 - NAVY S SY-221</a></div>
@@ -306,7 +332,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="PANTS">
   <a class="card-ph" href="/products/233426606"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/6e52c71aa4.jpg" alt="Syna World cny OG JOGGER 2.0 - NAVY S SY-220" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233426606">Syna World cny OG JOGGER 2.0 - NAVY S SY-220</a></div>
@@ -319,7 +345,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/233426235"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/a32a85d140.jpg" alt="Syna World cny OG HOODIE 2.0 - NAVY S SY-219" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/233426235">Syna World cny OG HOODIE 2.0 - NAVY S SY-219</a></div>
@@ -332,7 +358,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/230765386"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/75c5935151.jpg" alt="cny SYNA WORLD ENERGY SHORT - BLACK SY-218" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/230765386">cny SYNA WORLD ENERGY SHORT - BLACK SY-218</a></div>
@@ -345,7 +371,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/229620474"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f97c70fc69.jpg" alt="cny SYNA WORLD ENERGY CREWNECK-BLACK SY-216" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/229620474">cny SYNA WORLD ENERGY CREWNECK-BLACK SY-216</a></div>
@@ -358,7 +384,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/230762320"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9c1f42cdb4.jpg" alt="cny SYNA WORLD ENERGY SHORT - GREEN SY-217" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/230762320">cny SYNA WORLD ENERGY SHORT - GREEN SY-217</a></div>
@@ -371,7 +397,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/229619959"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7a788b9b55.jpg" alt="cny SYNA WORLD ENERGY CREWNECK-GREE SY-215" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/229619959">cny SYNA WORLD ENERGY CREWNECK-GREE SY-215</a></div>
@@ -384,7 +410,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/229158838"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/30b7cff8f8.jpg" alt="cny SYNA WORLD MENASYN TEE - WHITE SY-214" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/229158838">cny SYNA WORLD MENASYN TEE - WHITE SY-214</a></div>
@@ -397,7 +423,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/229158356"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/2013c50562.jpg" alt="cny SYNA WORLD MENASYN TEE - HEATHER GREY SY-213" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/229158356">cny SYNA WORLD MENASYN TEE - HEATHER GREY SY-213</a></div>
@@ -410,7 +436,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/229157615"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/488d9dfc29.jpg" alt="cny SYNA WORLD MENASYN TEE - NAVY SY-212" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/229157615">cny SYNA WORLD MENASYN TEE - NAVY SY-212</a></div>
@@ -423,7 +449,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/228946437"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/bd257eb2d5.jpg" alt="cny SYNA WORLD HOOD-PINK SY-211" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/228946437">cny SYNA WORLD HOOD-PINK SY-211</a></div>
@@ -436,7 +462,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/228946168"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/5848e42a29.jpg" alt="cny SYNA WORLD HOOD-CAMO SY-210" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/228946168">cny SYNA WORLD HOOD-CAMO SY-210</a></div>
@@ -449,7 +475,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/228945891"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/a85784aaaf.jpg" alt="cny SYNA WORLD HOOD-REFLECTIVE SY-209" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/228945891">cny SYNA WORLD HOOD-REFLECTIVE SY-209</a></div>
@@ -462,7 +488,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/227730209"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/004c3e361d.jpg" alt="cny SYNA SEAMLESS HAT-BLACK SILVER REFLECTIVE SY-208" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/227730209">cny SYNA SEAMLESS HAT-BLACK SILVER REFLECTIVE SY-208</a></div>
@@ -475,7 +501,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/225059646"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/dbd2bdd74d.jpg" alt="cny SYNAWORLD VAULT PUFFER JACKET-BLACK REFLECTION SY-207" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/225059646">cny SYNAWORLD VAULT PUFFER JACKET-BLACK REFLECTION SY-207</a></div>
@@ -488,7 +514,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_998461792183"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN010Tk0tX1wI7yz7L3cR_!!2221207646284-0-cib.jpg" alt="Syna ワールド プリント Tシャツ ショートパンツ セット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_998461792183">Syna ワールド プリント Tシャツ ショートパンツ セット</a></div>
@@ -501,7 +527,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_998463488005"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01FodstB1wI7z2uHG8Z_!!2221207646284-0-cib.jpg" alt="Syna ワールド フード付き スウェット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_998463488005">Syna ワールド フード付き スウェット</a></div>
@@ -514,7 +540,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_859264612960"><img class="card-img" src="https://file.uufinds.com/product/2026/07/03/2072927112710397953/major/2c9280849f11644f019f269e3f826ab8.webp" alt="Syna ワールド ヒップホップ 半袖 セット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_859264612960">Syna ワールド ヒップホップ 半袖 セット</a></div>
@@ -527,7 +553,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="TOPS">
   <a class="card-ph" href="/products/t_739763392272"><img class="card-img" src="https://file.uufinds.com/product/2026/05/05/2051500111828684802/major/2c9280879dc35805019df61faa516db8.webp" alt="Syna ワールド トラックスーツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">トップス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_739763392272">Syna ワールド トラックスーツ</a></div>
@@ -540,7 +566,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/t_7602685046"><img class="card-img" src="https://file.uufinds.com/product/2025/11/13/1988661098973319170/major/2c9280869a75e27d019a791ff6464d1f.webp" alt="Syna ワールド ニット帽" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7602685046">Syna ワールド ニット帽</a></div>
@@ -553,7 +579,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_937533724683"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i3/2649531631/O1CN01Lcr0Dk1Nv32upAunr~crop,94,0,562,750~_!!2649531631.jpg" alt="Syna ワールド フード付き スウェット フリース パンツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Syna World</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_937533724683">Syna ワールド フード付き スウェット フリース パンツ</a></div>
@@ -572,6 +598,57 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/tabbar.js" defer></script>
 <script src="/click-tracker.js" defer></script>
-
+<script>
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
+      });
+    });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
+})();
+</script>
 </body>
 </html>

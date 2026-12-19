@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,8 +267,15 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>HELLSTAR</h1>
   <p class="sub">HELLSTAR のレプリカアイテム一覧。PANDORAが厳選したセラーから205点を掲載。</p>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 17</button>
+  <button class="cf-btn" data-c="SHORTS" data-label="ショーツ">ショーツ 4</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 2</button>
+  <button class="cf-btn" data-c="PANTS" data-label="パンツ">パンツ 1</button>
+</div>
   
-  <div class="grid"><div class="card">
+  <div class="grid"><div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/228661579"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f4c411f91b.jpg" alt="Hellstar T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/228661579">Hellstar T-shirt</a></div>
@@ -267,7 +288,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/201035172"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/af170aa981.png" alt="Hellstar Records Shorts White" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/201035172">Hellstar Records Shorts White</a></div>
@@ -280,7 +301,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/201034568"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d2620b3f13.jpg" alt="Hellstar Flame Shorts White" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/201034568">Hellstar Flame Shorts White</a></div>
@@ -293,7 +314,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/200346929"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b98e79bc53.jpg" alt="Hellstar Inner Peace T-shirts" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/200346929">Hellstar Inner Peace T-shirts</a></div>
@@ -306,7 +327,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/197644783"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/fa8af76500.png" alt="Hellstar Classic T-shirt Regular Print Black Pink" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/197644783">Hellstar Classic T-shirt Regular Print Black Pink</a></div>
@@ -319,7 +340,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/191722704"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/92c65f5c9a.png" alt="Hellstar Studios Screaming Kid T-shirt White" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/191722704">Hellstar Studios Screaming Kid T-shirt White</a></div>
@@ -332,7 +353,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/184414953"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/0d240084ec.jpg" alt="Hellstar T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184414953">Hellstar T-shirt</a></div>
@@ -345,7 +366,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="PANTS">
   <a class="card-ph" href="/products/184413763"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7b3f76db80.png" alt="Hellstar No Guts No Glory Closed Elastic Bottom Sweatpants Midnight Dye Black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184413763">Hellstar No Guts No Glory Closed Elastic Bottom Sweatpants Midnight Dye Black</a></div>
@@ -358,7 +379,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/184413701"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/40bc26d2e9.png" alt="Hellstar Cartoon Logo Glitter Logo T-shirt Black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184413701">Hellstar Cartoon Logo Glitter Logo T-shirt Black</a></div>
@@ -371,7 +392,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/184413672"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/deea74731a.png" alt="Hellstar Warm Up Shorts Blue" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184413672">Hellstar Warm Up Shorts Blue</a></div>
@@ -384,7 +405,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/182642684"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f404d78933.png" alt="Hellstar Warm Up Shorts Red" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182642684">Hellstar Warm Up Shorts Red</a></div>
@@ -397,7 +418,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/182642651"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/0a56eef5f1.png" alt="Hellstar Studios Cartoon Logo T-shirt Gray" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182642651">Hellstar Studios Cartoon Logo T-shirt Gray</a></div>
@@ -410,7 +431,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/182642631"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f2a5a2b0e5.png" alt="Hellstar Records T-Shir Red" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182642631">Hellstar Records T-Shir Red</a></div>
@@ -423,7 +444,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/182435843"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d71cbaf591.jpg" alt="Hellstar Sample Cracked Print T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182435843">Hellstar Sample Cracked Print T-shirt</a></div>
@@ -436,7 +457,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/182435703"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/22631a1887.png" alt="Hellstar Inner Peace T-Shirt White" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182435703">Hellstar Inner Peace T-Shirt White</a></div>
@@ -449,7 +470,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/182435695"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/5157399228.png" alt="Hellstar vesus T-ShirtWhite" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182435695">Hellstar vesus T-ShirtWhite</a></div>
@@ -462,7 +483,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/182435693"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3cf347e9c9.png" alt="Hellstar vesus T-Shirt Yellow" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182435693">Hellstar vesus T-Shirt Yellow</a></div>
@@ -475,7 +496,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/182435688"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/64ada565ab.png" alt="Hellstar Thorn T-Shirt Green" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182435688">Hellstar Thorn T-Shirt Green</a></div>
@@ -488,7 +509,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_1027474034137"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN013BN3x81WEl4yVGPvZ_!!2220540892757-0-cib.jpg" alt="Hellstar クラシック Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1027474034137">Hellstar クラシック Tシャツ</a></div>
@@ -501,7 +522,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_894765771079"><img class="card-img" src="https://file.uufinds.com/product/2026/08/03/2084169738054868994/major/2c9280849fb2e8f9019fc662e5dd76c6.webp" alt="Hellstar Hip Hop ストリート Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_894765771079">Hellstar Hip Hop ストリート Tシャツ</a></div>
@@ -514,7 +535,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="UNISEX">
+<div class="card" data-gender="UNISEX" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_919240732398"><img class="card-img" src="https://file.uufinds.com/product/2026/07/30/2082717274604642305/major/2c9280849f8d19af019fb1be52f91503.webp" alt="Hellstar スター アメリカン レトロ ストリート 半袖 Tシャツ メンズ Niche ルーズ ウォッシュ Half-Sleeve レディース" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_919240732398">Hellstar スター アメリカン レトロ ストリート 半袖 Tシャツ メンズ Niche ルーズ ウォッシュ Half-Sleeve レディース</a></div>
@@ -527,7 +548,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_1047102343321"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01UDZ4aX1ILiUIrDKWU_!!2220921310877-0-cib.jpg" alt="Hellstar 半袖 Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1047102343321">Hellstar 半袖 Tシャツ</a></div>
@@ -540,7 +561,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_984636574173"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01TNi7nw1Zcypc1UxRv_!!2220317133216-0-cib.jpg" alt="Hellstar ウォッシュ パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_984636574173">Hellstar ウォッシュ パーカー</a></div>
@@ -553,7 +574,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="UNISEX">
+<div class="card" data-gender="UNISEX" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_984628914532"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01uSLvpd1PZdnOpB0I7_!!2219457771855-0-cib.jpg" alt="Hellstar ハイ ストリート ウォッシュ ダメージ パーカー メンズ レディース ペア スウェット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">HELLSTAR</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_984628914532">Hellstar ハイ ストリート ウォッシュ ダメージ パーカー メンズ レディース ペア スウェット</a></div>
@@ -572,6 +593,57 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/tabbar.js" defer></script>
 <script src="/click-tracker.js" defer></script>
-
+<script>
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
+      });
+    });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
+})();
+</script>
 </body>
 </html>

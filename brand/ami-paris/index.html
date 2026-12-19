@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,8 +267,17 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Ami Paris</h1>
   <p class="sub">Ami Paris のレプリカアイテム一覧。PANDORAが厳選したセラーから41点を掲載。</p>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="SOCKS" data-label="ソックス">ソックス 8</button>
+  <button class="cf-btn" data-c="SWEATERS" data-label="スウェット">スウェット 7</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 4</button>
+  <button class="cf-btn" data-c="TOPS" data-label="トップス">トップス 2</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 2</button>
+  <button class="cf-btn" data-c="Other" data-label="その他">その他 1</button>
+</div>
   
-  <div class="grid"><div class="card">
+  <div class="grid"><div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/218455671"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_218455671.jpg" alt="Ami Paris AMI SOCKS" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/218455671">Ami Paris AMI SOCKS</a></div>
@@ -267,7 +290,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/177985778"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_177985778.jpg" alt="Ami Paris 3 pair a set AMI socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177985778">Ami Paris 3 pair a set AMI socks</a></div>
@@ -280,7 +303,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/177931001"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_177931001.jpg" alt="Ami Paris AMI yellow towel socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177931001">Ami Paris AMI yellow towel socks</a></div>
@@ -293,7 +316,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/123187865"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_123187865.jpg" alt="Ami Paris AMI black socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/123187865">Ami Paris AMI black socks</a></div>
@@ -306,7 +329,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/123044755"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_123044755.jpg" alt="Ami Paris AMI towel socks new color version" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/123044755">Ami Paris AMI towel socks new color version</a></div>
@@ -319,7 +342,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121214584"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121214584.jpg" alt="Ami Paris Alexandre Mattiussi AMI Socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121214584">Ami Paris Alexandre Mattiussi AMI Socks</a></div>
@@ -332,7 +355,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121047473"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121047473.jpg" alt="Ami Paris AMI short socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121047473">Ami Paris AMI short socks</a></div>
@@ -345,7 +368,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121044618"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121044618.jpg" alt="Ami Paris AMI long stripe Socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121044618">Ami Paris AMI long stripe Socks</a></div>
@@ -358,7 +381,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/226127360"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/109d825967.jpeg" alt="Ami Paris Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/226127360">Ami Paris Tシャツ</a></div>
@@ -371,7 +394,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="TOPS">
   <a class="card-ph" href="/products/226124707"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/c60beae70c.jpeg" alt="Ami Paris トップス" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">トップス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/226124707">Ami Paris トップス</a></div>
@@ -384,7 +407,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/226126358"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/43a7034830.jpeg" alt="Ami Paris ニット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/226126358">Ami Paris ニット</a></div>
@@ -397,7 +420,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/218161625"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3ca13dd8bf.jpeg" alt="Ami Paris ニット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/218161625">Ami Paris ニット</a></div>
@@ -410,7 +433,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/214922624"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/4bec7cdc46.jpeg" alt="Ami Paris ニット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/214922624">Ami Paris ニット</a></div>
@@ -423,7 +446,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/214922101"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b2d0e11004.jpeg" alt="Ami Paris AMI" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/214922101">Ami Paris AMI</a></div>
@@ -436,7 +459,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/212459734"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b46752363c.jpeg" alt="Ami Paris ニット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/212459734">Ami Paris ニット</a></div>
@@ -449,7 +472,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/214318780"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/0f6ae26c79.jpeg" alt="Ami Paris POLO" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/214318780">Ami Paris POLO</a></div>
@@ -462,7 +485,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/211410985"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/55c3c5a914.jpeg" alt="Ami Paris アイテム" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/211410985">Ami Paris アイテム</a></div>
@@ -475,7 +498,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/212378627"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f233898c5e.jpeg" alt="Ami Paris パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/212378627">Ami Paris パーカー</a></div>
@@ -488,7 +511,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/194151922"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/80641d8355.jpeg" alt="Ami Paris 25 Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/194151922">Ami Paris 25 Tシャツ</a></div>
@@ -501,7 +524,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/189653606"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7613d64662.jpeg" alt="Ami Paris Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/189653606">Ami Paris Tシャツ</a></div>
@@ -514,7 +537,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="TOPS">
   <a class="card-ph" href="/products/189651927"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3e4c3aa279.jpeg" alt="Ami Paris トップス" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">トップス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/189651927">Ami Paris トップス</a></div>
@@ -527,7 +550,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/187205253"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/5f67e8f663.jpeg" alt="Ami Paris ACD" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/187205253">Ami Paris ACD</a></div>
@@ -540,7 +563,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/t_7049736767"><img class="card-img" src="https://file.uufinds.com/product/2026/03/26/2037048596319301634/major/2c92808a9d0a82c2019d28c0b0730e2f.webp" alt="カラー Ami パリ de Coeur ハート 刺繍 セーター" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7049736767">カラー Ami パリ de Coeur ハート 刺繍 セーター</a></div>
@@ -553,7 +576,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SWEATERS">
   <a class="card-ph" href="/products/t_7810414292"><img class="card-img" src="https://si.geilicdn.com/open1789154349-1234478995-0d2a000001954e4e23e00a23b491_1500_1500.jpg" alt="Ami パリ クルーネック セーター" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Ami Paris</div><div class="chb">スウェット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7810414292">Ami パリ クルーネック セーター</a></div>
@@ -572,6 +595,57 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/tabbar.js" defer></script>
 <script src="/click-tracker.js" defer></script>
-
+<script>
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
+      });
+    });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
+})();
+</script>
 </body>
 </html>

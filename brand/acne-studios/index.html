@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,8 +267,15 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Acne Studios</h1>
   <p class="sub">Acne Studios のレプリカアイテム一覧。PANDORAが厳選したセラーから42点を掲載。</p>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="JEANS" data-label="ジーンズ">ジーンズ 18</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 3</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 2</button>
+  <button class="cf-btn" data-c="SOCKS" data-label="ソックス">ソックス 1</button>
+</div>
   
-  <div class="grid"><div class="card">
+  <div class="grid"><div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121027322"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121027322.jpg" alt="Acne socks enjoy" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121027322">Acne socks enjoy</a></div>
@@ -267,7 +288,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/214484112"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_214484112.jpg" alt="Acne Ash black 1989" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/214484112">Acne Ash black 1989</a></div>
@@ -280,7 +301,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/211212252"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_211212252.jpg" alt="Acne Studios 1981 paint splatter" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/211212252">Acne Studios 1981 paint splatter</a></div>
@@ -293,7 +314,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/212169730"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_212169730.jpg" alt="Acne Studios 1981M yoyogi" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/212169730">Acne Studios 1981M yoyogi</a></div>
@@ -306,7 +327,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/210393448"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_210393448.jpg" alt="Acne Studios 2021m yoyogi" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/210393448">Acne Studios 2021m yoyogi</a></div>
@@ -319,7 +340,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/210051144"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_210051144.jpg" alt="acne 2010m black" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/210051144">acne 2010m black</a></div>
@@ -332,7 +353,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/208198862"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_208198862.jpg" alt="Acne Studios 2023m leather pocket white" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/208198862">Acne Studios 2023m leather pocket white</a></div>
@@ -345,7 +366,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/206167217"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_206167217.jpg" alt="ACNE Sweatpant logo stamp" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/206167217">ACNE Sweatpant logo stamp</a></div>
@@ -358,7 +379,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/206166292"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_206166292.jpg" alt="ACNE Layered sweatpants" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/206166292">ACNE Layered sweatpants</a></div>
@@ -371,7 +392,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/190447090"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_190447090.jpg" alt="Acne 1981M raw" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/190447090">Acne 1981M raw</a></div>
@@ -384,7 +405,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/187334075"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_187334075.jpg" alt="Acne Studios 2021M Dark" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/187334075">Acne Studios 2021M Dark</a></div>
@@ -397,7 +418,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/189732466"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_189732466.jpg" alt="MVT ACNE 2006 raw" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/189732466">MVT ACNE 2006 raw</a></div>
@@ -410,7 +431,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/184351213"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_184351213.jpg" alt="Acne2021 2023m Black Paint splatter" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184351213">Acne2021 2023m Black Paint splatter</a></div>
@@ -423,7 +444,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/195474162"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_195474162.jpg" alt="Acne Studios 2021M blue paint splatter" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/195474162">Acne Studios 2021M blue paint splatter</a></div>
@@ -436,7 +457,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/184858529"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_184858529.jpg" alt="acne 2023m leather pocket" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184858529">acne 2023m leather pocket</a></div>
@@ -449,7 +470,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/189733434"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_189733434.jpg" alt="Acne Studios MVT 2021m light blue" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/189733434">Acne Studios MVT 2021m light blue</a></div>
@@ -462,7 +483,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/189733186"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_189733186.jpg" alt="Acne Studios MVT 2023m broadway" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/189733186">Acne Studios MVT 2023m broadway</a></div>
@@ -475,7 +496,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/192998955"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_192998955.png" alt="acne 1981M carver" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/192998955">acne 1981M carver</a></div>
@@ -488,7 +509,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_7834140148"><img class="card-img" src="https://file.uufinds.com/product/2026/08/25/8627d0a8e7c44753b34fc1f668e36934/major/2c938083a032efc601a034cd748c21f8.webp" alt="Acne Studios 1996 クラシック Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7834140148">Acne Studios 1996 クラシック Tシャツ</a></div>
@@ -501,7 +522,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JEANS">
   <a class="card-ph" href="/products/t_7448212013"><img class="card-img" src="https://file.uufinds.com/product/2025/08/26/1960145448263573505/major/2c92808698e46f660198e4b9083d52df.webp" alt="Acne Studios ジーンズ コレクション" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">ジーンズ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7448212013">Acne Studios ジーンズ コレクション</a></div>
@@ -514,7 +535,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_7600413317"><img class="card-img" src="https://si.geilicdn.com/open1697088435-252808396-791f0000019a6eb485ab0a23b4de_1920_1920.jpg" alt="Acne Studios パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7600413317">Acne Studios パーカー</a></div>
@@ -527,7 +548,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_7738868115"><img class="card-img" src="https://si.geilicdn.com/wdseller1423745562-174e0000019da06d55190a23057e_1080_1080.jpg" alt="Acne Studios ロゴ Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7738868115">Acne Studios ロゴ Tシャツ</a></div>
@@ -540,7 +561,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_7774349422"><img class="card-img" src="https://file.uufinds.com/product/2026/07/12/2076166327250264065/major/2c9280849f11644f019f54a65e973add.webp" alt="Acne Studios ロゴ ロング 袖 Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7774349422">Acne Studios ロゴ ロング 袖 Tシャツ</a></div>
@@ -553,7 +574,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="UNISEX">
+<div class="card" data-gender="UNISEX" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_7837901119"><img class="card-img" src="https://file.uufinds.com/product/2026/08/28/73c1942c71e14667986bbde36af1d90e/major/2c928083a046622b01a048f3bcfe220c.webp" alt="Acne Studios 1996 ウォッシュ ロゴ パーカー ユニセックス" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Acne Studios</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7837901119">Acne Studios 1996 ウォッシュ ロゴ パーカー ユニセックス</a></div>
@@ -572,6 +593,57 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/tabbar.js" defer></script>
 <script src="/click-tracker.js" defer></script>
-
+<script>
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
+      });
+    });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
+})();
+</script>
 </body>
 </html>

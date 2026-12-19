@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -254,7 +268,8 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
   <h1>Lanvin</h1>
   <p class="sub">Lanvin のレプリカアイテム一覧。PANDORAが厳選したセラーから28点を掲載。</p>
   
-  <div class="grid"><div class="card">
+  
+  <div class="grid"><div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177351622"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/2d6a0a2ffc.jpeg" alt="Lanvin スニーカー LF18" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177351622">Lanvin スニーカー LF18</a></div>
@@ -267,7 +282,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177351201"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f1323cab8a.jpeg" alt="Lanvin スニーカー LF17" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177351201">Lanvin スニーカー LF17</a></div>
@@ -280,7 +295,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177351128"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/e6d39583c6.jpeg" alt="Lanvin スニーカー LF16" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177351128">Lanvin スニーカー LF16</a></div>
@@ -293,7 +308,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177351058"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/162b142724.jpeg" alt="Lanvin スニーカー LF15" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177351058">Lanvin スニーカー LF15</a></div>
@@ -306,7 +321,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177351010"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/0eb8e1ceae.jpeg" alt="Lanvin スニーカー LF14" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177351010">Lanvin スニーカー LF14</a></div>
@@ -319,7 +334,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177350952"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/5d3134ccb6.jpeg" alt="Lanvin スニーカー LF13" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177350952">Lanvin スニーカー LF13</a></div>
@@ -332,7 +347,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177350910"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/e911f07d93.jpeg" alt="Lanvin スニーカー LF12" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177350910">Lanvin スニーカー LF12</a></div>
@@ -345,7 +360,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177350838"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b584a04051.jpeg" alt="Lanvin スニーカー LF11" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177350838">Lanvin スニーカー LF11</a></div>
@@ -358,7 +373,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177350773"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/8e032db21a.jpeg" alt="Lanvin スニーカー LF10" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177350773">Lanvin スニーカー LF10</a></div>
@@ -371,7 +386,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177350660"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1aef865307.jpeg" alt="Lanvin スニーカー LF9" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177350660">Lanvin スニーカー LF9</a></div>
@@ -384,7 +399,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177350561"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/a2418937dd.jpeg" alt="Lanvin スニーカー LF8" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177350561">Lanvin スニーカー LF8</a></div>
@@ -397,7 +412,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177350439"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/fbf61e36b0.jpeg" alt="Lanvin スニーカー LF7" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177350439">Lanvin スニーカー LF7</a></div>
@@ -410,7 +425,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177350219"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/6a8be373a8.jpeg" alt="Lanvin スニーカー LF6" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177350219">Lanvin スニーカー LF6</a></div>
@@ -423,7 +438,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177350139"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/5fd6de6061.jpeg" alt="Lanvin スニーカー LF5" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177350139">Lanvin スニーカー LF5</a></div>
@@ -436,7 +451,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177350012"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9034a89e45.jpeg" alt="Lanvin スニーカー LF4" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177350012">Lanvin スニーカー LF4</a></div>
@@ -449,7 +464,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177349648"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/a8a1eaa86a.jpeg" alt="Lanvin スニーカー LF3" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177349648">Lanvin スニーカー LF3</a></div>
@@ -462,7 +477,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177349566"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/46a0aef9bb.jpeg" alt="Lanvin スニーカー LF2" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177349566">Lanvin スニーカー LF2</a></div>
@@ -475,7 +490,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/177349343"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/2b347a9656.jpeg" alt="Lanvin スニーカー LF1" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/177349343">Lanvin スニーカー LF1</a></div>
@@ -488,7 +503,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_7611411575"><img class="card-img" src="https://si.geilicdn.com/wdseller1845163825-53ca0000018f97c865610a207569_1080_1080.jpg" alt="Link2 2024 LANVIN Curb シリーズ スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7611411575">Link2 2024 LANVIN Curb シリーズ スニーカー</a></div>
@@ -501,7 +516,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_7614453168"><img class="card-img" src="https://si.geilicdn.com/wdseller1845163825-68b3000001911831e9d00a231316_1080_1080.jpg" alt="Lanvin Curb スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7614453168">Lanvin Curb スニーカー</a></div>
@@ -514,7 +529,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_7614423478"><img class="card-img" src="https://si.geilicdn.com/wdseller1845163825-0209000001945ddc8a320a2102c5_1080_1080.jpg" alt="Lanvin Bread シューズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7614423478">Lanvin Bread シューズ</a></div>
@@ -527,7 +542,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="UNISEX">
+<div class="card" data-gender="UNISEX" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_1048829525658"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01sIrxJk1T1WnpSj5rY_!!2218066492322-0-cib.jpg" alt="Lanvin Curb スニーカー メンズ レディース カラー Block スケート シューズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1048829525658">Lanvin Curb スニーカー メンズ レディース カラー Block スケート シューズ</a></div>
@@ -540,7 +555,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_1046081170525"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01VfZCzS21Obh9wpAyD_!!2222110926975-0-cib.jpg" alt="Lanvin Crub 厚底 スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1046081170525">Lanvin Crub 厚底 スニーカー</a></div>
@@ -553,7 +568,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_7614443382"><img class="card-img" src="https://si.geilicdn.com/wdseller1845163825-2d57000001911831258d0a2102c5_1080_1080.jpg" alt="Lanvin Bread シューズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Lanvin</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7614443382">Lanvin Bread シューズ</a></div>

@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,12 +267,17 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Crocs</h1>
   <p class="sub">Crocs のレプリカアイテム一覧。PANDORAが厳選したセラーから7点を掲載。</p>
-  <div class="gender-bar">
-  <button class="gf-btn active" data-g="all">ALL 6</button>
-  <button class="gf-btn" data-g="MEN">♂ MEN 1</button>
-  <button class="gf-btn" data-g="UNISEX">UNISEX 5</button>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 6</button>
+  <button class="cf-btn" data-c="SNEAKERS" data-label="スニーカー">スニーカー 4</button>
+  <button class="cf-btn" data-c="Other" data-label="その他">その他 2</button>
 </div>
-  <div class="grid"><div class="card">
+  <div class="gender-bar">
+  <button class="gf-btn active" data-g="all" data-label="ALL">ALL 6</button>
+  <button class="gf-btn" data-g="MEN" data-label="♂ MEN">♂ MEN 1</button>
+  <button class="gf-btn" data-g="UNISEX" data-label="UNISEX">UNISEX 5</button>
+</div>
+  <div class="grid"><div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_7614453250"><img class="card-img" src="https://file.uufinds.com/product/2026/06/23/2069332641552867329/major/2c9280849ef27d02019ef38bdcc25cc0.webp" alt="Crocs x Bape Clogs" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Crocs</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7614453250">Crocs x Bape Clogs</a></div>
@@ -271,7 +290,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_7808460034"><img class="card-img" src="https://file.uufinds.com/product/2026/07/17/bc276ae318cd47d1b94d5e753f7a9560/major/2c9280839f6efe61019f70cab9a21365.webp" alt="Crocs Beach シューズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Crocs</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7808460034">Crocs Beach シューズ</a></div>
@@ -284,7 +303,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_7506512422"><img class="card-img" src="https://si.geilicdn.com/wdseller1610144534-631700000197ee4caa370a2315ef_1024_755.jpg" alt="Bape x Crocs カモ Clogs" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Crocs</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7506512422">Bape x Crocs カモ Clogs</a></div>
@@ -297,7 +316,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_618464961064"><img class="card-img" src="https://file.uufinds.com/product/2025/12/22/2002873498836488194/major/2c9280869b3b0058019b43185dda6e8a.webp" alt="Crocs Shoe Charms LED Light-Up シリーズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Crocs</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_618464961064">Crocs Shoe Charms LED Light-Up シリーズ</a></div>
@@ -310,7 +329,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_886498169602"><img class="card-img" src="https://file.uufinds.com/product/2026/07/29/2082364182142984194/major/2c9280849f8d19af019facc6a6a267e1.webp" alt="メンズ Crocs-Style 夏 サンダル" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Crocs</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_886498169602">メンズ Crocs-Style 夏 サンダル</a></div>
@@ -323,7 +342,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_1048957121560"><img class="card-img" src="https://file.uufinds.com/product/2026/06/01/2061356176865566721/major/2c9280849e822c02019e82578075317d.webp" alt="Crocs スタイル サンダル" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Crocs</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1048957121560">Crocs スタイル サンダル</a></div>
@@ -344,22 +363,54 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <script src="/click-tracker.js" defer></script>
 <script>
 (function(){
-  var btns = document.querySelectorAll('.gf-btn');
-  btns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      btns.forEach(function(b){b.classList.remove('active')});
-      this.classList.add('active');
-      var g = this.dataset.g;
-      document.querySelectorAll('.card').forEach(function(card){
-        var cg = card.dataset.gender || '';
-        var hide = false;
-        if(g === 'all') hide = false;
-        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
-        else hide = (cg !== g);
-        card.classList.toggle('g-hidden', hide);
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
       });
     });
-  });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
 })();
 </script>
 </body>

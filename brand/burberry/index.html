@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,8 +267,17 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Burberry</h1>
   <p class="sub">Burberry のレプリカアイテム一覧。PANDORAが厳選したセラーから72点を掲載。</p>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 20</button>
+  <button class="cf-btn" data-c="BELTS" data-label="ベルト">ベルト 14</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 2</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 1</button>
+  <button class="cf-btn" data-c="JACKETS" data-label="ジャケット">ジャケット 1</button>
+  <button class="cf-btn" data-c="Other" data-label="その他">その他 1</button>
+  <button class="cf-btn" data-c="HATS" data-label="ハット">ハット 1</button>
+</div>
   
-  <div class="grid"><div class="card">
+  <div class="grid"><div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150437"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/aad61981cf.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150437">Burberry ベルト</a></div>
@@ -267,7 +290,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150426"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d30203dcb9.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150426">Burberry ベルト</a></div>
@@ -280,7 +303,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150346"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/cee84f62df.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150346">Burberry ベルト</a></div>
@@ -293,7 +316,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150333"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/2c235f7a7d.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150333">Burberry ベルト</a></div>
@@ -306,7 +329,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150322"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/ee6f7334b3.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150322">Burberry ベルト</a></div>
@@ -319,7 +342,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150300"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/567a0024eb.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150300">Burberry ベルト</a></div>
@@ -332,7 +355,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150273"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9a192968da.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150273">Burberry ベルト</a></div>
@@ -345,7 +368,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150255"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/8c02b4c121.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150255">Burberry ベルト</a></div>
@@ -358,7 +381,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150249"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/41da532afa.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150249">Burberry ベルト</a></div>
@@ -371,7 +394,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150239"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/e9a065bcda.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150239">Burberry ベルト</a></div>
@@ -384,7 +407,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150215"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/31864e5dd5.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150215">Burberry ベルト</a></div>
@@ -397,7 +420,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150193"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/dfe24544d6.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150193">Burberry ベルト</a></div>
@@ -410,7 +433,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150178"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/2cca4bae28.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150178">Burberry ベルト</a></div>
@@ -423,7 +446,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BELTS">
   <a class="card-ph" href="/products/182150147"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/888035ed52.jpg" alt="Burberry ベルト" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ベルト</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/182150147">Burberry ベルト</a></div>
@@ -436,7 +459,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_7709821910"><img class="card-img" src="https://si.geilicdn.com/wdseller1988340241-39cf0000019ce7ed4e3f0a210256_1204_1204.jpg" alt="Burberry Horse プリント Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7709821910">Burberry Horse プリント Tシャツ</a></div>
@@ -449,7 +472,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_7492805241"><img class="card-img" src="https://si.geilicdn.com/open1764630653-1234478995-480c00000197827bbcae0aa0c79f_800_800.jpg" alt="Burberry ジップ Up パーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7492805241">Burberry ジップ Up パーカー</a></div>
@@ -462,7 +485,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="JACKETS">
   <a class="card-ph" href="/products/t_7279005257"><img class="card-img" src="https://file.uufinds.com/product/2026/03/04/2029074370482229250/major/2c9280869cac8c88019cb76e94be5ff9.webp" alt="Burberry 取り外し可能 袖 ダウン ジャケット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ジャケット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7279005257">Burberry 取り外し可能 袖 ダウン ジャケット</a></div>
@@ -475,7 +498,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/t_1081661601070"><img class="card-img" src="https://file.uufinds.com/product/2026/09/11/d4b8846f44344dffb5872d73d92189df/major/2c928083a08e38d601a090a0dac86498.webp" alt="Burberry ブラック ホワイト チェック フード付き Padded コート" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1081661601070">Burberry ブラック ホワイト チェック フード付き Padded コート</a></div>
@@ -488,7 +511,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_7459502300"><img class="card-img" src="https://file.uufinds.com/product/2026/06/24/2069633292069576706/major/2c9280849ef27d02019ef7cf2e2c5421.webp" alt="BURBERRY Swimsuit" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7459502300">BURBERRY Swimsuit</a></div>
@@ -501,7 +524,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/t_7409411482"><img class="card-img" src="https://file.uufinds.com/product/2026/08/03/2084146614156468225/major/2c9280849fb2e8f9019fc60e4dc77f9d.webp" alt="Burberry ハット Link1" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Burberry</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7409411482">Burberry ハット Link1</a></div>
@@ -520,6 +543,57 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/tabbar.js" defer></script>
 <script src="/click-tracker.js" defer></script>
-
+<script>
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
+      });
+    });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
+})();
+</script>
 </body>
 </html>

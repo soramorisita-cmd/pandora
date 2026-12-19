@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,8 +267,16 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Palm Angels</h1>
   <p class="sub">Palm Angels のレプリカアイテム一覧。PANDORAが厳選したセラーから19点を掲載。</p>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 19</button>
+  <button class="cf-btn" data-c="SOCKS" data-label="ソックス">ソックス 12</button>
+  <button class="cf-btn" data-c="HATS" data-label="ハット">ハット 2</button>
+  <button class="cf-btn" data-c="Other" data-label="その他">その他 2</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 2</button>
+  <button class="cf-btn" data-c="SHORTS" data-label="ショーツ">ショーツ 1</button>
+</div>
   
-  <div class="grid"><div class="card">
+  <div class="grid"><div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/208499833"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_208499833.jpg" alt="PALM ANGELS BEAR EMBROIDERY SOCKS version" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/208499833">PALM ANGELS BEAR EMBROIDERY SOCKS version</a></div>
@@ -267,7 +289,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121220976"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121220976.jpg" alt="PALM ANGELS BEAR EMBROIDERY SOCKS" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121220976">PALM ANGELS BEAR EMBROIDERY SOCKS</a></div>
@@ -280,7 +302,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/175251245"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_175251245.jpg" alt="Palm Angels PA bucket hat" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/175251245">Palm Angels PA bucket hat</a></div>
@@ -293,7 +315,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121106749"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121106749.jpg" alt="Palm angels flame towel socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121106749">Palm angels flame towel socks</a></div>
@@ -306,7 +328,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121057530"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121057530.jpg" alt="PAlm Logo towel Socks 2021PA" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121057530">PAlm Logo towel Socks 2021PA</a></div>
@@ -319,7 +341,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121224723"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121224723.jpg" alt="PA Palm angle towel socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121224723">PA Palm angle towel socks</a></div>
@@ -332,7 +354,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/154156490"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_154156490.jpg" alt="PALM ANGLES WHITE BLUE" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/154156490">PALM ANGLES WHITE BLUE</a></div>
@@ -345,7 +367,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/142697688"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_142697688.jpg" alt="PALM ANGLES BIG flame socks" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/142697688">PALM ANGLES BIG flame socks</a></div>
@@ -358,7 +380,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HATS">
   <a class="card-ph" href="/products/130811097"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_130811097.jpg" alt="PALM ANGELS classcial black hat" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ハット</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/130811097">PALM ANGELS classcial black hat</a></div>
@@ -371,7 +393,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/127976941"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_127976941.jpg" alt="Palm Angels ソックス" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/127976941">Palm Angels ソックス</a></div>
@@ -384,7 +406,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/122424132"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_122424132.jpg" alt="Palm angles socks collection 2" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/122424132">Palm angles socks collection 2</a></div>
@@ -397,7 +419,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/122175174"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_122175174.jpg" alt="palm angles tree socks collection" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/122175174">palm angles tree socks collection</a></div>
@@ -410,7 +432,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/122029769"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_122029769.jpg" alt="Palm angles socks colleciton" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/122029769">Palm angles socks colleciton</a></div>
@@ -423,7 +445,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/121388902"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121388902.jpg" alt="palm angels" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121388902">palm angels</a></div>
@@ -436,7 +458,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/121229031"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_121229031.jpg" alt="Palm angels" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/121229031">Palm angels</a></div>
@@ -449,7 +471,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_785629521348"><img class="card-img" src="https://cbu01.alicdn.com/img/ibank/O1CN01OLRF0c24PvV0xGNQF_!!2216935747384-0-cib.jpg" alt="Palm Angels Broken Bear Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_785629521348">Palm Angels Broken Bear Tシャツ</a></div>
@@ -462,7 +484,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/t_6866031851"><img class="card-img" src="https://file.uufinds.com/product/2026/04/08/2041563813848354818/major/2c9280879d65dd3a019d68eae9936504.webp" alt="Palm Angels タオル Bottom ソックス" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_6866031851">Palm Angels タオル Bottom ソックス</a></div>
@@ -475,7 +497,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/t_890158040261"><img class="card-img" src="https://file.uufinds.com/product/2026/05/14/2054858944775528450/major/2c9280849e1f3aab019e2611082d780d.webp" alt="Palm Angels ストライプ ショートパンツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_890158040261">Palm Angels ストライプ ショートパンツ</a></div>
@@ -488,7 +510,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/t_1006134841234"><img class="card-img" src="https://file.uufinds.com/product/2026/07/09/2075118797909467138/major/2c9280849f11644f019f45d6832f256a.webp" alt="Palm Angels Spray Bear Tシャツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Palm Angels</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1006134841234">Palm Angels Spray Bear Tシャツ</a></div>
@@ -507,6 +529,57 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/tabbar.js" defer></script>
 <script src="/click-tracker.js" defer></script>
-
+<script>
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
+      });
+    });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
+})();
+</script>
 </body>
 </html>

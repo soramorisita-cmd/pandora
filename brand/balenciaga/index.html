@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,8 +267,13 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Balenciaga</h1>
   <p class="sub">Balenciaga のレプリカアイテム一覧。PANDORAが厳選したセラーから295点を掲載。</p>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="SNEAKERS" data-label="スニーカー">スニーカー 21</button>
+  <button class="cf-btn" data-c="Other" data-label="その他">その他 3</button>
+</div>
   
-  <div class="grid"><div class="card">
+  <div class="grid"><div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/223041979"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/06fe6750a4.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/223041979">Balenciaga スニーカー</a></div>
@@ -267,7 +286,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/222492337"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9967d3d0e4.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/222492337">Balenciaga スニーカー</a></div>
@@ -280,7 +299,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/222317280"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/4e4d948734.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/222317280">Balenciaga スニーカー</a></div>
@@ -293,7 +312,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/222317184"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/40ba9e2f3d.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/222317184">Balenciaga スニーカー</a></div>
@@ -306,7 +325,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/222012176"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/cf7c29a5da.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/222012176">Balenciaga スニーカー</a></div>
@@ -319,7 +338,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204626967"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/2fbc7c17e3.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204626967">Balenciaga スニーカー</a></div>
@@ -332,7 +351,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204543137"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d495b839fc.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204543137">Balenciaga スニーカー</a></div>
@@ -345,7 +364,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204542970"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/eb503e1c75.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204542970">Balenciaga スニーカー</a></div>
@@ -358,7 +377,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204542695"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/9bab59562f.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204542695">Balenciaga スニーカー</a></div>
@@ -371,7 +390,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204542628"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/e4aa5e4be2.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204542628">Balenciaga スニーカー</a></div>
@@ -384,7 +403,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204542566"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/76e59e3ed9.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204542566">Balenciaga スニーカー</a></div>
@@ -397,7 +416,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204542463"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b97f4d1121.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204542463">Balenciaga スニーカー</a></div>
@@ -410,7 +429,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204542419"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/f804fb2cb5.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204542419">Balenciaga スニーカー</a></div>
@@ -423,7 +442,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204542372"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1e333ade9c.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204542372">Balenciaga スニーカー</a></div>
@@ -436,7 +455,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204542326"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/c169a55b91.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204542326">Balenciaga スニーカー</a></div>
@@ -449,7 +468,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204542083"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d928d83891.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204542083">Balenciaga スニーカー</a></div>
@@ -462,7 +481,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204542065"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/affaa105d7.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204542065">Balenciaga スニーカー</a></div>
@@ -475,7 +494,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/204542029"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/451e3799fe.jpg" alt="Balenciaga スニーカー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/204542029">Balenciaga スニーカー</a></div>
@@ -488,7 +507,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_7614455198"><img class="card-img" src="https://si.geilicdn.com/wdseller1845163825-040a00000195d9dbf6900a8134f0_1179_1179.jpg" alt="BLCG Runner スニーカー 7 0" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7614455198">BLCG Runner スニーカー 7 0</a></div>
@@ -501,7 +520,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_6562735441"><img class="card-img" src="https://file.uufinds.com/product/2026/07/07/2074366297015132161/major/2c9280849f11644f019f3b11f0fc7c65.webp" alt="BLCG トラック LED" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_6562735441">BLCG トラック LED</a></div>
@@ -514,7 +533,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_2675312188"><img class="card-img" src="https://file.uufinds.com/product/2026/08/02/2083782973825556482/major/2c9280849fb2e8f9019fc0e3590c4d28.webp" alt="Balenciaga コットン ボクサー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_2675312188">Balenciaga コットン ボクサー</a></div>
@@ -527,7 +546,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_7245180008"><img class="card-img" src="https://file.uufinds.com/product/2026/07/19/2078720226171625473/major/2c9280849f11644f019f78f169062075.webp" alt="Balenciaga Runner" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7245180008">Balenciaga Runner</a></div>
@@ -540,7 +559,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_7783511012"><img class="card-img" src="https://file.uufinds.com/product/2026/06/06/16a5ac86603c429780683e5f7acddc34/major/2c9380839e922d1f019e9aa037ed6c10.webp" alt="BLCG トラック シリーズ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7783511012">BLCG トラック シリーズ</a></div>
@@ -553,7 +572,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SNEAKERS">
   <a class="card-ph" href="/products/t_7507144312"><img class="card-img" src="https://si.geilicdn.com/pcitem1238871281-4f1100000197f0e6a5d70a20e284-unadjust_800_800.gif" alt="Balenciaga Strike ブーツ Derbies" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Balenciaga</div><div class="chb">スニーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7507144312">Balenciaga Strike ブーツ Derbies</a></div>
@@ -572,6 +591,57 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
 <script src="/tabbar.js" defer></script>
 <script src="/click-tracker.js" defer></script>
-
+<script>
+(function(){
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
+      });
+    });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
+})();
+</script>
 </body>
 </html>

@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,12 +267,20 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Eric Emanuel</h1>
   <p class="sub">Eric Emanuel のレプリカアイテム一覧。PANDORAが厳選したセラーから44点を掲載。</p>
-  <div class="gender-bar">
-  <button class="gf-btn active" data-g="all">ALL 24</button>
-  <button class="gf-btn" data-g="MEN">♂ MEN 4</button>
-  <button class="gf-btn" data-g="UNISEX">UNISEX 20</button>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="HOODIES" data-label="パーカー">パーカー 8</button>
+  <button class="cf-btn" data-c="T-SHIRTS" data-label="Tシャツ">Tシャツ 7</button>
+  <button class="cf-btn" data-c="SHORTS" data-label="ショーツ">ショーツ 6</button>
+  <button class="cf-btn" data-c="SOCKS" data-label="ソックス">ソックス 2</button>
+  <button class="cf-btn" data-c="PANTS" data-label="パンツ">パンツ 1</button>
 </div>
-  <div class="grid"><div class="card">
+  <div class="gender-bar">
+  <button class="gf-btn active" data-g="all" data-label="ALL">ALL 24</button>
+  <button class="gf-btn" data-g="MEN" data-label="♂ MEN">♂ MEN 4</button>
+  <button class="gf-btn" data-g="UNISEX" data-label="UNISEX">UNISEX 20</button>
+</div>
+  <div class="grid"><div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/216591286"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_216591286.jpg" alt="eric emanuel EE 3 pac a set socks trick" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/216591286">eric emanuel EE 3 pac a set socks trick</a></div>
@@ -271,7 +293,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SOCKS">
   <a class="card-ph" href="/products/216591286"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_216591286.jpg" alt="eric emanuel EE 3 pac a set socks trick" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">ソックス</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/216591286">eric emanuel EE 3 pac a set socks trick</a></div>
@@ -284,7 +306,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/242130704"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1707c9e1fb.jpg" alt="Eric Emanuel EE Swarovski TEE Navy" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/242130704">Eric Emanuel EE Swarovski TEE Navy</a></div>
@@ -297,7 +319,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/238389220"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/1046cd6fd6.jpg" alt="Eric Emanuel EE Long SleeveGrey Navy" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/238389220">Eric Emanuel EE Long SleeveGrey Navy</a></div>
@@ -310,7 +332,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/234152263"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3fd549c3c8.jpg" alt="Eric Emanuel EE Basic Heather Black Black Bolts" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/234152263">Eric Emanuel EE Basic Heather Black Black Bolts</a></div>
@@ -323,7 +345,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="SHORTS">
   <a class="card-ph" href="/products/234125257"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/50460a72f0.jpg" alt="Eric Emanuel EE Basic Heather Grey Navy Bolts" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/234125257">Eric Emanuel EE Basic Heather Grey Navy Bolts</a></div>
@@ -336,7 +358,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/231681202"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/b1f118d1f6.jpg" alt="Eric Emanuel EE Keith Haring L S T-Shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/231681202">Eric Emanuel EE Keith Haring L S T-Shirt</a></div>
@@ -349,7 +371,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/218757396"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/3b17ff8d32.jpg" alt="Eric Emanuel EE Basic Suit Black Green 25FW" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/218757396">Eric Emanuel EE Basic Suit Black Green 25FW</a></div>
@@ -362,7 +384,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/220296996"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7b285afc2f.jpg" alt="Eric Emanuel EE Basic Suit Grey Blue 25FW" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/220296996">Eric Emanuel EE Basic Suit Grey Blue 25FW</a></div>
@@ -375,7 +397,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/224131962"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/4a4995d91b.jpg" alt="Eric Emanuel EE New York Yankees" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/224131962">Eric Emanuel EE New York Yankees</a></div>
@@ -388,7 +410,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/220026978"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/cea2324726.jpg" alt="Eric Emanuel EE Basic T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/220026978">Eric Emanuel EE Basic T-shirt</a></div>
@@ -401,7 +423,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/218467171"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/a4b0738356.jpg" alt="Eric Emanuel EE Basic T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/218467171">Eric Emanuel EE Basic T-shirt</a></div>
@@ -414,7 +436,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/217538560"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7584d5d586.jpg" alt="Eric Emanuel EE Basic Hoodie Grey Ball" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/217538560">Eric Emanuel EE Basic Hoodie Grey Ball</a></div>
@@ -427,7 +449,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/192495113"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/00cc084fac.jpg" alt="Eric Emanuel EE Basic T-shirt" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/192495113">Eric Emanuel EE Basic T-shirt</a></div>
@@ -440,7 +462,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="T-SHIRTS">
   <a class="card-ph" href="/products/169098550"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/d2f649495c.jpg" alt="Eric Emanuel EE Long Sleeve Tee" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">Tシャツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/169098550">Eric Emanuel EE Long Sleeve Tee</a></div>
@@ -453,7 +475,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/178859293"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/aa03f0c665.jpg" alt="Eric Emanuel EE Swarovski Hood suit" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/178859293">Eric Emanuel EE Swarovski Hood suit</a></div>
@@ -466,7 +488,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/193303707"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/7d076d28c2.jpg" alt="Eric Emanuel EE Swarovski Hood suit Navy" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/193303707">Eric Emanuel EE Swarovski Hood suit Navy</a></div>
@@ -479,7 +501,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/216657787"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/edd961f2c2.jpg" alt="Eric Emanuel EE Swarovski Hood suit" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/216657787">Eric Emanuel EE Swarovski Hood suit</a></div>
@@ -492,7 +514,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="HOODIES">
   <a class="card-ph" href="/products/216121137"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/818aad1724.png" alt="Eric Emanuel EE Swarovski Hood suit" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">パーカー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/216121137">Eric Emanuel EE Swarovski Hood suit</a></div>
@@ -505,7 +527,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="PANTS">
   <a class="card-ph" href="/products/153151232"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/907a8c01c3.jpg" alt="Eric Emanuel EE Boucle Pant" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">パンツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/153151232">Eric Emanuel EE Boucle Pant</a></div>
@@ -518,7 +540,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="SHORTS">
   <a class="card-ph" href="/products/t_845739765494"><img class="card-img" src="https://file.uufinds.com/product/2026/08/02/2083766865546518529/major/2c9280849fb2e8f9019fc0a8f5ff7a2e.webp" alt="Eric Emanuel EE2023 新作 夏 Gym スポーツ ショートパンツ Jogging トレーニング メッシュ 通気 カジュアル" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_845739765494">Eric Emanuel EE2023 新作 夏 Gym スポーツ ショートパンツ Jogging トレーニング メッシュ 通気 カジュアル</a></div>
@@ -531,7 +553,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="SHORTS">
   <a class="card-ph" href="/products/t_1057327455878"><img class="card-img" src="https://file.uufinds.com/product/2026/07/08/b90f77d2f0d447889806faf0ea08a36b/major/2c9280839f40dc50019f427246140b1b.webp" alt="Eric Emanuel EE ショートパンツ メッシュ 速乾 バスケ ショートパンツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_1057327455878">Eric Emanuel EE ショートパンツ メッシュ 速乾 バスケ ショートパンツ</a></div>
@@ -544,7 +566,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="SHORTS">
   <a class="card-ph" href="/products/t_780580042216"><img class="card-img" src="https://img.alicdn.com/bao/uploaded/i4/2214000758324/O1CN01WLCQvr2BMRnQfg1o5_!!2214000758324.jpg" alt="Ee プリント ショートパンツ スポーツ パンツ Eric Emanuel ロゴ メッシュ Drawstring" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_780580042216">Ee プリント ショートパンツ スポーツ パンツ Eric Emanuel ロゴ メッシュ Drawstring</a></div>
@@ -557,7 +579,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="SHORTS">
   <a class="card-ph" href="/products/t_798250832740"><img class="card-img" src="https://file.uufinds.com/product/2026/06/04/2062404016568082434/major/2c9280849e822c02019e91341c842ae3.webp" alt="Eric Emanuel メッシュ ショートパンツ" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Eric Emanuel</div><div class="chb">ショーツ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_798250832740">Eric Emanuel メッシュ ショートパンツ</a></div>
@@ -578,22 +600,54 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <script src="/click-tracker.js" defer></script>
 <script>
 (function(){
-  var btns = document.querySelectorAll('.gf-btn');
-  btns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      btns.forEach(function(b){b.classList.remove('active')});
-      this.classList.add('active');
-      var g = this.dataset.g;
-      document.querySelectorAll('.card').forEach(function(card){
-        var cg = card.dataset.gender || '';
-        var hide = false;
-        if(g === 'all') hide = false;
-        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
-        else hide = (cg !== g);
-        card.classList.toggle('g-hidden', hide);
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
       });
     });
-  });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
 })();
 </script>
 </body>

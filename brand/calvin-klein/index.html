@@ -147,13 +147,27 @@ footer a{color:var(--accent)}
   .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
 }
 
-.gender-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
-.gf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:calc(8 * var(--ui-unit,1px));margin:calc(14 * var(--ui-unit,1px)) 0 calc(4 * var(--ui-unit,1px));flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:calc(6 * var(--ui-unit,1px))}
+.gf-btn,.cf-btn{font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;letter-spacing:calc(1.2 * var(--ui-unit,1px));text-transform:uppercase;
   padding:calc(5 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 
@@ -253,12 +267,18 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <div class="wrap">
   <h1>Calvin Klein</h1>
   <p class="sub">Calvin Klein のレプリカアイテム一覧。PANDORAが厳選したセラーから60点を掲載。</p>
-  <div class="gender-bar">
-  <button class="gf-btn active" data-g="all">ALL 24</button>
-  <button class="gf-btn" data-g="MEN">♂ MEN 4</button>
-  <button class="gf-btn" data-g="UNISEX">UNISEX 20</button>
+  <div class="catf-bar">
+  <button class="cf-btn active" data-c="all" data-label="ALL">ALL 24</button>
+  <button class="cf-btn" data-c="ACCESSORIES" data-label="アクセサリー">アクセサリー 15</button>
+  <button class="cf-btn" data-c="Other" data-label="その他">その他 6</button>
+  <button class="cf-btn" data-c="BAGS" data-label="バッグ">バッグ 3</button>
 </div>
-  <div class="grid"><div class="card">
+  <div class="gender-bar">
+  <button class="gf-btn active" data-g="all" data-label="ALL">ALL 24</button>
+  <button class="gf-btn" data-g="MEN" data-label="♂ MEN">♂ MEN 4</button>
+  <button class="gf-btn" data-g="UNISEX" data-label="UNISEX">UNISEX 20</button>
+</div>
+  <div class="grid"><div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/235993127"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_235993127.jpg" alt="Calvin Klein CKK boxer briefs 3 pairs one box" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/235993127">Calvin Klein CKK boxer briefs 3 pairs one box</a></div>
@@ -271,7 +291,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/235440273"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_235440273.jpg" alt="Calvin Klein CKK boxers underwear" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/235440273">Calvin Klein CKK boxers underwear</a></div>
@@ -284,7 +304,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/235993127"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_235993127.jpg" alt="Calvin Klein CKK boxer briefs 3 pairs one box" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/235993127">Calvin Klein CKK boxer briefs 3 pairs one box</a></div>
@@ -297,7 +317,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/235440273"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_235440273.jpg" alt="Calvin Klein CKK boxers underwear" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/235440273">Calvin Klein CKK boxers underwear</a></div>
@@ -310,7 +330,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/215780064"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_215780064.jpg" alt="Calvin Klein CK underwear boxer 3 pac a box" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/215780064">Calvin Klein CK underwear boxer 3 pac a box</a></div>
@@ -323,7 +343,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BAGS">
   <a class="card-ph" href="/products/190989922"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_190989922.jpg" alt="Calvin Klein CK 5 PACK boxer briefs underwear 2 white 2 black 1grey" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">バッグ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/190989922">Calvin Klein CK 5 PACK boxer briefs underwear 2 white 2 black 1grey</a></div>
@@ -336,7 +356,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/158710019"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_158710019.jpg" alt="Calvin Klein CK boxer briefs 5 pacs a box" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/158710019">Calvin Klein CK boxer briefs 5 pacs a box</a></div>
@@ -349,7 +369,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/134360325"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_134360325.jpg" alt="Calvin Klein CK underwear box 3 pac a box original" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/134360325">Calvin Klein CK underwear box 3 pac a box original</a></div>
@@ -362,7 +382,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BAGS">
   <a class="card-ph" href="/products/197596800"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_197596800.jpg" alt="Calvin Klein CK 3 PACK boxer underwear" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">バッグ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/197596800">Calvin Klein CK 3 PACK boxer underwear</a></div>
@@ -375,7 +395,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/184346482"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_184346482.jpg" alt="Calvin Klein CK underwear yellow box" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/184346482">Calvin Klein CK underwear yellow box</a></div>
@@ -388,7 +408,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/171990532"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_171990532.jpg" alt="Calvin Klein CK underwear 100% cotten" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/171990532">Calvin Klein CK underwear 100% cotten</a></div>
@@ -401,7 +421,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/172877443"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_172877443.jpg" alt="Calvin Klein CK SILK underwear" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/172877443">Calvin Klein CK SILK underwear</a></div>
@@ -414,7 +434,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/237703739"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_237703739.jpg" alt="Calvin Klein CKKKK underwear for woman" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/237703739">Calvin Klein CKKKK underwear for woman</a></div>
@@ -427,7 +447,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/237257978"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_237257978.jpg" alt="Calvin Klein CKKKK woman underwear" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/237257978">Calvin Klein CKKKK woman underwear</a></div>
@@ -440,7 +460,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/235993127"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_235993127.jpg" alt="Calvin Klein CKK boxer briefs 3 pairs one box" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/235993127">Calvin Klein CKK boxer briefs 3 pairs one box</a></div>
@@ -453,7 +473,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/235992551"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_235992551.jpg" alt="Calvin Klein 3 paris of briefs for woman" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/235992551">Calvin Klein 3 paris of briefs for woman</a></div>
@@ -466,7 +486,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="ACCESSORIES">
   <a class="card-ph" href="/products/235440273"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_235440273.jpg" alt="Calvin Klein CKK boxers underwear" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">アクセサリー</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/235440273">Calvin Klein CKK boxers underwear</a></div>
@@ -479,7 +499,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="BAGS">
   <a class="card-ph" href="/products/190989922"><img class="card-img" src="https://pub-9fd7380e75884fad932a9785f182c39e.r2.dev/yupoo_190989922.jpg" alt="Calvin Klein CK 5 PACK boxer briefs underwear 2 white 2 black 1grey" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">バッグ</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/190989922">Calvin Klein CK 5 PACK boxer briefs underwear 2 white 2 black 1grey</a></div>
@@ -492,7 +512,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="Other">
   <a class="card-ph" href="/products/t_7735074358"><img class="card-img" src="https://file.uufinds.com/product/2026/04/11/2042890710490353666/major/2c92808a9d6ac29f019d7bcbca3646f8.webp" alt="Calvin Klein メンズ アンダーウェア" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7735074358">Calvin Klein メンズ アンダーウェア</a></div>
@@ -505,7 +525,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_3256022496"><img class="card-img" src="https://file.uufinds.com/product/2026/03/10/2031343890779955202/major/2c9280839cd5de70019cd7af0b0c236b.webp" alt="Calvin Klein ボクサー" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_3256022496">Calvin Klein ボクサー</a></div>
@@ -518,7 +538,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="Other">
   <a class="card-ph" href="/products/t_7707936434"><img class="card-img" src="https://si.geilicdn.com/pcitem1963330142-62880000019cd7b3161e0a23111a_1280_1707.jpg" alt="Calvin Klein メンズ コットン ボクサー ブリーフ ギフト セット" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7707936434">Calvin Klein メンズ コットン ボクサー ブリーフ ギフト セット</a></div>
@@ -531,7 +551,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="Other">
   <a class="card-ph" href="/products/t_7717415603"><img class="card-img" src="https://file.uufinds.com/product/2026/06/01/2061355757842014210/major/2c9280849e822c02019e822fe3910492.webp" alt="Calvin Klein メンズ アンダーウェア" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7717415603">Calvin Klein メンズ アンダーウェア</a></div>
@@ -544,7 +564,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card">
+<div class="card" data-cat="Other">
   <a class="card-ph" href="/products/t_7499750814"><img class="card-img" src="https://si.geilicdn.com/open1788519122-1234478995-338c00000197b1044ade0aa043f9_800_800.jpg" alt="Calvin Klein アンダーウェア" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7499750814">Calvin Klein アンダーウェア</a></div>
@@ -557,7 +577,7 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
     </div>
   </div>
 </div>
-<div class="card" data-gender="MEN">
+<div class="card" data-gender="MEN" data-cat="Other">
   <a class="card-ph" href="/products/t_7692855681"><img class="card-img" src="https://file.uufinds.com/product/2026/04/13/2043450350164840450/major/2c9280879d7592ba019d83ba163c114f.webp" alt="Calvin Klein メンズ アンダーウェア 3 パック" loading="lazy" referrerpolicy="no-referrer"><div class="brb">Calvin Klein</div><div class="chb">その他</div></a>
   <div class="card-body">
     <div class="card-title"><a href="/products/t_7692855681">Calvin Klein メンズ アンダーウェア 3 パック</a></div>
@@ -578,22 +598,54 @@ h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spac
 <script src="/click-tracker.js" defer></script>
 <script>
 (function(){
-  var btns = document.querySelectorAll('.gf-btn');
-  btns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      btns.forEach(function(b){b.classList.remove('active')});
-      this.classList.add('active');
-      var g = this.dataset.g;
-      document.querySelectorAll('.card').forEach(function(card){
-        var cg = card.dataset.gender || '';
-        var hide = false;
-        if(g === 'all') hide = false;
-        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
-        else hide = (cg !== g);
-        card.classList.toggle('g-hidden', hide);
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
       });
     });
-  });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
 })();
 </script>
 </body>

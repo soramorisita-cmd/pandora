@@ -397,38 +397,131 @@ def fmt_cny(p):
             pass
     return ""
 
+# 絞り込みバーの体裁。**性別（.gender-bar）とカテゴリ（.catf-bar）で同じものを使う。**
+# 写し取らないこと。同じ見た目のはずの2本が、片方だけ直して黙ってずれる
+# （/seller/ と /brand/ のセクション CSS を1箇所にまとめたのと同じ理由）。
+#
+# **`.cat-bar` という名前は使えない。** スマホの貼り付くカテゴリタブが
+# それで、高さを index.html と突き合わせている（検査項目15）。別物なので
+# `.catf-bar`（category facet bar）にする。
 GENDER_FILTER_CSS = """
-.gender-bar{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
-.gf-btn{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+.gender-bar,.catf-bar{display:flex;gap:8px;margin:14px 0 4px;flex-wrap:wrap}
+.catf-bar+.gender-bar{margin-top:6px}
+.gf-btn,.cf-btn{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
   padding:5px 14px;border-radius:999px;border:1px solid var(--border);
   background:var(--s1);color:var(--muted2);cursor:pointer;transition:.15s}
-.gf-btn:hover{background:var(--s2)}
-.gf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
-.card.g-hidden{display:none}
+/* **:not(.active) を外さないこと。** これが無いと、選んだボタンが
+   暗い地に暗い字で読めなくなる（2026-12-19、Dior で実測）。
+   `:hover:not(:disabled)` は詳細度 (0,3,0) で、`.active` の (0,2,0) を
+   追い越す。地だけ hover に奪われ、字と枠は .active のまま残るため。
+   もとの `:hover` は (0,2,0) で、後に書いた .active が勝っていた。
+   押したあともマウスは乗ったままなので、必ず起きる。 */
+.gf-btn:hover:not(:disabled):not(.active),
+.cf-btn:hover:not(:disabled):not(.active){background:var(--s2)}
+.gf-btn.active,.cf-btn.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent2)}
+/* いまの組み合わせで0枚になるものは押させない。押せる見た目のまま0枚に
+   するのは、この日の朝に消した「行き止まりのボタン」と同じことになる。 */
+.gf-btn:disabled,.cf-btn:disabled{opacity:.38;cursor:not-allowed}
+/* **2本は重ねられる。** 隠す class を別にしてあるので、両方掛かった
+   カードは2つとも持つ。片方を ALL に戻すとその class だけ外れる。
+   片方がもう片方を消さない（2026-12-09 の決め事）。 */
+.card.g-hidden,.card.c-hidden{display:none}
 .tag-women{background:rgba(236,72,153,.09);color:#be185d;border-color:rgba(236,72,153,.25)}
 .tag-men{background:rgba(59,130,246,.09);color:#1d4ed8;border-color:rgba(59,130,246,.25)}
 """
 
+# 絞り込みの JS。性別（.gf-btn / data-g）とカテゴリ（.cf-btn / data-c）の
+# 2本を見る。カテゴリのバーはブランドページにしか出ないので、カテゴリページでは
+# .cf-btn が0個になって、性別だけが動く。
+#
+# **2つは重ねられる。片方を押しても、もう片方を消さない**（2026-12-09 の決め事）。
+# 隠す class を g-hidden / c-hidden と別にしてあるので、消し合いようがない。
+#
+# **件数は相手を掛けた残りから数え直す。** ♀WOMEN を押したあともカテゴリの
+# 数字が24枚ぶんのままだと、「3」と書いてあるボタンを押して0枚になる。
+# それは 2026-12-19 の朝に消した行き止まりのボタンと同じ。0になるものは
+# disabled にして押させない（いま選んでいるものは、効いている絞り込みなので残す）。
+#
+# 件数を書き換えるので、ボタンは data-label に**字だけ**を持つ。
+# 画面の字は「字 + 空白 + 数」。text から数を剥がして推測しない
+# （カテゴリ名に数が入った日に黙って壊れる）。
 GENDER_FILTER_JS = """<script>
 (function(){
-  var btns = document.querySelectorAll('.gf-btn');
-  btns.forEach(function(btn){
-    btn.addEventListener('click', function(){
-      btns.forEach(function(b){b.classList.remove('active')});
-      this.classList.add('active');
-      var g = this.dataset.g;
-      document.querySelectorAll('.card').forEach(function(card){
-        var cg = card.dataset.gender || '';
-        var hide = false;
-        if(g === 'all') hide = false;
-        else if(g === 'UNISEX') hide = (cg !== '' && cg !== 'UNISEX');
-        else hide = (cg !== g);
-        card.classList.toggle('g-hidden', hide);
+  var cards = [].slice.call(document.querySelectorAll('.card'));
+  var gb = [].slice.call(document.querySelectorAll('.gf-btn'));
+  var cb = [].slice.call(document.querySelectorAll('.cf-btn'));
+  if(!gb.length && !cb.length) return;
+  var sel = {g:'all', c:'all'};
+  function okG(card, g){
+    if(g === 'all') return true;
+    var cg = card.dataset.gender || '';
+    if(g === 'UNISEX') return (cg === '' || cg === 'UNISEX');
+    return cg === g;
+  }
+  function okC(card, c){
+    if(c === 'all') return true;
+    return (card.dataset.cat || '') === c;
+  }
+  function recount(btns, key, other){
+    btns.forEach(function(b){
+      var v = b.dataset[key];
+      var n = 0;
+      cards.forEach(function(card){
+        if(!other(card)) return;
+        if(key === 'g' ? okG(card, v) : okC(card, v)) n++;
+      });
+      b.textContent = b.dataset.label + ' ' + n;
+      b.disabled = (n === 0 && !b.classList.contains('active'));
+    });
+  }
+  function apply(){
+    cards.forEach(function(card){
+      card.classList.toggle('g-hidden', !okG(card, sel.g));
+      card.classList.toggle('c-hidden', !okC(card, sel.c));
+    });
+    recount(gb, 'g', function(card){ return okC(card, sel.c); });
+    recount(cb, 'c', function(card){ return okG(card, sel.g); });
+  }
+  function wire(btns, key){
+    btns.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        if(this.disabled) return;
+        btns.forEach(function(b){ b.classList.remove('active'); });
+        this.classList.add('active');
+        sel[key] = this.dataset[key];
+        apply();
       });
     });
-  });
+  }
+  wire(gb, 'g');
+  wire(cb, 'c');
 })();
 </script>"""
+
+def _facet_bar_html(pairs, total, bar_cls, btn_cls, attr):
+    """絞り込みバー1本。性別とカテゴリの両方がここを通る。
+
+    **写し取らないこと。** 同じ規則を2箇所に置くと、片方だけ直して
+    同じはずの2本が黙ってずれる。
+
+    pairs は (値, 字, 枚数)。**枚数が0のものは出さない。**
+    残りが1つしか無ければバーごと出さない：ALL と同じものしか出ない
+    ボタンは絞り込みではない。
+
+    data-label には**字だけ**を入れる。JS が件数を書き換えるときに読む。
+    画面の字から数を剥がして推測させない（カテゴリ名に数が入った日に
+    黙って壊れる）。
+    """
+    live = [(k, lab, n) for k, lab, n in pairs if n]
+    if len(live) < 2:
+        return ""
+    btns = "\n".join(
+        f'  <button class="{btn_cls}" {attr}="{k}" data-label="{lab}">{lab} {n}</button>'
+        for k, lab, n in live)
+    return (f'<div class="{bar_cls}">\n'
+            f'  <button class="{btn_cls} active" {attr}="all" data-label="ALL">ALL {total}</button>\n'
+            f"{btns}\n</div>")
+
 
 def gender_bar_html(featured):
     """性別の絞り込みバー。**カードに1枚も無いボタンは出さない。**
@@ -456,51 +549,45 @@ def gender_bar_html(featured):
     「1件以上と書いてあるものを選んだ先が0件にならない」を目で見て分かるようにする。
     """
     gs = [str(p.get("gender") or "").upper() for p in featured]
-    live = [(key, label, n) for key, label, n in (
-                ("WOMEN",  "♀ WOMEN", sum(1 for g in gs if g == "WOMEN")),
-                ("MEN",    "♂ MEN",   sum(1 for g in gs if g == "MEN")),
-                ("UNISEX", "UNISEX",       sum(1 for g in gs if g in ("", "UNISEX"))),
-            ) if n]
-    if len(live) < 2:
-        return ""
-    btns = "\n".join(f'  <button class="gf-btn" data-g="{key}">{label} {n}</button>'
-                     for key, label, n in live)
-    return ('<div class="gender-bar">\n'
-            f'  <button class="gf-btn active" data-g="all">ALL {len(gs)}</button>\n'
-            f"{btns}\n</div>")
+    return _facet_bar_html(
+        [("WOMEN",  "♀ WOMEN", sum(1 for g in gs if g == "WOMEN")),
+         ("MEN",    "♂ MEN",   sum(1 for g in gs if g == "MEN")),
+         ("UNISEX", "UNISEX",  sum(1 for g in gs if g in ("", "UNISEX")))],
+        len(gs), "gender-bar", "gf-btn", "data-g")
 
-# uufinds の一覧カード（実測）。対応は下の通り。クラス名は変えない —
-# click-tracker.js が .card / .btn-buy / .btn-qc を見ているので名前を変えると
-# クリック計測が黙って止まる。
-#
-#   PANDORA          uufinds（PC: .pc …ul .content .li[data-v-e7be827b]）
-#   .grid            .ul .content   repeat(5,minmax(200px,1fr)) / gap 20px 16px
-#   .card            .li            radius 15px / padding 10px 10px 0
-#   .card-ph         .topImg        height 270px / radius 10px 10px 0 0 / 1px 罫線
-#   .card-img        .majorImg      object-fit:cover
-#   .card-body       .details       #fafafa / padding 16px 10px / radius 0 0 10px 10px
-#   .card-title      .name          14px / line-height 25px / height 50px / 2行clamp
-#   .card-num        .num           space-between（左に価格・右に元値）
-#   .card-price      .price         700 / 18px、通貨記号だけ 400 / 14px
-#   .card-qc         .fromType .QcFrom  500 / 12px / --muted
-#   .card-actions    .defaultBuy    margin-top 12px / space-between
-#   .btn-buy         主ボタン         flex:1 / height 36px / margin-right 10px
-#                                   ※uufinds は .good-channel の中に
-#                                     代理店ロゴ(16px) + 代理店名 を並べる。
-#                                     こちらも Oopbuy のマーク + 「Oopbuy」にした
-#                                     （2026-12-09）。マークは ::before で出す
-#   .btn-qc          .buyList       高さ36px / 1px 罫線 / 地は面色
-#                                   ※uufinds は 36×36 の丸で絵柄だけ。こちらは
-#                                     「QC」の文字を添えた横長の丸（意図的な相違）
-#
-# uufinds に相当物が無いもの:
-#   .brb / .chb  ブランド・カテゴリのバッジ（PANDORA 固有。押すと絞り込む）。
-#                見た目だけ uufinds の .icon（丸・--pill・位置10px）に寄せた
-#   .qcb         画像上のQC枚数バッジ。uufinds は枚数を details の中に文字で出すので
-#                .card-qc に移した。重複するため .qcb は廃止
-# PANDORA 側に無くて再現できないもの:
-#   .qcHoverImg  ホバーでQC写真に差し替え（2枚目の画像が必要。image は1枚だけ）
-#   .name の中のセラーロゴ（seller は 100% あるがロゴ画像は無い）
+
+def cat_bar_html(featured):
+    """カテゴリの絞り込みバー。**ブランドページにだけ出す。**
+
+    2026-12-19、利用者の報告。LUXURY からブランドを選ぶと
+    「絞り込みができなくなる」。実測すると、LUXURY の27ブランドのうち
+    **19枚のページに絞り込む部品が1つも無かった**（Dior・Louis Vuitton・
+    Prada など）。カード24枚が並ぶだけで、その先は「すべて見る」しか無い。
+
+    なぜ19枚かというと、この日の朝に性別バーの行き止まりを直したとき、
+    使えるボタンが1つしか残らないバーを出さないことにしたため。
+    Dior は24枚中23枚が gender 無しなので、バーごと消える。
+    **消したのは正しいが、代わりが無かった。** カテゴリなら24枚は
+    たいてい数種類に散っているので、こちらが本来の絞り込みになる。
+
+    性別バーと同じ規則で組む。**カードに1枚も無いボタンは出さない**し、
+    1つしか残らないときはバーごと出さない（ALL と同じものしか出ない
+    ボタンは絞り込みではない）。
+
+    カテゴリページには出さない。あそこは元から1カテゴリなので、
+    ALL と同じボタンが1つ出るだけになる（_facet_bar_html が弾く）。
+
+    並びは枚数の多い順。一覧の chips は CAT_ORDER の順だが、ここは24枚
+    しか無いので、多いものから出す方が押したいものに近い。
+    """
+    from collections import Counter
+    ts = [p.get("type") or "" for p in featured]
+    n  = Counter(t for t in ts if t)
+    return _facet_bar_html(
+        [(t, esc(CAT_JA.get(t, t)), c) for t, c in n.most_common()],
+        len(ts), "catf-bar", "cf-btn", "data-c")
+
+
 def card_css():
     return fluidize(GENDER_FILTER_CSS + """
 a{color:inherit;text-decoration:none}
@@ -710,7 +797,7 @@ def sync_shared_css():
         else:
             print(f"  [css] {name} は最新")
 
-def make_card_html(p, link_to_product=True):
+def make_card_html(p, link_to_product=True, cat_attr=False):
     title  = clean_title(p.get("title",""))
     price  = fmt_price(p)
     cny    = fmt_cny(p)
@@ -779,6 +866,10 @@ def make_card_html(p, link_to_product=True):
     weight_html = f'<div class="card-weight">{" · ".join(meta)}</div>' if meta else ''
 
     gender_attr = f' data-gender="{esc(gender)}"' if gender else ''
+    # カテゴリは**頼まれたページだけ**に付ける。既定で付けると商品ページ
+    # 19,217枚ぶんが差分になる（12-15 に 95MB → 178MB を出している）。
+    # いま要るのはブランドページのカテゴリバーだけ。
+    cat_attr_html = f' data-cat="{ptype}"' if (cat_attr and ptype) else ''
 
     # 虫眼鏡 + 「QC」の文字。uufinds の .buyList は絵柄だけの 36×36 の丸だが、
     # それだと何のボタンか分からないので文字を添えている（意図的な相違点）。
@@ -788,7 +879,7 @@ def make_card_html(p, link_to_product=True):
               f' aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5"/>'
               f'<line x1="10" y1="10" x2="14" y2="14"/></svg>QC</a>') if qc_url else ''
 
-    return f"""<div class="card"{gender_attr}>
+    return f"""<div class="card"{gender_attr}{cat_attr_html}>
   {img_html}
   <div class="card-body">
     <div class="card-title">{title_html}</div>
@@ -1521,8 +1612,9 @@ def build_brand_pages(products, out_dir):
         b_dir.mkdir(parents=True, exist_ok=True)
         desc = f"{brand} のレプリカアイテム一覧。PANDORAが厳選したセラーから{len(items)}点を掲載。"
         featured = pick_featured(items, 24)
-        cards = "\n".join(make_card_html(p) for p in featured)
+        cards = "\n".join(make_card_html(p, cat_attr=True) for p in featured)
         gender_bar = gender_bar_html(featured)
+        cat_bar    = cat_bar_html(featured)
         html = f"""<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -1574,13 +1666,14 @@ h1{{font-size:28px;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}}
 <div class="wrap">
   <h1>{esc(brand)}</h1>
   <p class="sub">{esc(desc)}</p>
+  {cat_bar}
   {gender_bar}
   <div class="grid">{cards}</div>
   <a class="more-link" href="/catalog?brand={quote(brand)}">{esc(brand)}をすべて見る（セラー別に絞込可） &rarr;</a>
   <a class="more-link" href="/catalog" style="margin-left:8px">全カタログへ</a>
 </div>
 {FOOTER_HTML}
-{GENDER_FILTER_JS if gender_bar else ''}
+{GENDER_FILTER_JS if (gender_bar or cat_bar) else ''}
 </body>
 </html>"""
         write_html(b_dir / "index.html", html)
