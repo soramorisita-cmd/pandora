@@ -1217,7 +1217,7 @@ async function main() {
     T.toggleFilterSheet(false);
 
     // 数えるのは「引き出しの中にあって、閉じていると見えない条件」だけ。
-    // カテゴリと検索語は外に出したままなので数えない。ここを取り違えると
+    // 検索語はヘッダーに出たままなので数えない。ここを取り違えると
     // 「絞り込んでいないのにバッジが出る」ことになる。
     check('はじめの絞り込み数は0', T.sheetFilterCount(), 0);
     dom.els.ch.value = 'w';
@@ -1236,9 +1236,34 @@ async function main() {
     check('戻すと0', T.sheetFilterCount(), 0);
     check('  バッジも空に戻る', badge.textContent, '');
 
-    // カテゴリは引き出しの外にあるので数えない
+    // カテゴリは 2026-12-15 から**引き出しの中**にある。syncMobileFilters()
+    // が .tabrow ごとシートへ運ぶので、閉じると見えない。だから数える。
+    //
+    // 2026-12-19 まで数えていなかった（この行は「カテゴリは数えない」と
+    // 書いて、間違った側を固定していた）。390px で実測すると、カテゴリだけ
+    // 選んでシートを閉じたとき 19,779件 → 4,983件 に減っているのに
+    // バッジが空のまま。**なぜ件数が少ないのかが画面のどこにも出ない。**
     T.pickCat('SNEAKERS');
-    check('カテゴリは数えない（外に出してある）', T.sheetFilterCount(), 0);
+    check('カテゴリを数える（引き出しの中にある）', T.sheetFilterCount(), 1);
+    check('  バッジに 1 が出る', badge.textContent, '1');
+    check('  has-filter が付く', btn.classList.contains('has-filter'), 'true');
+    check('  件数も減る', T.getFiltered().length < T.getALL().length, 'true');
+    dom.els.ch.value = 'w';
+    T.applyFilters();
+    check('  仕入先と足し合わせる', T.sheetFilterCount(), 2);
+    check('  バッジは 2', badge.textContent, '2');
+    dom.els.ch.value = '';
+    T.selCats.clear();
+    T.applyFilters();
+    check('  どちらも外すと0に戻る', T.sheetFilterCount(), 0);
+    check('  バッジも空に戻る', badge.textContent, '');
+    // ブランドとセラーは前から数えている。カテゴリを足して壊していない証拠
+    T.selBrands.add('Dior');
+    T.selSellers.add('godmall');
+    T.pickCat('BAGS');
+    check('  3つ重ねると3', T.sheetFilterCount(), 3);
+    T.selBrands.clear(); T.selSellers.clear(); T.selCats.clear();
+    T.applyFilters();
 
     // リセットは引き出しを閉じる（開いたまま条件が消えると何が起きたか
     // 分からない）

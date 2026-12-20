@@ -865,9 +865,21 @@ function resetFilters(){
    持たないので、同じ catalog-ui.js を読んでも影響しない。 */
 
 /* 引き出しの中にあって、閉じていると見えない条件の数。
-   カテゴリ（chips）と検索語は外に出したままなので数えない。 */
+
+   **カテゴリ（chips）も数える。** 2026-12-15 に syncMobileFilters() が
+   .tabrow ごとシートの中へ移したので、スマホでは chips もシートの中にある
+   （`.tabrow{display:none}` ＋ `.bar-rest.open .tabrow{display:flex}`）。
+   それなのにここが selCats を見ていなかったので、カテゴリだけ選んで
+   シートを閉じると、19,779件が 4,983件に減っているのにバッジが空のまま
+   だった（2026-12-19 に 390px で実測）。**なぜ件数が少ないのかが画面の
+   どこにも出ない。** この関数がそれを出す唯一の場所。
+
+   検索語は数えない。こちらはヘッダーに出たままで、閉じても見えている。
+   並べ方（モード）も数えない。既定があるので「条件」ではなく、数えると
+   バッジが常に1以上になる。 */
 function sheetFilterCount(){
   let n=0;
+  if(typeof selCats!=='undefined'&&selCats)n+=selCats.size;
   if(typeof selBrands!=='undefined'&&selBrands)n+=selBrands.size;
   if(typeof selSellers!=='undefined'&&selSellers)n+=selSellers.size;
   const ch=document.getElementById('ch');if(ch&&ch.value)n++;

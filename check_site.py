@@ -3799,6 +3799,73 @@ else:
     ok("バーがあるブランドページにだけ絞り込み JS がある")
 
 
+print("\n[28] 2026-12-19 スマホの絞り込みバッジがカテゴリを数えるか")
+# ───────────────────────────────────────────────
+# スマホでは絞り込みが下から出るシートの中にある。閉じると見えないので、
+# 効いている条件の数を下タブバーの丸（#tabbar-fab）のバッジに出している。
+#
+# 2026-12-15 に syncMobileFilters() が .tabrow（＝カテゴリの chips）ごと
+# シートの中へ運ぶようにしたのに、sheetFilterCount() は selCats を
+# 数えないままだった。390px で実測すると、カテゴリだけ選んでシートを
+# 閉じたとき **19,779件 → 4,983件** に減っているのにバッジが空。
+# **なぜ件数が少ないのかが画面のどこにも出ない。**
+#
+# ここが見るのは「数える側」と「シートへ運ぶ側」が揃っていること。
+# chips をシートの外へ戻す日が来たら、数えるのをやめる側も直す。
+_cui28 = read("catalog-ui.js")
+_cat28 = read("catalog.html")
+_fn28 = re.search(r"function sheetFilterCount\(\)\{[\s\S]*?\n\}", _cui28)
+_mf28 = re.search(r"function syncMobileFilters\(\)\{[\s\S]*?\n\}", _cui28)
+
+# (a) 数える側
+if not _fn28:
+    ng("sheetFilterCount() が無い")
+elif "selCats" not in _fn28.group(0):
+    ng("sheetFilterCount() が selCats を数えていない"
+       "（カテゴリだけ選ぶとバッジが空のままになる）")
+else:
+    ok("sheetFilterCount() がカテゴリ（selCats）を数えている")
+
+# (b) 運ぶ側。chips は .tabrow の中にあり、.tabrow がシートへ入る
+_b28 = []
+if not re.search(r'<div class="tabrow">\s*\n\s*<div class="chips" id="chips">', _cat28):
+    _b28.append("#chips が .tabrow の直下に無い")
+if not _mf28:
+    _b28.append("syncMobileFilters() が無い")
+else:
+    # **注を剥がしてから見る。** コメントアウトした行も文字列としては残る。
+    # 実際、/* rest.insertBefore(tabrow,at); */ にして壊したとき、
+    # 素で探していたこの検査は見つけてしまって落ちなかった（2026-12-19）。
+    _mfc28 = re.sub(r"/\*[\s\S]*?\*/", "", _mf28.group(0))
+    _mfc28 = re.sub(r"(?m)//.*$", "", _mfc28)
+    if "rest.insertBefore(tabrow" not in _mfc28:
+        _b28.append("syncMobileFilters() が .tabrow をシートへ運んでいない")
+if _b28:
+    ng("カテゴリがシートの中に無い: " + " / ".join(_b28)
+       + "（なら sheetFilterCount は selCats を数えてはいけない）")
+else:
+    ok("カテゴリはスマホでシートの中へ運ばれる（閉じると見えない）")
+
+# (c) CSS も揃っていること。外では隠し、開いたシートの中でだけ出す
+if ".tabrow{display:none}" in _cat28 and ".bar-rest.open .tabrow{display:flex" in _cat28:
+    ok("スマホの CSS も揃っている（外は隠し、開いたシートの中だけ出す）")
+else:
+    ng("スマホの CSS が揃っていない（.tabrow を隠す／開いたシートで出す）")
+
+# (d) 検索語は数えない。ヘッダーに出たままで、シートを閉じても見えている。
+#     数えると「絞り込んでいないのにバッジが出る」ことになる。
+_q28 = _cat28.find('id="catalog-search"')
+_r28 = _cat28.find('id="bar-rest"')
+if _q28 < 0 or _r28 < 0:
+    ng("catalog.html に #catalog-search か #bar-rest が無い")
+elif _q28 > _r28:
+    ng("検索欄がシートの中に入っている（なら sheetFilterCount も数える側へ）")
+elif _fn28 and "catalog-search" in _fn28.group(0):
+    ng("sheetFilterCount() が検索語を数えている（ヘッダーに出たままなので不要）")
+else:
+    ok("検索語は数えない（ヘッダーに出たままで、閉じても見えている）")
+
+
 # 要約は必ず最後に置く。途中に置くと、それより下の検査の NG が
 # 報告されないまま sys.exit(1) で打ち切られ、落ちていないときは
 # 終了コードも 0 になる。項目16 を追記したとき実際にそうなった。
