@@ -1900,7 +1900,8 @@ def build_seller_pages(products, out_dir):
   <h1>セラー一覧</h1>
   <p class="sub">{esc(desc)}</p>
   {"".join(secs)}
-  <a class="more-link" href="/catalog">全カタログへ</a>
+  <a class="more-link" href="/sellers/">優秀セラーリスト（評価順）へ</a>
+  <a class="more-link" href="/catalog" style="margin-left:8px">全カタログへ</a>
 </div>
 {FOOTER_HTML}
 </body>
@@ -1945,6 +1946,193 @@ def build_seller_pages(products, out_dir):
         write_html(s_dir / "index.html", html)
         count += 1
     print(f"  [seller] 一覧1ページ + {count} 業者ページ生成（合計 {total:,} 点）")
+
+# ── 3.6 優秀セラーリスト（/sellers/） ────────────────────────────────
+#
+# **/seller/ とは別物。** あちらは「在庫を持つ36業者」を products.json から
+# 算出した一覧で、こちらは**利用者が手で付けた評価**（品質・価格・総合）の順位表。
+# 評価は算出できない。出どころは data/seller-ratings.json ただ1つで、
+# import_seller_ratings.py が xlsx から作る。
+#
+# **JSON が無ければ何も作らない。** 評価は利用者の判断なので、ここに既定値を
+# 書くと「まだ評価していない業者」が「評価済み」に見える。先に HTML だけ要る
+# ときは、JSON を置かずにこのまま回せばよい（/sellers/ が出来ないだけ）。
+#
+# 載っている100社のうち PANDORA が在庫を持つのは34社。残り66社は商品ページが
+# 無いので Yupoo へ外に出す。**在庫がある業者だけに絞らないこと** —— 順位表と
+# しての価値は「買っていい業者/避ける業者」が全部載っていることにある。
+RATINGS_JSON = "data/seller-ratings.json"
+
+SRK_TYPE_JA = {"apparel": "アパレル", "shoes": "スニーカー", "bags": "バッグ・小物"}
+
+# 素の px で書いてよい（write_html が fluidize_html を通す）。
+# 見出し部分は /seller/ /brand/ と同じ _INDEX_HEAD_CSS を使い回す。写さない。
+SELLERS_RANK_CSS = _INDEX_HEAD_CSS + """
+.srk-filter{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.srk-chip{font-size:12px;font-weight:700;color:var(--text);background:var(--s1);
+  border:1px solid var(--border);border-radius:999px;padding:6px 14px;cursor:pointer}
+.srk-chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);
+  border-color:var(--accent)}
+.srk-list{display:flex;flex-direction:column;gap:10px}
+.srk-row{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;
+  background:var(--s1);border:1px solid var(--border);border-radius:12px}
+.srk-rank{font-size:15px;font-weight:800;color:var(--muted2);min-width:26px;
+  text-align:right;padding-top:3px;font-variant-numeric:tabular-nums}
+.srk-main{flex:1 1 auto;min-width:0}
+.srk-head{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.srk-name{font-size:15px;font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.srk-cat{font-size:11px;font-weight:700;color:var(--accent-dark);
+  border:1px solid var(--border2);border-radius:999px;padding:2px 9px}
+.srk-note{font-size:12px;line-height:1.7;color:var(--muted2);margin:6px 0 0}
+.srk-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.srk-links a{font-size:12px;font-weight:700;color:var(--accent-dark)}
+.srk-links a.out{color:var(--muted2)}
+.srk-score{flex:0 0 auto;min-width:104px}
+.srk-total{font-size:22px;font-weight:800;letter-spacing:-.02em;text-align:center;
+  color:var(--accent-dark);line-height:1.1;font-variant-numeric:tabular-nums}
+.srk-total small{display:block;font-size:10px;font-weight:700;color:var(--muted2);
+  letter-spacing:.04em;margin-top:1px}
+.srk-sub{margin-top:8px;display:flex;flex-direction:column;gap:5px}
+.srk-kv{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;
+  color:var(--muted2)}
+.srk-kv b{font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.srk-meter{flex:1 1 auto;height:3px;border-radius:999px;background:var(--border2);
+  overflow:hidden;min-width:44px}
+.srk-meter i{display:block;height:3px;border-radius:999px;background:var(--accent)}
+.srk-empty{font-size:13px;color:var(--muted2);padding:18px 2px}
+@media(max-width:767.98px){
+  .srk-row{padding:11px 12px;gap:9px}
+  .srk-rank{min-width:20px;font-size:13px}
+  .srk-score{min-width:84px}
+  .srk-total{font-size:19px}
+  .srk-note{font-size:11px;line-height:1.65}
+}
+"""
+
+# 絞り込みは1行だけ。並べ替えは付けない（順位表なので順番そのものが中身）。
+SRK_JS = """<script>
+(function(){
+  var bar=document.getElementById('srk-filter');
+  if(!bar)return;
+  var rows=[].slice.call(document.querySelectorAll('.srk-row'));
+  var out=document.getElementById('srk-none');
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('.srk-chip');
+    if(!b)return;
+    var t=b.dataset.t||'';
+    [].forEach.call(bar.querySelectorAll('.srk-chip'),function(x){
+      x.setAttribute('aria-pressed',x===b?'true':'false');
+    });
+    var n=0;
+    rows.forEach(function(r){
+      var ok=(!t||r.dataset.t===t);
+      r.style.display=ok?'':'none';
+      if(ok)n++;
+    });
+    if(out)out.style.display=n?'none':'';
+  });
+})();
+</script>"""
+
+
+def _srk_meter(label, v):
+    """品質・価格の1行。評価が無いときは棒を出さない（0点に見えるため）。"""
+    if v is None:
+        return f'<div class="srk-kv">{label} <b>—</b></div>'
+    w = max(0, min(100, v))
+    return (f'<div class="srk-kv">{label} <b>{v}</b>'
+            f'<span class="srk-meter"><i style="width:{w}%"></i></span></div>')
+
+
+def build_sellers_ranking(products, out_dir):
+    """評価順のセラー順位表（/sellers/）。data/seller-ratings.json が正本。"""
+    src = ROOT / RATINGS_JSON
+    if not src.exists():
+        print(f"  [sellers] {RATINGS_JSON} が無いので作らない"
+              f"（python import_seller_ratings.py <xlsx> で作る）")
+        return
+    rows = json.loads(src.read_text(encoding="utf-8")).get("sellers", [])
+    if not rows:
+        print("  [sellers] 評価が0件なので作らない")
+        return
+
+    from collections import Counter
+    have = Counter(p["seller"] for p in products
+                   if p.get("seller") and p["seller"] != "uufinds")
+
+    # 同じ Yupoo を指す行は xlsx 側の取り違え。黙って同じページへ飛ばさない。
+    dups = [s for s, c in Counter(r["slug"] for r in rows if r["slug"]).items() if c > 1]
+
+    items, linked = [], 0
+    for i, r in enumerate(rows, 1):
+        n = have.get(r["slug"], 0)
+        links = []
+        if n:
+            linked += 1
+            links.append(f'<a href="/seller/{r["slug"]}/">'
+                         f'PANDORA の取扱 {n:,}点 &rarr;</a>')
+        if r.get("yupoo"):
+            # 他社サイト。評価は PANDORA のものなので nofollow で外に出す。
+            links.append(f'<a class="out" href="{esc(r["yupoo"])}" target="_blank" '
+                         f'rel="nofollow noopener">Yupoo &nearr;</a>')
+        cat = (f'<span class="srk-cat">{esc(r["cat"])}</span>' if r.get("cat") else "")
+        tot = (f'{r["total"]}' if r.get("total") is not None else "—")
+        items.append(f"""<li class="srk-row" data-t="{esc(r.get("type") or "")}">
+  <div class="srk-rank">{i}</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">{esc(r["icon"])} {esc(r["name"])}</span>{cat}</div>
+    <p class="srk-note">{esc(r["note"])}</p>
+    <div class="srk-links">{"".join(links)}</div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">{tot}<small>総合</small></div>
+    <div class="srk-sub">{_srk_meter("品質", r.get("q"))}{_srk_meter("価格", r.get("p"))}</div>
+  </div>
+</li>""")
+
+    present = [t for t in ("apparel", "shoes", "bags")
+               if any(r.get("type") == t for r in rows)]
+    chips = ['<button class="srk-chip" data-t="" aria-pressed="true">すべて</button>']
+    for t in present:
+        chips.append(f'<button class="srk-chip" data-t="{t}" '
+                     f'aria-pressed="false">{SRK_TYPE_JA[t]}</button>')
+
+    desc = (f"PANDORA が品質・価格・総合の3点で評価した仕入れ業者 {len(rows)} 社の順位表。"
+            f"うち {linked} 社は PANDORA のカタログに取扱商品があります。")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    html = f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>優秀セラーリスト — {len(rows)}社の評価 | PANDORA</title>
+<meta name="description" content="{esc(desc[:150])}">
+<link rel="canonical" href="{DOMAIN}/sellers/">
+{FONTS}
+{SELLER_THEME_JS}
+<style>{SHARED_CSS}{SELLERS_RANK_CSS}</style>
+</head>
+<body>
+{NAV_HTML}
+<div class="wrap">
+  <h1>優秀セラーリスト</h1>
+  <p class="sub">{esc(desc)}<br>評価は PANDORA 独自のもので、満点は100です。</p>
+  <div class="srk-filter" id="srk-filter">{"".join(chips)}</div>
+  <ol class="srk-list">{"".join(items)}</ol>
+  <p class="srk-empty" id="srk-none" style="display:none">該当するセラーがありません。</p>
+  <a class="more-link" href="/seller/">在庫のあるセラー一覧へ</a>
+  <a class="more-link" href="/catalog" style="margin-left:8px">全カタログへ</a>
+</div>
+{FOOTER_HTML}
+{SRK_JS}
+</body>
+</html>"""
+    write_html(out_dir / "index.html", html)
+    print(f"  [sellers] 優秀セラーリスト {len(rows)} 社"
+          f"（うち取扱あり {linked} 社／外部リンクのみ {len(rows) - linked} 社）")
+    if dups:
+        print(f"    ▲同じ Yupoo を指す行がある: {', '.join(sorted(dups))}"
+              f" — xlsx の URL を直すまで、別の業者が同じページへ飛ぶ")
 
 # ── 4. ラグジュアリーページ ──────────────────────────────────────────
 def build_luxury_page(products, out_dir):
@@ -2125,6 +2313,10 @@ def build_sitemap(products, out_path: Path, uids=None):
         urls.append(f'  <url><loc>{DOMAIN}/brand/{slugify(brand)}/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>')
     # セラー（屋号。uufinds は出どころなので除く）
     urls.append(f'  <url><loc>{DOMAIN}/seller/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>')
+    # 優秀セラーリスト。評価の JSON を入れたときだけ実在するので、
+    # ページが出来ているかを見てから載せる（無い URL を申告しない）。
+    if (ROOT / "sellers" / "index.html").exists():
+        urls.append(f'  <url><loc>{DOMAIN}/sellers/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>')
     sellers = {p["seller"] for p in products if p.get("seller") and p["seller"] != "uufinds"}
     for s in sorted(sellers):
         urls.append(f'  <url><loc>{DOMAIN}/seller/{slugify(s)}/</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>')
@@ -2565,6 +2757,7 @@ def main():
     build_category_pages(products, ROOT / "category")
     build_brand_pages(products, ROOT / "brand")
     build_seller_pages(products, ROOT / "seller")
+    build_sellers_ranking(products, ROOT / "sellers")
     build_luxury_page(products, ROOT / "luxury")
     build_popular_page(products, ROOT / "popular")
     build_sitemap(products, ROOT / "sitemap.xml", uids=made)

@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>優秀セラーリスト — 100社の評価 | PANDORA</title>
+<meta name="description" content="PANDORA が品質・価格・総合の3点で評価した仕入れ業者 100 社の順位表。うち 34 社は PANDORA のカタログに取扱商品があります。">
+<link rel="canonical" href="https://pandora-doj.pages.dev/sellers/">
+
+<script>
+(function(){
+  var d=document.documentElement;
+  function ap(t){
+    d.dataset.theme=t;
+    var b=document.getElementById('theme-btn');
+    if(b){
+      var k=(t==='dark');
+      b.textContent=k?'\u2600\ufe0f':'\ud83c\udf19';
+      b.title=k?'\u660e\u308b\u3044\u914d\u8272\u306b\u3059\u308b':'\u6697\u3044\u914d\u8272\u306b\u3059\u308b';
+      b.setAttribute('aria-label',b.title);
+      b.setAttribute('aria-pressed',k?'true':'false');
+    }
+  }
+  var t=null;
+  try{t=localStorage.getItem('pdra_theme');}catch(e){}
+  if(t!=='dark'&&t!=='light'){
+    t=(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light';
+  }
+  ap(t);
+  window.toggleTheme=function(){
+    var n=(d.dataset.theme==='dark')?'light':'dark';
+    try{localStorage.setItem('pdra_theme',n);}catch(e){}
+    ap(n);
+  };
+  document.addEventListener('DOMContentLoaded',function(){ap(d.dataset.theme||'light');});
+})();
+</script>
+<style>
+/* 比例拡縮。unit(w)=w<768?clamp(.82,w/390,1.15):min(1,w/1600)
+   PC の分母だけ uufinds の 1920 ではなく 1600。理由は fluid_css.py の SCALE_W */
+:root{--ui-unit:min(1px,100vw/1600)}
+@media(max-width:767.98px){:root{--ui-unit:clamp(.82px,100vw/390,1.15px)}}
+:root{color-scheme:light;--bg:#f6f6f8;--s1:#ffffff;--s2:#f9f9fb;--s3:#f4f4f6;--border:#f4f4f6;--border2:#d8d8e0;--text:#333333;--muted:#666666;--muted2:#4a4a4a;--accent:#4f39d9;--accent2:#3f2cb5;--accent-dark:#4f39d9;--accent-soft:#f0eefc;--qc:#4f39d9;--pill:#e9e9ee;--r:15px;--r2:10px;--on-accent:#ffffff}
+html[data-theme=dark]{color-scheme:dark;--bg:#16161d;--s1:#21212a;--s2:#1d1d24;--s3:#282833;--border:#282833;--border2:#333342;--text:#f7f9f9;--muted:#b3b4b4;--muted2:#d4d5d5;--accent:#8b78ff;--accent2:#a493ff;--accent-dark:#8b78ff;--accent-soft:#221d3d;--qc:#8b78ff;--pill:#2e2e3b;--on-accent:#14102e;--gold:#e3c35a;--gold2:#f0cc5a;--gold-bg:rgba(227,195,90,.10);--gold-border:rgba(227,195,90,.3)}
+
+/* 「詳しい条件」。セラー（37業者の屋号）を既定の視界から外す折りたたみ。
+   godmall / huskyreps は買い手に意味を持たないが、気に入ったセラーで
+   絞る道は残す。#se は DOM に残るので ?seller= も検査も今までどおり動く。 */
+.adv{flex:0 0 auto}
+/* 読み上げ専用。見える位置に出すと貼り付きヘッダーの高さが変わる。 */
+.sr-only{position:absolute;width:calc(1 * var(--ui-unit,1px));height:calc(1 * var(--ui-unit,1px));padding:0;margin:calc(-1 * var(--ui-unit,1px));overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+.adv>summary{list-style:none;cursor:pointer;font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--muted2);padding:calc(5 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border:1px solid var(--border2);border-radius:999px;background:var(--s1);white-space:nowrap}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::after{content:"▾";margin-left:calc(5 * var(--ui-unit,1px))}
+.adv[open]>summary{color:var(--accent);border-color:var(--accent)}
+.adv[open]>summary::after{content:"▴"}
+.adv-body{display:flex;flex-wrap:wrap;align-items:center;gap:calc(9 * var(--ui-unit,1px));padding-top:calc(9 * var(--ui-unit,1px))}
+/* キーボードでの居場所。これが無いと tab で通る209要素が全部無印になる。
+   outline 系は fluid_css.NO_SCALE_PROPS なので拡縮されない。 */
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:calc(3 * var(--ui-unit,1px))}
+
+/* ── スマホの下タブバー ───────────────────────────────────────────
+   2026-12-15 に uufinds のスマホを実機相当（390×844・iPhone の UA・
+   touch 有効）で描画して測った値。uufinds は一覧ページで画面に貼り付く
+   ものが「上のヘッダー64px」と「下のタブバー50px」の2つだけで、
+   絞り込みの類は一切上に置いていない。その形をそのまま採る。
+
+     view.nut-tabbar  position:fixed; height:50px; z-index:888;
+                      justify-content:space-around; background:#fff
+     .nut-tabbar-item flex:1 1 0; height:50px
+       アイコン 20×20 / ラベル font-size:10px / line-height:12px
+     中央だけ 44×44・border-radius:50%・background:#0a5ef7・影つき
+
+   PC では出さない（uufinds も PC には無い）。 */
+.tabbar{display:none}
+.backtop{display:none}
+@media(max-width:767.98px){
+  /* top:auto と border-bottom:0 を明記するのは、生成ページの
+     nav{position:sticky;top:0;border-bottom:1px solid …} が <nav class=tabbar>
+     にも当たるから。top と bottom と height が同時に決まると top が勝ち、
+     下タブが画面の一番上に出てヘッダーを覆っていた（2026-12-15 に実測で発見。
+     catalog.html は nav{} の写しを持たないので、そこだけ正しく見えていた）。 */
+  .tabbar{display:flex;position:fixed;left:0;right:0;top:auto;bottom:0;z-index:888;height:calc(50 * var(--ui-unit,1px));align-items:center;justify-content:space-around;background:var(--s1);border-top:1px solid var(--border);border-bottom:0;box-shadow:0 calc(-1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.05)}
+  .tabbar-item{flex:1 1 0;min-width:0;height:calc(50 * var(--ui-unit,1px));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(2 * var(--ui-unit,1px));color:var(--muted)}
+  .tabbar-item.on{color:var(--accent)}
+  .tabbar-ico{width:calc(20 * var(--ui-unit,1px));height:calc(20 * var(--ui-unit,1px));display:block;flex:0 0 auto}
+  .tabbar-lb{font-size:max(10px,calc(10 * var(--ui-unit,1px)));line-height:calc(12 * var(--ui-unit,1px));white-space:nowrap}
+  /* 中央の丸。uufinds は 44×44 で左右に 15px の余白を取っている。 */
+  .tabbar-fab{flex:0 0 auto;width:calc(44 * var(--ui-unit,1px));height:calc(44 * var(--ui-unit,1px));margin:0 calc(15 * var(--ui-unit,1px));display:flex;align-items:center;justify-content:center;border:1px solid var(--accent);border-radius:50%;background:var(--accent);color:var(--on-accent);box-shadow:0 calc(4 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px)) rgba(0,0,0,.18);cursor:pointer;font:inherit;padding:0}
+  .tabbar-fab svg{width:calc(20 * var(--ui-unit,1px));height:calc(20 * var(--ui-unit,1px));display:block}
+  /* 効いている絞り込みの数。シートを閉じていると中が見えないので、
+     ここに出さないと「なぜ件数が少ないのか」が画面のどこにも無くなる。 */
+  .tabbar-fab{position:relative}
+  .tabbar-fab .fab-badge{position:absolute;top:calc(-2 * var(--ui-unit,1px));right:calc(-2 * var(--ui-unit,1px));min-width:calc(16 * var(--ui-unit,1px));height:calc(16 * var(--ui-unit,1px));display:inline-flex;align-items:center;justify-content:center;padding:0 calc(4 * var(--ui-unit,1px));border-radius:999px;border:1px solid var(--accent);background:var(--s1);color:var(--accent);font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:800;line-height:1}
+  .tabbar-fab .fab-badge:empty{display:none}
+  /* 最後の行がタブバーに隠れないように場所を空ける。
+     body は * より詳しいので *{padding:0} に負けない。 */
+  body{padding-bottom:calc(50 * var(--ui-unit,1px))}
+  /* 右下に浮く「先頭へ」。uufinds の .floating-backtop__item は
+     44×44・角丸10px・background:rgba(0,0,0,.45)・bottom:100px。 */
+  .backtop{display:flex;position:fixed;right:calc(10 * var(--ui-unit,1px));bottom:calc(100 * var(--ui-unit,1px));z-index:887;width:calc(44 * var(--ui-unit,1px));height:calc(44 * var(--ui-unit,1px));align-items:center;justify-content:center;border:0;border-radius:calc(10 * var(--ui-unit,1px));background:rgba(0,0,0,.45);color:#fff;font-size:max(14px,calc(18 * var(--ui-unit,1px)));line-height:1;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;padding:0;font-family:inherit}
+  .backtop.on{opacity:1;pointer-events:auto}
+}
+
+.theme-btn{appearance:none;font:inherit;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:1;cursor:pointer;flex:0 0 auto;padding:calc(6 * var(--ui-unit,1px)) calc(11 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border2);background:var(--s1);color:var(--muted)}.theme-btn:hover{color:var(--accent);border-color:var(--accent)}.theme-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI','Hiragino Sans','Noto Sans JP',sans-serif;font-size:max(14px,calc(16 * var(--ui-unit,1px)));line-height:1.5;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;z-index:200;background:var(--s1);border-bottom:1px solid var(--border);box-shadow:0 calc(1 * var(--ui-unit,1px)) calc(8 * var(--ui-unit,1px)) rgba(0,0,0,.04)}
+.nav-inner{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:0 calc(14 * var(--ui-unit,1px));height:calc(66 * var(--ui-unit,1px));display:flex;align-items:center;gap:calc(10 * var(--ui-unit,1px));overflow-x:auto;scrollbar-width:none}
+/* 横に送れることを見せる（2026-12-13 の UX 監査）。
+   .nav-inner は overflow-x:auto だが scrollbar-width:none でつまみを
+   消してあるので、390px のスマホでは 6本中3本（商品検索・ツール・Oopbuy）と
+   配色の切り替えボタン、計 282px 分が画面の外に居るのに気づけなかった。
+   送れる側だけ端を薄くする。印を付けるのは click-tracker.js。
+   覆い（::after）ではなく mask なのは、中のリンクを押せなくしないため。 */
+.nav-inner.sc-right{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%);mask-image:linear-gradient(to right,#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%)}
+.nav-inner.sc-left{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)));mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)))}
+.nav-inner.sc-left.sc-right{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)),#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 calc(28 * var(--ui-unit,1px)),#000 calc(100% - calc(28 * var(--ui-unit,1px))),transparent 100%)}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-logo{font-weight:700;font-size:max(14px,calc(20 * var(--ui-unit,1px)));letter-spacing:.06em;white-space:nowrap;color:var(--text);flex-shrink:0;margin-right:calc(10 * var(--ui-unit,1px))}
+.nav-logo span{color:var(--accent)}
+.nav-link{flex:0 0 auto;font-size:max(14px,calc(14 * var(--ui-unit,1px)));font-weight:500;color:var(--muted);padding:0 calc(14 * var(--ui-unit,1px));height:calc(45 * var(--ui-unit,1px));display:inline-flex;align-items:center;border-radius:calc(23 * var(--ui-unit,1px));border:1px solid var(--border);background:var(--s1);white-space:nowrap;transition:border-color .15s,color .15s}
+.nav-link:hover{color:var(--accent);border-color:var(--accent)}
+.nav-luxury{color:#8a6a00!important;border-color:rgba(212,175,55,.45)!important}html[data-theme=dark] .nav-luxury{color:var(--gold)!important}
+.nav-luxury:hover{color:#6f5500!important;border-color:rgba(212,175,55,.8)!important}
+.wrap{max-width:calc(1430 * var(--ui-unit,1px));margin:0 auto;padding:calc(24 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px)) calc(60 * var(--ui-unit,1px))}
+footer{text-align:center;padding:calc(24 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));color:var(--muted)}
+footer a{color:var(--accent)}
+@media(max-width:767.98px){
+  /* 高さ70px・左右12px・間10px は uufinds のスマホヘッダーの実測値
+     （QcFindsMobileHeader の .qc-mobile-header）。index.html の .nav-inner と
+     同じ値にしてある。ずれると index 側の .cat-bar が nav の下に潜る。
+     朝に書いた 66px は calc(100vh - 66px) からの推定だった。 */
+  /* 2026-12-15 に測り直した。uufinds の header.site-header-mobile は
+     height:64px / padding:0 16px / align-items:center。70px は 12-08 に
+     読んだ古い版（.qc-mobile-header）の値で、作り直された今は 64px。 */
+  .nav-inner{gap:calc(10 * var(--ui-unit,1px));padding:0 calc(16 * var(--ui-unit,1px));height:calc(64 * var(--ui-unit,1px))}
+  .nav-logo{font-size:max(14px,calc(18 * var(--ui-unit,1px)))}
+  .nav-link{font-size:max(13px,calc(13 * var(--ui-unit,1px)));padding:0 calc(11 * var(--ui-unit,1px));height:calc(40 * var(--ui-unit,1px))}
+  /* 中身の左右も 16px に揃える。uufinds のスマホは本文が一律 16px 内寄せで、
+     #grid（0 16px）だけ直しても生成ページの .grid は .wrap の 14px のままで、
+     カードが 171px になって一覧とズレていた。 */
+  .wrap{padding-left:calc(16 * var(--ui-unit,1px));padding-right:calc(16 * var(--ui-unit,1px))}
+}
+
+h1{font-size:max(14px,calc(28 * var(--ui-unit,1px)));font-weight:800;letter-spacing:-.015em;margin-bottom:calc(6 * var(--ui-unit,1px))}
+.sub{font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);margin-bottom:calc(18 * var(--ui-unit,1px))}
+.more-link{display:inline-block;margin-top:calc(28 * var(--ui-unit,1px));font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;
+  color:var(--accent-dark);border:1px solid var(--border2);padding:calc(8 * var(--ui-unit,1px)) calc(18 * var(--ui-unit,1px));border-radius:calc(23 * var(--ui-unit,1px))}
+
+.srk-filter{display:flex;flex-wrap:wrap;gap:calc(6 * var(--ui-unit,1px));margin:0 0 calc(18 * var(--ui-unit,1px))}
+.srk-chip{font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--text);background:var(--s1);
+  border:1px solid var(--border);border-radius:999px;padding:calc(6 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));cursor:pointer}
+.srk-chip[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);
+  border-color:var(--accent)}
+.srk-list{display:flex;flex-direction:column;gap:calc(10 * var(--ui-unit,1px))}
+.srk-row{display:flex;gap:calc(12 * var(--ui-unit,1px));align-items:flex-start;padding:calc(13 * var(--ui-unit,1px)) calc(14 * var(--ui-unit,1px));
+  background:var(--s1);border:1px solid var(--border);border-radius:calc(12 * var(--ui-unit,1px))}
+.srk-rank{font-size:max(14px,calc(15 * var(--ui-unit,1px)));font-weight:800;color:var(--muted2);min-width:calc(26 * var(--ui-unit,1px));
+  text-align:right;padding-top:calc(3 * var(--ui-unit,1px));font-variant-numeric:tabular-nums}
+.srk-main{flex:1 1 auto;min-width:0}
+.srk-head{display:flex;align-items:baseline;gap:calc(7 * var(--ui-unit,1px));flex-wrap:wrap}
+.srk-name{font-size:max(14px,calc(15 * var(--ui-unit,1px)));font-weight:800;letter-spacing:-.01em;color:var(--text)}
+.srk-cat{font-size:max(11px,calc(11 * var(--ui-unit,1px)));font-weight:700;color:var(--accent-dark);
+  border:1px solid var(--border2);border-radius:999px;padding:calc(2 * var(--ui-unit,1px)) calc(9 * var(--ui-unit,1px))}
+.srk-note{font-size:max(12px,calc(12 * var(--ui-unit,1px)));line-height:1.7;color:var(--muted2);margin:calc(6 * var(--ui-unit,1px)) 0 0}
+.srk-links{display:flex;flex-wrap:wrap;gap:calc(12 * var(--ui-unit,1px));margin-top:calc(8 * var(--ui-unit,1px))}
+.srk-links a{font-size:max(12px,calc(12 * var(--ui-unit,1px)));font-weight:700;color:var(--accent-dark)}
+.srk-links a.out{color:var(--muted2)}
+.srk-score{flex:0 0 auto;min-width:calc(104 * var(--ui-unit,1px))}
+.srk-total{font-size:max(14px,calc(22 * var(--ui-unit,1px)));font-weight:800;letter-spacing:-.02em;text-align:center;
+  color:var(--accent-dark);line-height:1.1;font-variant-numeric:tabular-nums}
+.srk-total small{display:block;font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:700;color:var(--muted2);
+  letter-spacing:.04em;margin-top:calc(1 * var(--ui-unit,1px))}
+.srk-sub{margin-top:calc(8 * var(--ui-unit,1px));display:flex;flex-direction:column;gap:calc(5 * var(--ui-unit,1px))}
+.srk-kv{display:flex;align-items:center;gap:calc(5 * var(--ui-unit,1px));font-size:max(10px,calc(10 * var(--ui-unit,1px)));font-weight:700;
+  color:var(--muted2)}
+.srk-kv b{font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.srk-meter{flex:1 1 auto;height:calc(3 * var(--ui-unit,1px));border-radius:999px;background:var(--border2);
+  overflow:hidden;min-width:calc(44 * var(--ui-unit,1px))}
+.srk-meter i{display:block;height:calc(3 * var(--ui-unit,1px));border-radius:999px;background:var(--accent)}
+.srk-empty{font-size:max(13px,calc(13 * var(--ui-unit,1px)));color:var(--muted2);padding:calc(18 * var(--ui-unit,1px)) calc(2 * var(--ui-unit,1px))}
+@media(max-width:767.98px){
+  .srk-row{padding:calc(11 * var(--ui-unit,1px)) calc(12 * var(--ui-unit,1px));gap:calc(9 * var(--ui-unit,1px))}
+  .srk-rank{min-width:calc(20 * var(--ui-unit,1px));font-size:max(13px,calc(13 * var(--ui-unit,1px)))}
+  .srk-score{min-width:calc(84 * var(--ui-unit,1px))}
+  .srk-total{font-size:max(14px,calc(19 * var(--ui-unit,1px)))}
+  .srk-note{font-size:max(11px,calc(11 * var(--ui-unit,1px)));line-height:1.65}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href="/">PANDORA<span>REPS</span></a>
+    <a class="nav-link" href="/catalog">全商品</a>
+    <a class="nav-link" href="/popular/">人気</a>
+    <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
+    <a class="nav-link" href="/search">商品検索</a>
+    <a class="nav-link" href="/tools">ツール</a>
+    <a class="nav-link" href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy</a>
+    <button class="theme-btn" id="theme-btn" type="button" onclick="toggleTheme()" aria-label="配色を切り替える">🌙</button>
+  </div>
+</nav>
+<div class="wrap">
+  <h1>優秀セラーリスト</h1>
+  <p class="sub">PANDORA が品質・価格・総合の3点で評価した仕入れ業者 100 社の順位表。うち 34 社は PANDORA のカタログに取扱商品があります。<br>評価は PANDORA 独自のもので、満点は100です。</p>
+  <div class="srk-filter" id="srk-filter"><button class="srk-chip" data-t="" aria-pressed="true">すべて</button><button class="srk-chip" data-t="apparel" aria-pressed="false">アパレル</button><button class="srk-chip" data-t="shoes" aria-pressed="false">スニーカー</button><button class="srk-chip" data-t="bags" aria-pressed="false">バッグ・小物</button></div>
+  <ol class="srk-list"><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">1</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Tigerrep</span><span class="srk-cat">Supureme</span></div>
+    <p class="srk-note">特に信頼している販売者であり、Discordサーバーを通じたサポート体制も充実している。さらに、自社工場を保有している数少ない販売者の一つである。</p>
+    <div class="srk-links"><a href="/seller/tiger-official/">PANDORA の取扱 328点 &rarr;</a><a class="out" href="https://tiger-official.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">97<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>99</b><span class="srk-meter"><i style="width:99%"></i></span></div><div class="srk-kv">価格 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">2</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 Reps Master</span><span class="srk-cat">スニーカー</span></div>
+    <p class="srk-note">現在最高の靴販売者であり、専門家である。大規模なカタログ、最良のバッチに対する最安値、そして充実したサポート体制を兼ね備えている。</p>
+    <div class="srk-links"><a href="/seller/repsmaster/">PANDORA の取扱 1,827点 &rarr;</a><a class="out" href="https://repsmaster.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">95<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>96</b><span class="srk-meter"><i style="width:96%"></i></span></div><div class="srk-kv">価格 <b>95</b><span class="srk-meter"><i style="width:95%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">3</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Yishan</span><span class="srk-cat">Essentials</span></div>
+    <p class="srk-note">Essentials製品において、圧倒的な価格、品質を保証している。自社工場を保有し、自身のオンラインストアを展開している。</p>
+    <div class="srk-links"><a href="/seller/yishan-ess/">PANDORA の取扱 110点 &rarr;</a><a class="out" href="https://yishan-ess.x.yupoo.com/categories" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">95<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>94</b><span class="srk-meter"><i style="width:94%"></i></span></div><div class="srk-kv">価格 <b>97</b><span class="srk-meter"><i style="width:97%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">4</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Thunder</span><span class="srk-cat">デザイナー</span></div>
+    <p class="srk-note">デザイナーズブランド,高級品を多数取り扱う優良出品者であり、商品の品質は高水準である。</p>
+    <div class="srk-links"><a href="/seller/thethunder/">PANDORA の取扱 220点 &rarr;</a><a class="out" href="https://thethunder.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">94<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>97</b><span class="srk-meter"><i style="width:97%"></i></span></div><div class="srk-kv">価格 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">5</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 simple2899</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">優良店舗であり、他店では見られない希少な商品を多数取り扱っている。Stone Island の品揃えも充実している。</p>
+    <div class="srk-links"><a class="out" href="https://simple2899.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">94<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>96</b><span class="srk-meter"><i style="width:96%"></i></span></div><div class="srk-kv">価格 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">6</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Charlesking77</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">取扱カタログは非常に大規模であり、Huskyを上回る品揃えを誇る。</p>
+    <div class="srk-links"><a href="/seller/charlesking77/">PANDORA の取扱 598点 &rarr;</a><a class="out" href="https://charlesking77.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">94<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>94</b><span class="srk-meter"><i style="width:94%"></i></span></div><div class="srk-kv">価格 <b>91</b><span class="srk-meter"><i style="width:91%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">7</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 Pandavaultt</span><span class="srk-cat">スニーカー</span></div>
+    <p class="srk-note">優秀な靴販売者であり、専門家である。大規模なカタログ、そして充実したサポート体制を兼ね備えている。</p>
+    <div class="srk-links"><a href="/seller/tophotfashion/">PANDORA の取扱 315点 &rarr;</a><a class="out" href="https://tophotfashion.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">93<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>95</b><span class="srk-meter"><i style="width:95%"></i></span></div><div class="srk-kv">価格 <b>94</b><span class="srk-meter"><i style="width:94%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">8</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Pikachu- shop</span><span class="srk-cat">SP5der＆ HELLSTAR</span></div>
+    <p class="srk-note">最高品質[1:1]のSP5der,HELLSTARで人気がある。NFCタグ付きのHELLSTARを取り扱っている唯一のセラーである。</p>
+    <div class="srk-links"><a href="/seller/pikachushop/">PANDORA の取扱 411点 &rarr;</a><a class="out" href="https://pikachushop.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">93<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>95</b><span class="srk-meter"><i style="width:95%"></i></span></div><div class="srk-kv">価格 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">9</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 Repsun</span><span class="srk-cat">スニーカー</span></div>
+    <p class="srk-note">全バッチを取り扱っており、利用可能なバッチの一覧が明確に整理されている。ただし、一部YupooにWeidianリンクが掲載されていない点は課題として挙げられる</p>
+    <div class="srk-links"><a class="out" href="https://repsunofficial.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">93<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>95</b><span class="srk-meter"><i style="width:95%"></i></span></div><div class="srk-kv">価格 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">10</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 TMF</span><span class="srk-cat">スニーカー</span></div>
+    <p class="srk-note">TMFはレプリカ（コピー品）コミュニティの中で評判の良い販売者の一人です。さまざまなモデルに対して、最高品質クラスのものから低価格帯のものまで、多くの異なるバッチを取り扱っている。</p>
+    <div class="srk-links"><a class="out" href="https://repsunofficial.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">93<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>95</b><span class="srk-meter"><i style="width:95%"></i></span></div><div class="srk-kv">価格 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">11</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Huskyreps</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">Huskyは伝説的な知名度を持つ販売者であり、膨大なカタログの充実度とTNFジャケットの品揃えで広く知られている。ただし、一部情報の掲載が不十分である点は課題として挙げられる。</p>
+    <div class="srk-links"><a href="/seller/huskyreps/">PANDORA の取扱 1,813点 &rarr;</a><a class="out" href="https://huskyreps.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">93<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>94</b><span class="srk-meter"><i style="width:94%"></i></span></div><div class="srk-kv">価格 <b>89</b><span class="srk-meter"><i style="width:89%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">12</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Topfashion</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">取扱カタログは非常に大規模であり、優れた商品を多数揃えている。特にChrome Heartsのウェアにおいては最高水準の品揃えを誇る。</p>
+    <div class="srk-links"><a href="/seller/tophotfashion/">PANDORA の取扱 315点 &rarr;</a><a class="out" href="https://tophotfashion.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">93<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>94</b><span class="srk-meter"><i style="width:94%"></i></span></div><div class="srk-kv">価格 <b>89</b><span class="srk-meter"><i style="width:89%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">13</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 CND ISALAND （Baymax）</span><span class="srk-cat">靴下 バラクラバ</span></div>
+    <p class="srk-note">豊富なコレクションと高品質かつ手頃な価格帯の商品により、靴下・下着カテゴリーにおいてNo.1販売者としての地位を確立している</p>
+    <div class="srk-links"><a href="/seller/baymaxsocks/">PANDORA の取扱 1,336点 &rarr;</a><a class="out" href="https://baymaxsocks.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">93<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>93</b><span class="srk-meter"><i style="width:93%"></i></span></div><div class="srk-kv">価格 <b>91</b><span class="srk-meter"><i style="width:91%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">14</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 AngelKing47</span><span class="srk-cat">Denim Tears</span></div>
+    <p class="srk-note">Angelking47は最高品質[1:1]のDenimTearsで最も有名なセラーでよく知られている。自社工場を所有しており、材質タグ、パフプリントともに完璧である。</p>
+    <div class="srk-links"><a href="/seller/angelking47/">PANDORA の取扱 84点 &rarr;</a><a class="out" href="https://angelking47.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">92<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>95</b><span class="srk-meter"><i style="width:95%"></i></span></div><div class="srk-kv">価格 <b>91</b><span class="srk-meter"><i style="width:91%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">15</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Firerep</span><span class="srk-cat">ストリート ウェアー</span></div>
+    <p class="srk-note">Firerepの取扱カタログは大規模ではないものの、コミュニティの意見を積極的に取り入れ、顧客の要望に応じた商品展開を行っている点が高く評価されている。</p>
+    <div class="srk-links"><a href="/seller/firerep/">PANDORA の取扱 53点 &rarr;</a><a class="out" href="https://firerep.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">92<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>95</b><span class="srk-meter"><i style="width:95%"></i></span></div><div class="srk-kv">価格 <b>91</b><span class="srk-meter"><i style="width:91%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">16</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Hotdog- official</span><span class="srk-cat">Broken Planet</span></div>
+    <p class="srk-note">Hotdogは信頼性の高い販売者であり、Broken PlanetのTee-ShirtおよびHoodieを手頃な価格で提供している点において高い評価を得ている。</p>
+    <div class="srk-links"><a href="/seller/hotdog-official/">PANDORA の取扱 181点 &rarr;</a><a class="out" href="https://hotdog-official.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">92<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>95</b><span class="srk-meter"><i style="width:95%"></i></span></div><div class="srk-kv">価格 <b>91</b><span class="srk-meter"><i style="width:91%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">17</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Ezfashion</span><span class="srk-cat">ジャージ</span></div>
+    <p class="srk-note">Ezfashionはジャージ販売において最高水準の評価を得ている。3Aジャージも高評価を受けているが、品質面および発送対応における課題が複数指摘されている。</p>
+    <div class="srk-links"><a class="out" href="https://ezfashion.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">92<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>93</b><span class="srk-meter"><i style="width:93%"></i></span></div><div class="srk-kv">価格 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">18</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Elephant -Factory</span><span class="srk-cat">Syna World</span></div>
+    <p class="srk-note">Elephantは1:1最高品質のSynaworldにおいて最も信頼されたセラーである。正規品との比較画像も掲載している。</p>
+    <div class="srk-links"><a href="/seller/elephant-factory/">PANDORA の取扱 221点 &rarr;</a><a class="out" href="https://elephant-factory.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">91<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>94</b><span class="srk-meter"><i style="width:94%"></i></span></div><div class="srk-kv">価格 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">19</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Topacney</span><span class="srk-cat">ANCE STUDIO</span></div>
+    <p class="srk-note">ACNE STUDIOSは最高評価の販売者であり、一時期活動を休止している。</p>
+    <div class="srk-links"><a class="out" href="https://topacney.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">91<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>94</b><span class="srk-meter"><i style="width:94%"></i></span></div><div class="srk-kv">価格 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">20</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 QCXC</span><span class="srk-cat">スニーカー</span></div>
+    <p class="srk-note">QCXCは、あらゆる種類の靴およびバッチを取り揃えた優良店舗である。</p>
+    <div class="srk-links"><a class="out" href="http://qcxcaj1.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">91<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>92</b><span class="srk-meter"><i style="width:92%"></i></span></div><div class="srk-kv">価格 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">21</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 ChangHong</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">本販売者は市場において最高のコストパフォーマンスを誇る販売者であり、全商品が価格に対して高い品質水準を維持している。</p>
+    <div class="srk-links"><a class="out" href="https://meizhouguoji.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">91<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>91</b><span class="srk-meter"><i style="width:91%"></i></span></div><div class="srk-kv">価格 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">22</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Dragonrep</span><span class="srk-cat">Supureme</span></div>
+    <p class="srk-note">Dragonの衣類は高い評価を得ており、豊富なバリエーションと膨大なカタログを誇り、全商品において優れた品質水準を維持している。</p>
+    <div class="srk-links"><a href="/seller/noghost/">PANDORA の取扱 72点 &rarr;</a><a class="out" href="https://noghost.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">91<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>91</b><span class="srk-meter"><i style="width:91%"></i></span></div><div class="srk-kv">価格 <b>86</b><span class="srk-meter"><i style="width:86%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">23</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Beverly Luxery</span><span class="srk-cat">Arc'teryx</span></div>
+    <p class="srk-note">Arc'teryx製品において特に高い評価を受けている販売者であるが、価格帯は比較的高めである。</p>
+    <div class="srk-links"><a href="/seller/beverly-luxury/">PANDORA の取扱 385点 &rarr;</a><a class="out" href="https://beverly-luxury.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">90<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>95</b><span class="srk-meter"><i style="width:95%"></i></span></div><div class="srk-kv">価格 <b>70</b><span class="srk-meter"><i style="width:70%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">24</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 The Wave</span><span class="srk-cat">バリエーション</span></div>
+    <p class="srk-note">ホームウェアから衣料品に至るまで非常に幅広い商品を取り扱っており、特に帽子類において高い評価を受けている。</p>
+    <div class="srk-links"><a class="out" href="https://wavefashion.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">90<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>95</b><span class="srk-meter"><i style="width:95%"></i></span></div><div class="srk-kv">価格 <b>80</b><span class="srk-meter"><i style="width:80%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">25</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 mvt-shopo1</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">MVTは、Vetements製品において特に高い評価を受けている販売者であり、またTopacneyの撤退後は、Acne Studios製品においても最も有力な販売者の一つ。</p>
+    <div class="srk-links"><a href="/seller/mvt-shop01/">PANDORA の取扱 62点 &rarr;</a><a class="out" href="https://mvt-shop01.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">90<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>94</b><span class="srk-meter"><i style="width:94%"></i></span></div><div class="srk-kv">価格 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">26</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 CPReps</span><span class="srk-cat">CPカンパニー</span></div>
+    <p class="srk-note">CP Company製品において高い評価を受けている販売者であり、さらにParajumpersを取り扱う唯一の存在としても知られている。</p>
+    <div class="srk-links"><a href="/seller/cprepscn/">PANDORA の取扱 33点 &rarr;</a><a class="out" href="https://cprepscn.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">90<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>93</b><span class="srk-meter"><i style="width:93%"></i></span></div><div class="srk-kv">価格 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="bags">
+  <div class="srk-rank">27</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👜 God Mall</span><span class="srk-cat">ハイブランド</span></div>
+    <p class="srk-note">女性向けバッグやアクセサリーを中心に取り扱う販売者の中でも特に高い評価を受けており、非常に豊富な商品ラインナップを有する。</p>
+    <div class="srk-links"><a href="/seller/godmall/">PANDORA の取扱 5,297点 &rarr;</a><a class="out" href="https://godmall.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">90<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>92</b><span class="srk-meter"><i style="width:92%"></i></span></div><div class="srk-kv">価格 <b>83</b><span class="srk-meter"><i style="width:83%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">28</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 RepsKing</span><span class="srk-cat">Moncler</span></div>
+    <p class="srk-note">最高のMonclreのセラー。ただし、値段を除いては。</p>
+    <div class="srk-links"><a href="/seller/repsking/">PANDORA の取扱 57点 &rarr;</a><a class="out" href="https://repsking.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">90<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>91</b><span class="srk-meter"><i style="width:91%"></i></span></div><div class="srk-kv">価格 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">29</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 French Fish</span><span class="srk-cat">Lacoste</span></div>
+    <p class="srk-note">Lacosteのレプリカ製品において高い評価を受けており、再現が難しいとされるロゴの品質にも定評がある。また、Discordサーバーを運営するなど、情報共有やサポート体制も整っている</p>
+    <div class="srk-links"><a href="/seller/kdi220/">PANDORA の取扱 164点 &rarr;</a><a class="out" href="https://kdi220.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">90<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div><div class="srk-kv">価格 <b>89</b><span class="srk-meter"><i style="width:89%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">30</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 OGwave</span><span class="srk-cat">帽子</span></div>
+    <p class="srk-note">キャップやバラクラバを中心に幅広い商品を取り扱う販売者であり、価格帯は非常に良心的でありながら、品質も一定の水準を維持している。</p>
+    <div class="srk-links"><a href="/seller/ogwave/">PANDORA の取扱 106点 &rarr;</a><a class="out" href="https://ogwave.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">90<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div><div class="srk-kv">価格 <b>91</b><span class="srk-meter"><i style="width:91%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">31</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 UNIONKINGDOM</span><span class="srk-cat">ブランク</span></div>
+    <p class="srk-note">無地衣料を専門とする販売者の中でも、特に評価の高い存在である。非常に快適な着心地を提供している。</p>
+    <div class="srk-links"><a class="out" href="https://unionkingdom.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">90<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div><div class="srk-kv">価格 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">32</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Logan</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">ストリートウェアを中心に豊富な商品ラインナップを有する販売者であり、価格に対して一定の品質を備えていると評価されている。一方で、品質にばらつきがあるとの指摘も見られる。</p>
+    <div class="srk-links"><a href="/seller/loganhere/">PANDORA の取扱 388点 &rarr;</a><a class="out" href="https://loganhere.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">89<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>89</b><span class="srk-meter"><i style="width:89%"></i></span></div><div class="srk-kv">価格 <b>89</b><span class="srk-meter"><i style="width:89%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">33</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Chaorenqi haodian</span><span class="srk-cat">カナダグース</span></div>
+    <p class="srk-note">Canada Goose製品において特に高い評価を受けている販売者である。一方で、Yupoo上では商品リンクが適切に紐付けられていない点が課題として挙げられる</p>
+    <div class="srk-links"><a href="/seller/chaorenqihaodian/">PANDORA の取扱 2点 &rarr;</a><a class="out" href="https://chaorenqihaodian.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">88<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>97</b><span class="srk-meter"><i style="width:97%"></i></span></div><div class="srk-kv">価格 <b>70</b><span class="srk-meter"><i style="width:70%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">34</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 Ice Cream</span><span class="srk-cat">高級シューズ</span></div>
+    <p class="srk-note">高級靴を取り扱う販売者の中でも評価が高く、B30モデルにおいても品質に優れているとされる。一方で、価格帯はやや高めであるがそれに見合った品質を備えている。</p>
+    <div class="srk-links"><a class="out" href="http://1932084671.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">88<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>93</b><span class="srk-meter"><i style="width:93%"></i></span></div><div class="srk-kv">価格 <b>81</b><span class="srk-meter"><i style="width:81%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">35</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 YRX</span><span class="srk-cat">Moncler</span></div>
+    <p class="srk-note">Monclerの現状最高のセラー。高品質な素材を使用しているため、価格は高め。リアルフェザーを使用している。</p>
+    <div class="srk-links"><a href="/seller/yrxvip/">PANDORA の取扱 38点 &rarr;</a><a class="out" href="https://yrxvip.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">88<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div><div class="srk-kv">価格 <b>84</b><span class="srk-meter"><i style="width:84%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">36</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 singor</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">Singorは主にEssentials製品で知られる販売者であり、豊富な商品ラインナップを有している。</p>
+    <div class="srk-links"><a href="/seller/steven-1989/">PANDORA の取扱 116点 &rarr;</a><a class="out" href="https://steven-1989.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">88<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div><div class="srk-kv">価格 <b>83</b><span class="srk-meter"><i style="width:83%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">37</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Dragon Made</span><span class="srk-cat">デザイナー</span></div>
+    <p class="srk-note">品質と価格のバランスに優れた販売者であり、全体として高い評価を受けている。</p>
+    <div class="srk-links"><a class="out" href="https://deanmade.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">88<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div><div class="srk-kv">価格 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">38</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Reobrothers</span><span class="srk-cat">NIKEテック</span></div>
+    <p class="srk-note">NikeのTechフーディーにおいて品質が高く評価されており、他ブランド製品においても全体的に安定した水準を有している。</p>
+    <div class="srk-links"><a class="out" href="http://repbros.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">88<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>87</b><span class="srk-meter"><i style="width:87%"></i></span></div><div class="srk-kv">価格 <b>87</b><span class="srk-meter"><i style="width:87%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">39</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Chaosmade</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">Chaosは非常に大規模な商品ラインナップを有する販売者であり、他には見られない独自性のある商品も取り扱っている。</p>
+    <div class="srk-links"><a class="out" href="https://chaosmade.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">88<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div><div class="srk-kv">価格 <b>96</b><span class="srk-meter"><i style="width:96%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">40</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 GOAT-official</span><span class="srk-cat">Trapstar</span></div>
+    <p class="srk-note">GOATは広く知られている販売者であり、価格に対して一定の品質を備えた商品を提供している。また、割引が多く、価格面での魅力も大きいとされている。</p>
+    <div class="srk-links"><a href="/seller/goat-official/">PANDORA の取扱 190点 &rarr;</a><a class="out" href="https://goat-official.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">88<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div><div class="srk-kv">価格 <b>91</b><span class="srk-meter"><i style="width:91%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">41</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 SWAGGYMADE</span><span class="srk-cat">バレンシアガ</span></div>
+    <p class="srk-note">デザイン性に優れた商品を取り扱っており、Swagによって製造された品質の高い製品が特徴である。</p>
+    <div class="srk-links"><a class="out" href="https://swaggymade.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">87<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>93</b><span class="srk-meter"><i style="width:93%"></i></span></div><div class="srk-kv">価格 <b>72</b><span class="srk-meter"><i style="width:72%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">42</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 3Madman</span><span class="srk-cat">ストリート ウェアー</span></div>
+    <p class="srk-note">3MadManはコミュニティ内で広く知られている販売者であるが、近年はDiscordスタッフの対応に関する批判や、Tigerとの対立が指摘されている。また、商品の品質にはばらつきがあるとの評価も見られる。</p>
+    <div class="srk-links"><a href="/seller/3madman/">PANDORA の取扱 153点 &rarr;</a><a class="out" href="https://3madman.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">87<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div><div class="srk-kv">価格 <b>87</b><span class="srk-meter"><i style="width:87%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">43</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Supermall</span><span class="srk-cat">安価商品</span></div>
+    <p class="srk-note">新規の販売者であり、主にEssentials製品を中心に取り扱っている。価格面での優位性を有している。現在Yupooは凍結中</p>
+    <div class="srk-links"><a class="out" href="https://supermall811.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">87<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>83</b><span class="srk-meter"><i style="width:83%"></i></span></div><div class="srk-kv">価格 <b>93</b><span class="srk-meter"><i style="width:93%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">44</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 XiaoSan Studio</span><span class="srk-cat">STONE ISLAND</span></div>
+    <p class="srk-note">Stone Island製品において最も高い評価を受けている販売者であるが、完全な再現度（1:1）には至っていないとされる。一方で、現時点ではこれを上回る品質や商品数を有する販売者は少ないとされている。</p>
+    <div class="srk-links"><a class="out" href="https://vx798134596.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">86<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div><div class="srk-kv">価格 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">45</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 ninemile</span><span class="srk-cat">スニーカー</span></div>
+    <p class="srk-note">靴の購入先として一定の選択肢となり得るが、他により優れた販売者も多く存在する。好きなセラーを選択するがいい。</p>
+    <div class="srk-links"><a class="out" href="https://ninemile.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">86<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div><div class="srk-kv">価格 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">46</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Hunter</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">独自性の高いストリートウェアを取り扱う販売者であり、非常に豊富な商品ラインナップを有している。また、連絡手段としてWhatsAppおよびWeChatに対応している。</p>
+    <div class="srk-links"><a class="out" href="https://hunter0824.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">86<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>87</b><span class="srk-meter"><i style="width:87%"></i></span></div><div class="srk-kv">価格 <b>86</b><span class="srk-meter"><i style="width:86%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">47</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Rocket-Reps</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">非常に豊富な商品ラインナップを有しており、独自性の高い商品も取り扱っている。また、価格は比較的手頃であり、連絡手段としてWhatsAppを利用している。</p>
+    <div class="srk-links"><a class="out" href="https://rockets-reps.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">86<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>86</b><span class="srk-meter"><i style="width:86%"></i></span></div><div class="srk-kv">価格 <b>86</b><span class="srk-meter"><i style="width:86%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">48</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 666factory</span><span class="srk-cat">デザイナー</span></div>
+    <p class="srk-note">品質にはばらつきが見られる販売者であり、Thunderと類似した傾向を持つが、総合的な評価においてはやや劣るとされている。</p>
+    <div class="srk-links"><a class="out" href="https://666factory.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">85<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div><div class="srk-kv">価格 <b>80</b><span class="srk-meter"><i style="width:80%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">49</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Survival-Cloth</span><span class="srk-cat">Essentials</span></div>
+    <p class="srk-note">Essentials製品について、StockXの鑑定基準を通過し得るほどの品質であると自己主張している販売者である。だが、価格は高め。</p>
+    <div class="srk-links"><a class="out" href="https://survival-cloth.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">85<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div><div class="srk-kv">価格 <b>80</b><span class="srk-meter"><i style="width:80%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">50</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Artiemaster</span><span class="srk-cat">ブランク</span></div>
+    <p class="srk-note">無地衣料を取り扱う販売者の中でも、特に高い評価を受けている。</p>
+    <div class="srk-links"><a class="out" href="https://artiemaster.x.yupoo.com/categories/3129491" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">85<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>87</b><span class="srk-meter"><i style="width:87%"></i></span></div><div class="srk-kv">価格 <b>84</b><span class="srk-meter"><i style="width:84%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">51</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 8billion</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">非常に大規模な商品ラインナップを有する販売者であり、すべての商品に購入用リンクが整備されている。また、無地衣料の取り扱いにおいても優れた評価を受けている。</p>
+    <div class="srk-links"><a class="out" href="https://aa800000000000.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">85<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div><div class="srk-kv">価格 <b>78</b><span class="srk-meter"><i style="width:78%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">52</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Jsonreps</span><span class="srk-cat">Off-White</span></div>
+    <p class="srk-note">Off-White製品において特に高い評価を受けている販売者であり、その他の商品も取り扱っている。また、連絡手段はWeChatのみに限定されている。</p>
+    <div class="srk-links"><a href="/seller/lanbo325/">PANDORA の取扱 49点 &rarr;</a><a class="out" href="https://lanbo325.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">85<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div><div class="srk-kv">価格 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">53</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Black Mask</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">豊富な商品数を有する販売者であるが、品質にばらつきが見られるため、購入に際しては事前の品質確認（QC）が重要である。</p>
+    <div class="srk-links"><a class="out" href="https://windvane168.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">85<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>81</b><span class="srk-meter"><i style="width:81%"></i></span></div><div class="srk-kv">価格 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">54</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Rainbowreps</span><span class="srk-cat">バリエーション</span></div>
+    <p class="srk-note">Rainbowは豊富な商品数と多様なバリエーションを有する販売者である。</p>
+    <div class="srk-links"><a class="out" href="https://rainbowreps.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">85<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>80</b><span class="srk-meter"><i style="width:80%"></i></span></div><div class="srk-kv">価格 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">55</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Poshrep</span><span class="srk-cat">デザイナー</span></div>
+    <p class="srk-note">デザイナー商品を中心に非常に豊富な商品ラインナップを有する販売者であり、衣料品・靴・帽子など幅広い分野を網羅している。一方で、価格帯はやや高めに設定されている。</p>
+    <div class="srk-links"><a class="out" href="https://poshrep.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">84<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>93</b><span class="srk-meter"><i style="width:93%"></i></span></div><div class="srk-kv">価格 <b>62</b><span class="srk-meter"><i style="width:62%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="bags">
+  <div class="srk-rank">56</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👜 Jade</span><span class="srk-cat">ハイブランド シューズ</span></div>
+    <p class="srk-note">Hermèsをはじめとする高級ブランドの靴において一定の評価を受けている販売者であるが、バッチ名の明示がなく、価格帯はやや高めである。</p>
+    <div class="srk-links"><a class="out" href="https://hongxing001.x.yupoo.com/categories/4798260" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">84<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div><div class="srk-kv">価格 <b>82</b><span class="srk-meter"><i style="width:82%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">57</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 PP'sClothing World</span><span class="srk-cat">ユニークアイテム</span></div>
+    <p class="srk-note">独自性の高い高品質な商品を取り扱う販売者であり、Martinと同様に、余剰在庫品を割引価格で提供している点が特徴である。</p>
+    <div class="srk-links"><a class="out" href="https://patternerpp.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">84<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div><div class="srk-kv">価格 <b>75</b><span class="srk-meter"><i style="width:75%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">58</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Lion-reps</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">非常に豊富な商品ラインナップを有する販売者であり、独自性のある商品も取り扱っている。価格帯は中程度に設定されている。</p>
+    <div class="srk-links"><a class="out" href="https://lion-reps.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">84<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>87</b><span class="srk-meter"><i style="width:87%"></i></span></div><div class="srk-kv">価格 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">59</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 A8yiooo</span><span class="srk-cat">バリエーション</span></div>
+    <p class="srk-note">デザイナー衣料やアクセサリー、スーツに至るまで幅広い商品を取り扱う販売者であり、非常に豊富な商品ラインナップを有している。価格は比較的抑えられており、品質面でも安定した評価を受けている。</p>
+    <div class="srk-links"><a class="out" href="https://a8yi000.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">84<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div><div class="srk-kv">価格 <b>77</b><span class="srk-meter"><i style="width:77%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">60</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Taurus-reps</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">独自性のある商品ラインナップを有する販売者であり、価格帯は中程度、品質は一定水準と評価されている。また、不定期にセールが実施されており、連絡手段としてWhatsAppが利用されている。</p>
+    <div class="srk-links"><a class="out" href="https://deateath.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">84<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div><div class="srk-kv">価格 <b>78</b><span class="srk-meter"><i style="width:78%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="bags">
+  <div class="srk-rank">61</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👜 Scarlet-Luxury</span><span class="srk-cat">ハイブランド</span></div>
+    <p class="srk-note">品質の高さが評価されている一方で価格は高めであり、女性向け商品の分野では最大規模の販売者として知られている。</p>
+    <div class="srk-links"><a class="out" href="https://scarlettluxury.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">83<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>95</b><span class="srk-meter"><i style="width:95%"></i></span></div><div class="srk-kv">価格 <b>67</b><span class="srk-meter"><i style="width:67%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="bags">
+  <div class="srk-rank">62</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👜 mrcanvas</span><span class="srk-cat">ハイブランド</span></div>
+    <p class="srk-note">女性向けバッグにおいて高品質な商品を提供する販売者であり、Scarlettと比較して価格面で優位性を有している。また、独自性のある商品も取り扱っている。</p>
+    <div class="srk-links"><a class="out" href="https://mrcanvas.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">83<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>94</b><span class="srk-meter"><i style="width:94%"></i></span></div><div class="srk-kv">価格 <b>70</b><span class="srk-meter"><i style="width:70%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">63</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 Koala</span><span class="srk-cat">高級シューズ</span></div>
+    <p class="srk-note">Koalaは高級靴において高品質で知られる販売者であり、Diorをはじめとする各種ブランドの洗練された商品ラインナップを有している。一方で、価格帯はやや高めである。</p>
+    <div class="srk-links"><a href="/seller/2335499519/">PANDORA の取扱 591点 &rarr;</a><a class="out" href="https://2335499519.x.yupoo.com/albums/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">83<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>93</b><span class="srk-meter"><i style="width:93%"></i></span></div><div class="srk-kv">価格 <b>73</b><span class="srk-meter"><i style="width:73%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">64</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 agentluxe</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">女性向けバッグにおいて高品質な商品を提供する販売者であり、Scarlettと比較して価格面で優位性を有している。</p>
+    <div class="srk-links"><a class="out" href="https://agentluxe.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">83<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>93</b><span class="srk-meter"><i style="width:93%"></i></span></div><div class="srk-kv">価格 <b>70</b><span class="srk-meter"><i style="width:70%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">65</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 TMF</span><span class="srk-cat">高品質シューズ</span></div>
+    <p class="srk-note">TMFは高品質なバッチから低価格帯のバッチまで幅広く取り揃えており、多様なニーズに対応できる販売者である。一方で、一部の商品において購入リンクが整備されていない点が課題として挙げられる。</p>
+    <div class="srk-links"><a href="/seller/tmf001/">PANDORA の取扱 17点 &rarr;</a><a class="out" href="https://tmf001.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">83<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>90</b><span class="srk-meter"><i style="width:90%"></i></span></div><div class="srk-kv">価格 <b>86</b><span class="srk-meter"><i style="width:86%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">66</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Eaglerep</span><span class="srk-cat">安価商品</span></div>
+    <p class="srk-note">低価格帯の商品を中心とした商品ラインナップを有する販売者であり、不定期に魅力的なセールが実施されている。</p>
+    <div class="srk-links"><a class="out" href="https://dragonrep333.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">83<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>77</b><span class="srk-meter"><i style="width:77%"></i></span></div><div class="srk-kv">価格 <b>97</b><span class="srk-meter"><i style="width:97%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="bags">
+  <div class="srk-rank">67</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👜 Survival  Source</span><span class="srk-cat">ジュエリー</span></div>
+    <p class="srk-note">実際の銀素材、モアッサナイトを用いた商品も取り扱う技術の高い販売者である。それゆえに、銀価格の高騰が起こると、生産を一時的に停止することがある。</p>
+    <div class="srk-links"><a class="out" href="https://survivalsource.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">82<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>93</b><span class="srk-meter"><i style="width:93%"></i></span></div><div class="srk-kv">価格 <b>69</b><span class="srk-meter"><i style="width:69%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="bags">
+  <div class="srk-rank">68</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👜 topk8</span><span class="srk-cat">ベルト</span></div>
+    <p class="srk-note">ベルトで優秀なセラー。高品質だが、価格は高めである。</p>
+    <div class="srk-links"><a class="out" href="https://topk8.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">82<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>89</b><span class="srk-meter"><i style="width:89%"></i></span></div><div class="srk-kv">価格 <b>69</b><span class="srk-meter"><i style="width:69%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">69</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 1to1</span><span class="srk-cat">デザイナー</span></div>
+    <p class="srk-note">Burberry、Balenciaga、Louis Vuittonなどのブランド製品で知られる販売者であるが、価格帯は非常に高めに設定されている。</p>
+    <div class="srk-links"><a class="out" href="https://1to1.x.yupoo.com/categories/3984024" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">82<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div><div class="srk-kv">価格 <b>70</b><span class="srk-meter"><i style="width:70%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">70</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Mook offcical</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">Mookはファッション全般において幅広い商品ラインナップを有する販売者であり、独自性のある商品も取り扱っている。一方で、価格帯はやや高めに設定されている。</p>
+    <div class="srk-links"><a class="out" href="https://mook-official.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">82<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>84</b><span class="srk-meter"><i style="width:84%"></i></span></div><div class="srk-kv">価格 <b>80</b><span class="srk-meter"><i style="width:80%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">71</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Dream Remake</span><span class="srk-cat">Arc'teryx</span></div>
+    <p class="srk-note">Dreamremakeは、Arc'teryx製品において中程度の評価を受けている販売者である。</p>
+    <div class="srk-links"><a class="out" href="https://west42.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">82<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>81</b><span class="srk-meter"><i style="width:81%"></i></span></div><div class="srk-kv">価格 <b>81</b><span class="srk-meter"><i style="width:81%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">72</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Fashionbrod</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">各商品において細部までこだわりが見られる販売者であり、価格帯は高めであるが、それに見合った高品質が評価されている。</p>
+    <div class="srk-links"><a class="out" href="https://fashionbroda.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">81<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>86</b><span class="srk-meter"><i style="width:86%"></i></span></div><div class="srk-kv">価格 <b>76</b><span class="srk-meter"><i style="width:76%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">73</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 east-made</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">新規の販売者であり、現時点では取扱商品数は多くないものの、今後の生産商品に対して期待が寄せられている。</p>
+    <div class="srk-links"><a class="out" href="https://east-made.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">81<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>86</b><span class="srk-meter"><i style="width:86%"></i></span></div><div class="srk-kv">価格 <b>68</b><span class="srk-meter"><i style="width:68%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">74</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 JIEYI168Y</span><span class="srk-cat">Moncler</span></div>
+    <p class="srk-note">Louis Vuitton製品において一定の品質が評価されている販売者である。一方で、その他の商品についてはやや割高とされる傾向がある。</p>
+    <div class="srk-links"><a class="out" href="https://jieyi168x.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">81<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div><div class="srk-kv">価格 <b>76</b><span class="srk-meter"><i style="width:76%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">75</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Lemonvip</span><span class="srk-cat">レザージャケット</span></div>
+    <p class="srk-note">評価にばらつきが見られる販売者であるが、レースジャケットを中心とした魅力的な商品ラインナップを有している。</p>
+    <div class="srk-links"><a class="out" href="https://lemonvip.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">81<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>81</b><span class="srk-meter"><i style="width:81%"></i></span></div><div class="srk-kv">価格 <b>81</b><span class="srk-meter"><i style="width:81%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">76</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Pengreps</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">PenrepsはUVU/Mertra/Derschutzeを取り扱っている販売者である。いずれのブランドにおいても最上位の販売者ではないが、独自性のある商品を展開。一方で、品質にはばらつきがあり、購入に際しては当たり外れがある場合がある。</p>
+    <div class="srk-links"><a class="out" href="https://pengreps.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">81<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>81</b><span class="srk-meter"><i style="width:81%"></i></span></div><div class="srk-kv">価格 <b>83</b><span class="srk-meter"><i style="width:83%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">77</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 peter Zhuang</span><span class="srk-cat">スニーカー</span></div>
+    <p class="srk-note">購入に際しては、WhatsAppまたはWeChatを通じてエージェント経由のリンクを確認することが重要。独自性の高い商品を取り扱っているが、価格は高めに設定されている。</p>
+    <div class="srk-links"><a class="out" href="https://5hkty.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">79<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>86</b><span class="srk-meter"><i style="width:86%"></i></span></div><div class="srk-kv">価格 <b>83</b><span class="srk-meter"><i style="width:83%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">78</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Topami</span><span class="srk-cat">Ami Paris</span></div>
+    <p class="srk-note">一部では現時点で最も優れたAmi販売者とされる。本人は製品の完全再現（1:1）を主張しているものの、実際にはその水準には達しておらず、価格も高めに設定されている。</p>
+    <div class="srk-links"><a href="/seller/amiparis/">PANDORA の取扱 30点 &rarr;</a><a class="out" href="https://amiparis.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">79<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>81</b><span class="srk-meter"><i style="width:81%"></i></span></div><div class="srk-kv">価格 <b>70</b><span class="srk-meter"><i style="width:70%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">79</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Newpd</span><span class="srk-cat">RLダウン</span></div>
+    <p class="srk-note">Ralph Laurenのパファー（中綿ジャケット）において一定の評価を受けている販売者であるが、より高品質で信頼性の高い販売者も存在する。</p>
+    <div class="srk-links"><a class="out" href="https://newdp.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">78<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>88</b><span class="srk-meter"><i style="width:88%"></i></span></div><div class="srk-kv">価格 <b>68</b><span class="srk-meter"><i style="width:68%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">80</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 3125tiger</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">独自性のある商品ラインナップを有する販売者であり、価格および品質はおおむね良好である。不定期にセールが実施されており、連絡手段としてWhatsAppを利用している。</p>
+    <div class="srk-links"><a class="out" href="https://3125tiger.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">78<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>82</b><span class="srk-meter"><i style="width:82%"></i></span></div><div class="srk-kv">価格 <b>73</b><span class="srk-meter"><i style="width:73%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="bags">
+  <div class="srk-rank">81</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👜 Qingyunzi</span><span class="srk-cat">ラグジュアリー</span></div>
+    <p class="srk-note">LVの靴において高い評価を受けている販売者。一方で、Yupoo上の他の商品には購入リンクが整備されていないが、Kakobuyのリンクを通じてその他の商品も購入可能である。</p>
+    <div class="srk-links"><a class="out" href="https://qingyunzi.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">78<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>78</b><span class="srk-meter"><i style="width:78%"></i></span></div><div class="srk-kv">価格 <b>78</b><span class="srk-meter"><i style="width:78%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">82</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 BullRep</span><span class="srk-cat">ユニークアイテム</span></div>
+    <p class="srk-note">BullRepはDragonRepの系列販売者である。取り扱う商品の品質にはばらつきが見られる。一方で、DragonRepのYupooに掲載されているArc'teryx製品もBullRepで取り扱われている。</p>
+    <div class="srk-links"><a class="out" href="https://bullrep.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">77<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>79</b><span class="srk-meter"><i style="width:79%"></i></span></div><div class="srk-kv">価格 <b>79</b><span class="srk-meter"><i style="width:79%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">83</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 andymade</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">価格に対して品質が良好とされる販売者であるが、取り扱う衣料品には品質のばらつきが見られる。また、一部商品には限定的な割引が適用されることがあり、連絡手段としてDiscordサーバーも利用可能である。</p>
+    <div class="srk-links"><a class="out" href="https://andymade.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">77<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>79</b><span class="srk-meter"><i style="width:79%"></i></span></div><div class="srk-kv">価格 <b>84</b><span class="srk-meter"><i style="width:84%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">84</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Colareps</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">BalenciagaおよびChrome Heartsの取り扱いが豊富な販売者であるが、価格は非常に高めに設定されている。</p>
+    <div class="srk-links"><a class="out" href="https://colareps.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">76<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>80</b><span class="srk-meter"><i style="width:80%"></i></span></div><div class="srk-kv">価格 <b>68</b><span class="srk-meter"><i style="width:68%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">85</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Cy Ken</span><span class="srk-cat">デザイナー</span></div>
+    <p class="srk-note">同種の商品を取り扱う販売者の中では、より評価の高い選択肢が存在する。</p>
+    <div class="srk-links"><a class="out" href="https://cfashion777.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">76<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>80</b><span class="srk-meter"><i style="width:80%"></i></span></div><div class="srk-kv">価格 <b>77</b><span class="srk-meter"><i style="width:77%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">86</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 King of Goose</span><span class="srk-cat">カナダグース</span></div>
+    <p class="srk-note">ジャケットに関しては、価格面でより優れた販売者も存在するが、KOGは品質が高く、信頼できる販売者である。</p>
+    <div class="srk-links"><a class="out" href="https://kog001.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">75<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>87</b><span class="srk-meter"><i style="width:87%"></i></span></div><div class="srk-kv">価格 <b>55</b><span class="srk-meter"><i style="width:55%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">87</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 MartinReps</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">Martinは非常に豊富な商品ラインナップを有する販売者であり、一部の1在庫商品には魅力的なセールも実施されている。しかし、品質にはばらつきがあり、色違いの商品が送られるなど、当たり外れがある場合がある。</p>
+    <div class="srk-links"><a class="out" href="https://martinreps.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">75<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>77</b><span class="srk-meter"><i style="width:77%"></i></span></div><div class="srk-kv">価格 <b>71</b><span class="srk-meter"><i style="width:71%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="bags">
+  <div class="srk-rank">88</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👜 Justinluxury</span><span class="srk-cat">アクセサリー</span></div>
+    <p class="srk-note">Justinは価格が高めに設定されている販売者であるが、ギフト向けの魅力的な商品を探す場合には適した販売者である。</p>
+    <div class="srk-links"><a class="out" href="https://justinluxury.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">73<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>93</b><span class="srk-meter"><i style="width:93%"></i></span></div><div class="srk-kv">価格 <b>53</b><span class="srk-meter"><i style="width:53%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">89</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 aaajersey</span><span class="srk-cat">サッカー服</span></div>
+    <p class="srk-note">AAAAJerseyは長年にわたりコミュニティにおいてジャージ購入の有力な選択肢とされてきた販売者であるが、今はEZfashionが第一選択とされている。また、AAAAJerseyの製品には多くの欠陥や誤りが見られることが確認されている。</p>
+    <div class="srk-links"><a class="out" href="https://aaaajersey.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">70<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>65</b><span class="srk-meter"><i style="width:65%"></i></span></div><div class="srk-kv">価格 <b>77</b><span class="srk-meter"><i style="width:77%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">90</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 chengouhome</span><span class="srk-cat">高級シューズ＆バッグ</span></div>
+    <p class="srk-note">価格は高めに設定されているが、他では入手困難な独自性のある商品を取り扱っている販売者である。</p>
+    <div class="srk-links"><a class="out" href="https://chengouhome.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">69<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>82</b><span class="srk-meter"><i style="width:82%"></i></span></div><div class="srk-kv">価格 <b>76</b><span class="srk-meter"><i style="width:76%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">91</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 ace-Shop/ Dandelion</span><span class="srk-cat">高級シューズ</span></div>
+    <p class="srk-note">靴を中心に取り扱う販売者であり、品質は良好であるものの、価格は非常に高めに設定されている。</p>
+    <div class="srk-links"><a class="out" href="https://ace-shop-100.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">68<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>85</b><span class="srk-meter"><i style="width:85%"></i></span></div><div class="srk-kv">価格 <b>60</b><span class="srk-meter"><i style="width:60%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="bags">
+  <div class="srk-rank">92</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👜 Misschen</span><span class="srk-cat">ベルト</span></div>
+    <p class="srk-note">バッグに関しては、Godmallと比較して選択する理由は乏しいとされる販売者である。また、取り扱うベルトについても価格が非常に高めに設定されている。</p>
+    <div class="srk-links"><a href="/seller/misschen7/">PANDORA の取扱 99点 &rarr;</a><a class="out" href="https://misschen7.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">67<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>80</b><span class="srk-meter"><i style="width:80%"></i></span></div><div class="srk-kv">価格 <b>80</b><span class="srk-meter"><i style="width:80%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="bags">
+  <div class="srk-rank">93</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👜 Super Cat</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">一部に魅力的な商品を取り扱っているものの、主に価格に比して品質の低い商品が多く、優先的に確認する販売者ではない。</p>
+    <div class="srk-links"><a class="out" href="https://trendyshop666.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">63<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>60</b><span class="srk-meter"><i style="width:60%"></i></span></div><div class="srk-kv">価格 <b>59</b><span class="srk-meter"><i style="width:59%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">94</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Sharkbreeder</span><span class="srk-cat">Arc’teryx</span></div>
+    <p class="srk-note">Sharkbreederは長らく高評価の販売者であったが、Arc'teryx製品における欠陥品の販売が原因で大きく評価を落としている。</p>
+    <div class="srk-links"><a class="out" href="https://shark-breeder.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">58<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>51</b><span class="srk-meter"><i style="width:51%"></i></span></div><div class="srk-kv">価格 <b>76</b><span class="srk-meter"><i style="width:76%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">95</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 SAWG SUUPPLY</span><span class="srk-cat">Balenciaga</span></div>
+    <p class="srk-note">独自性のある商品ラインナップを有しているものの、現時点では商品のリストが整備されていないリセラーに過ぎない。</p>
+    <div class="srk-links"><a class="out" href="https://swagsupply.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">55<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>87</b><span class="srk-meter"><i style="width:87%"></i></span></div><div class="srk-kv">価格 <b>71</b><span class="srk-meter"><i style="width:71%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="bags">
+  <div class="srk-rank">96</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👜 Emma-Designer</span><span class="srk-cat">巨大カタログ</span></div>
+    <p class="srk-note">信頼できる販売者であるものの、通常の利用方法とは異なる注意が必要である。バッグなど一部商品は非常に高価であり、靴は他で入手困難な場合にのみ購入を検討すべきである。</p>
+    <div class="srk-links"><a class="out" href="https://407900329.x.yupoo.com/albums" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">55<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>80</b><span class="srk-meter"><i style="width:80%"></i></span></div><div class="srk-kv">価格 <b>44</b><span class="srk-meter"><i style="width:44%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">97</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Nolan</span><span class="srk-cat">帽子</span></div>
+    <p class="srk-note">取り扱いは一定数ある販売者であるが、価格は高めに設定されている。また、Discord上でのサポート対応は不十分とされている。</p>
+    <div class="srk-links"><a class="out" href="https://nolan-8.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">55<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>80</b><span class="srk-meter"><i style="width:80%"></i></span></div><div class="srk-kv">価格 <b>55</b><span class="srk-meter"><i style="width:55%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="apparel">
+  <div class="srk-rank">98</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👕 Repkingdom</span><span class="srk-cat">Ralph Lauren</span></div>
+    <p class="srk-note">過大評価されている販売者であり、転売ヤーである。再販価格が非常に高く設定されている。そのため、利用は推奨されない。</p>
+    <div class="srk-links"><a href="/seller/repkingdom/">PANDORA の取扱 187点 &rarr;</a><a class="out" href="https://repkingdom.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">54<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>70</b><span class="srk-meter"><i style="width:70%"></i></span></div><div class="srk-kv">価格 <b>55</b><span class="srk-meter"><i style="width:55%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">99</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 Buggettshoes</span><span class="srk-cat">Buggets ではない靴</span></div>
+    <p class="srk-note">バッチが存在せず、品質が悪い。そのためオーバープライスである。全くBuggetsではない。</p>
+    <div class="srk-links"><a class="out" href="https://budgetshoess.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">44<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>55</b><span class="srk-meter"><i style="width:55%"></i></span></div><div class="srk-kv">価格 <b>44</b><span class="srk-meter"><i style="width:44%"></i></span></div></div>
+  </div>
+</li><li class="srk-row" data-t="shoes">
+  <div class="srk-rank">100</div>
+  <div class="srk-main">
+    <div class="srk-head"><span class="srk-name">👟 ZZZTOP</span><span class="srk-cat">ぼったくり商品</span></div>
+    <p class="srk-note">オーバープライス</p>
+    <div class="srk-links"><a class="out" href="https://zzztop.x.yupoo.com/" target="_blank" rel="nofollow noopener">Yupoo &nearr;</a></div>
+  </div>
+  <div class="srk-score">
+    <div class="srk-total">35<small>総合</small></div>
+    <div class="srk-sub"><div class="srk-kv">品質 <b>70</b><span class="srk-meter"><i style="width:70%"></i></span></div><div class="srk-kv">価格 <b>0</b><span class="srk-meter"><i style="width:0%"></i></span></div></div>
+  </div>
+</li></ol>
+  <p class="srk-empty" id="srk-none" style="display:none">該当するセラーがありません。</p>
+  <a class="more-link" href="/seller/">在庫のあるセラー一覧へ</a>
+  <a class="more-link" href="/catalog" style="margin-left:8px">全カタログへ</a>
+</div>
+<footer>PANDORA &nbsp;·&nbsp; <a href="https://oopbuy.com/?&inviteCode=LAWWFQBZ7&goodsInviteCode=LAWWFQBZ7&sourceChannel=41&idp=1" target="_blank" rel="noopener">Oopbuy で購入</a></footer>
+<script src="/tabbar.js" defer></script>
+<script src="/click-tracker.js" defer></script>
+<script>
+(function(){
+  var bar=document.getElementById('srk-filter');
+  if(!bar)return;
+  var rows=[].slice.call(document.querySelectorAll('.srk-row'));
+  var out=document.getElementById('srk-none');
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest('.srk-chip');
+    if(!b)return;
+    var t=b.dataset.t||'';
+    [].forEach.call(bar.querySelectorAll('.srk-chip'),function(x){
+      x.setAttribute('aria-pressed',x===b?'true':'false');
+    });
+    var n=0;
+    rows.forEach(function(r){
+      var ok=(!t||r.dataset.t===t);
+      r.style.display=ok?'':'none';
+      if(ok)n++;
+    });
+    if(out)out.style.display=n?'none':'';
+  });
+})();
+</script>
+</body>
+</html>
