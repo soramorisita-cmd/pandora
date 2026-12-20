@@ -613,7 +613,10 @@ footer a{color:var(--accent-dark);text-decoration:none}
   /* 近道の丸。uufinds は 80x88・丸60・アイコン40・字14/20・space-between。
      向こうは丸が絵の一部なので、こちらは枠と地で描く */
   .hq{display:flex;justify-content:space-between;margin:calc(48 * var(--ui-unit,1px)) 0 0}
-  .hq-i{width:calc(80 * var(--ui-unit,1px));height:calc(88 * var(--ui-unit,1px));display:flex;flex-direction:column;align-items:center;gap:calc(8 * var(--ui-unit,1px));color:var(--text);text-decoration:none;font-size:max(14px,calc(14 * var(--ui-unit,1px)));line-height:calc(20 * var(--ui-unit,1px))}
+  /* 2026-12-20 に5つ目（優秀セラー）を足した。uufinds は4つで 80px 固定だが、
+     5つ並べると 5x80=400px で 390px の画面からはみ出す。幅を等分に変えて、
+     丸 60px はそのまま・字だけ 12px に落として収める。 */
+  .hq-i{flex:1 1 0;min-width:0;width:auto;height:calc(88 * var(--ui-unit,1px));display:flex;flex-direction:column;align-items:center;gap:calc(8 * var(--ui-unit,1px));color:var(--text);text-decoration:none;font-size:max(12px,calc(12 * var(--ui-unit,1px)));line-height:calc(20 * var(--ui-unit,1px))}
   .hq-ico{width:calc(60 * var(--ui-unit,1px));height:calc(60 * var(--ui-unit,1px));flex:0 0 auto;border:1px solid var(--border);border-radius:50%;background:var(--s1);display:grid;place-items:center;color:var(--accent)}
   .hq-ico svg{width:calc(28 * var(--ui-unit,1px));height:calc(28 * var(--ui-unit,1px));display:block}
   .hq-lb{white-space:nowrap}
@@ -725,6 +728,7 @@ footer a{color:var(--accent-dark);text-decoration:none}
     <a class="hq-i" href="/popular/"><span class="hq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span><span class="hq-lb">人気</span></a>
     <a class="hq-i" href="/catalog?new=1"><span class="hq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l1.9 4.9 4.9 1.9-4.9 1.9-1.9 4.9-1.9-4.9L5.2 10l4.9-1.9z"/><path d="M18.5 16.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></svg></span><span class="hq-lb">新着</span></a>
     <a class="hq-i" href="/luxury/"><span class="hq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.4 1.4 0 0 1 0 .8z"/><path d="M7.6 7.6h.01"/></svg></span><span class="hq-lb">ブランド</span></a>
+    <a class="hq-i" href="/sellers/"><span class="hq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9 5 4.2h14L20.5 9"/><path d="M4.2 9h15.6v10a1 1 0 0 1-1 1H5.2a1 1 0 0 1-1-1z"/><path d="m12 11.4 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z"/></svg></span><span class="hq-lb">優秀セラー</span></a>
     <a class="hq-i" href="/tools"><span class="hq-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3.5a5 5 0 0 1-6.6 6.6L5.2 19.3a2 2 0 0 1-2.8-2.8l9.2-9.2A5 5 0 0 1 18.2 1z"/></svg></span><span class="hq-lb">ツール</span></a>
   </nav>
 </div>

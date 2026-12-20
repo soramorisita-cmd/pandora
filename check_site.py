@@ -2787,8 +2787,11 @@ for need, why in (
      "検索の丸 64・角丸40"),
     (".hb-card{flex:0 0 calc(320 * var(--ui-unit,1px));height:calc(178 * var(--ui-unit,1px));border-radius:calc(32 * var(--ui-unit,1px))",
      "帯 320x178・角丸32"),
-    (".hq-i{width:calc(80 * var(--ui-unit,1px));height:calc(88 * var(--ui-unit,1px))",
-     "近道 80x88"),
+    # 2026-12-20 に5つ目（優秀セラー）を足したので 80px 固定は捨てた。
+    # uufinds は4つなので 5x80=400px が 390px に入らない。幅だけ等分に変え、
+    # 高さ88 と丸60 は実測のまま。数字を消したのではなく置き換えである。
+    (".hq-i{flex:1 1 0;min-width:0;width:auto;height:calc(88 * var(--ui-unit,1px))",
+     "近道 等分x88"),
     (".hq-ico{width:calc(60 * var(--ui-unit,1px));height:calc(60 * var(--ui-unit,1px))",
      "近道の丸 60"),
     (".rail{margin:calc(48 * var(--ui-unit,1px)) 0 0}", "節の間 48"),
@@ -2811,6 +2814,20 @@ if bad:
     ng("ホームの寸法が uufinds の実測と違う: %s" % "・".join(bad))
 else:
     ok("ホームの寸法は uufinds の実測どおり（h1 36/40・検索64・帯320x178・丸60・カード154x222）")
+
+# ── 20-3b 近道の丸が画面に収まるか ──────────────────────────────────
+# 80px 固定をやめて等分にした（2026-12-20、5つ目の優秀セラー）ので、
+# 増やしすぎると丸がつぶれる。390px の画面で外側16ずつを引いた 358px を
+# 人数で割る。丸そのものが 60px なので、1枠が 60px を切ったら破綻。
+# 5つ = 71.6px でまだ入る。6つ = 59.7px で入らない。ここで止める。
+_hq_n = len(re.findall(r'<a class="hq-i"', _i20))
+_hq_slot = (390 - 32) / _hq_n if _hq_n else 0
+if _hq_n < 4:
+    ng("近道の丸が %d つしか無い（uufinds は4つ）" % _hq_n)
+elif _hq_slot < 60:
+    ng("近道の丸 %d つは 390px に入らない（1枠 %.1fpx・丸は 60px）" % (_hq_n, _hq_slot))
+else:
+    ok("近道の丸 %d つは 390px に収まる（1枠 %.1fpx・丸 60px）" % (_hq_n, _hq_slot))
 
 # ── 20-4 ホームからは絞り込みと平らな一覧を畳む（DOM には残す） ────
 # uufinds のホームには絞り込みが1つも無い。PANDORA も同じにして
