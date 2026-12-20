@@ -167,6 +167,7 @@ NAV_HTML = f"""\
     <a class="nav-logo" href="/">PANDORA<span>REPS</span></a>
     <a class="nav-link" href="/catalog">全商品</a>
     <a class="nav-link" href="/popular/">人気</a>
+    <a class="nav-link" href="/sellers/">優秀セラー</a>
     <a class="nav-link nav-luxury" href="/luxury/">LUXURY</a>
     <a class="nav-link" href="/search">商品検索</a>
     <a class="nav-link" href="/tools">ツール</a>
