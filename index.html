@@ -609,6 +609,9 @@ footer a{color:var(--accent-dark);text-decoration:none}
   .hb-card span{font-size:max(13px,calc(13 * var(--ui-unit,1px)));line-height:calc(18 * var(--ui-unit,1px));opacity:.92}
   .hb-1{background:linear-gradient(135deg,#ff7e5f,#feb47b)}
   .hb-2{background:linear-gradient(135deg,var(--accent),var(--accent-dark))}
+  /* 2026-12-21 に3枚目（優秀セラー）。橙とも紫とも別の色にする。
+     hb-1 と同じ「濃い→淡い」の組み方。青系アクセントには寄せない。 */
+  .hb-3{background:linear-gradient(135deg,#0f9b8e,#5ed0b4)}
 
   /* 近道の丸。uufinds は 80x88・丸60・アイコン40・字14/20・space-between。
      向こうは丸が絵の一部なので、こちらは枠と地で描く */
@@ -716,6 +719,10 @@ footer a{color:var(--accent-dark);text-decoration:none}
     <a class="hb-card hb-1" href="/popular/">
       <b>人気商品ランキング TOP100</b>
       <span>いま動いている商品だけを順番に</span>
+    </a>
+    <a class="hb-card hb-3" href="/sellers/">
+      <b>優秀セラー <!--SELLERCOUNT-->100<!--/SELLERCOUNT-->社</b>
+      <span>品質・価格・総合を点数で比べる</span>
     </a>
     <a class="hb-card hb-2" href="/converter">
       <b>リンクを Oopbuy に変換</b>

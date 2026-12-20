@@ -2653,6 +2653,14 @@ def patch_counts(products):
         c = fp.read_text(encoding="utf-8")
         c2 = re.sub(r"[\d,]+\s*アイテム掲載中", f"{cstr} アイテム掲載中", c)
         c2 = re.sub(r"[\d,]+\s*件超", f"{over}件超", c2)
+        # 帯の「優秀セラー N社」。**手で書かないこと。** 評価を足し引きすると
+        # 黙って古くなる（ヒーローの #stat-count が誰も更新しない 8,015 の
+        # まま残っていたのと同じ筋）。正本は data/seller-ratings.json。
+        rsrc = ROOT / RATINGS_JSON
+        if rsrc.exists():
+            n = len(json.loads(rsrc.read_text(encoding="utf-8")).get("sellers", []))
+            c2 = re.sub(r"<!--SELLERCOUNT-->.*?<!--/SELLERCOUNT-->",
+                        f"<!--SELLERCOUNT-->{n:,}<!--/SELLERCOUNT-->", c2, flags=re.DOTALL)
         if c2 != c:
             fp.write_text(c2, encoding="utf-8")
     # tools.html: 商品数 + カタログ誘導サムネイル
