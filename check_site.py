@@ -1202,9 +1202,20 @@ try:
                            encoding="utf-8", errors="replace")
         tail = [l for l in (r.stdout or "").strip().split("\n") if l.strip()]
         if r.returncode:
-            ng("test_ui.js が落ちた")
+            # **stderr も出すこと。** node が例外やファイル読み取りエラーで
+            # 死ぬと stdout には何も出ず、理由は stderr にしか残らない。
+            # 2026-12-20、フルビルド直後に約37回中2回ここが落ちたが、
+            # stderr を捨てていたため原因が特定できず、31回の再実行で
+            # 「通ったからよし」にするしかなかった。CLAUDE.md が戒めている
+            # 「もう一度走らせたら通った」を検査自身が招く形になっていた。
+            ng("test_ui.js が落ちた（exit %s）" % r.returncode)
             for l in tail[-12:]:
                 print("       %s" % l)
+            err = [l for l in (r.stderr or "").strip().split("\n") if l.strip()]
+            for l in err[-12:]:
+                print("       [stderr] %s" % l)
+            if not tail and not err:
+                print("       （stdout も stderr も空。node が起動できていない）")
         else:
             # 2ページの一致表だけ見せる
             try:
